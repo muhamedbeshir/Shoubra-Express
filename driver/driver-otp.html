@@ -1,0 +1,103 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>رمز التحقق — شبرا إكسبرس</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .otp-screen { padding: 48px 16px 16px; text-align: center; }
+    .otp-screen h2 { font-family: 'Tajawal', system-ui, sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+    .otp-screen p { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.6; }
+    .otp-screen .resend { font-size: 13px; color: var(--text-secondary); margin-top: 16px; }
+    .otp-screen .resend a { color: var(--primary); font-weight: 600; cursor: pointer; }
+    .otp-screen .resend .countdown { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <svg width="16" height="12" viewBox="0 0 16 12" style="position:absolute;right:24px;top:16px"><rect x="0" y="4" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="5" y="2" width="3" height="10" rx="0.5" fill="currentColor"/><rect x="10" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="14" height="12" viewBox="0 0 14 10" style="position:absolute;right:50px;top:16px"><path d="M1 5l2-3h8l3 4H1z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M4 5l2-2h4l2 2" fill="currentColor" opacity="0.3"/></svg>
+        <span style="position:absolute;right:85px;top:14px;font-size:14px;font-weight:700;direction:ltr;letter-spacing:0.5px">9:41</span>
+        <svg width="20" height="12" viewBox="0 0 20 10" style="position:absolute;right:140px;top:16px"><rect x="0" y="0" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="17" y="3" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="2" width="8" height="6" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </div>
+      <div class="screen-content">
+        <div class="otp-screen">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 16px">
+            <rect width="64" height="64" rx="16" fill="rgba(15,118,110,0.1)"/>
+            <path d="M32 16a12 12 0 00-12 12v8l-4 6h32l-4-6v-8a12 12 0 00-12-12z" stroke="var(--primary)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+            <path d="M28 42c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h2>رمز التحقق</h2>
+          <p>أدخل الرمز المكون من 6 أرقام<br>المرسل إلى +20 100 XXX XXXX</p>
+          <div class="otp-row" id="otpRow">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autofocus>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+          </div>
+          <button class="btn-primary btn-block" onclick="window.location.href='driver-online.html'">تأكيد</button>
+          <div class="resend">
+            <span>لم يصلك الرمز؟ </span>
+            <a id="resendLink" onclick="resendCode()">إعادة إرسال الرمز</a>
+            <span class="countdown" id="countdown">30</span>
+          </div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var inputs = document.querySelectorAll('#otpRow input');
+      inputs.forEach(function(inp, idx){
+        inp.addEventListener('input', function(){
+          if(this.value.length === 1 && idx < inputs.length - 1){
+            inputs[idx + 1].focus();
+          }
+          this.classList.toggle('filled', this.value.length === 1);
+        });
+        inp.addEventListener('keydown', function(e){
+          if(e.key === 'Backspace' && this.value.length === 0 && idx > 0){
+            inputs[idx - 1].focus();
+          }
+        });
+      });
+    })();
+
+    var countdownVal = 30;
+    var timer = null;
+
+    function startCountdown(){
+      countdownVal = 30;
+      var cd = document.getElementById('countdown');
+      var link = document.getElementById('resendLink');
+      cd.style.display = 'inline';
+      link.style.pointerEvents = 'none';
+      link.style.opacity = '0.5';
+      if(timer) clearInterval(timer);
+      timer = setInterval(function(){
+        countdownVal--;
+        cd.textContent = countdownVal;
+        if(countdownVal <= 0){
+          clearInterval(timer);
+          cd.style.display = 'none';
+          link.style.pointerEvents = 'auto';
+          link.style.opacity = '1';
+        }
+      }, 1000);
+    }
+
+    function resendCode(){
+      startCountdown();
+    }
+
+    startCountdown();
+  </script>
+</body>
+</html>

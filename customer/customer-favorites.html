@@ -1,0 +1,261 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>المفضلة — Shubra Express</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .product-card { position: relative; }
+    .fav-btn-active { position: absolute; top: 8px; left: 8px; width: 32px; height: 32px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .fav-btn-active svg { color: var(--error); }
+    .empty-state { display: none; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <div class="sb-right">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="0.5" y="0.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="0.8"/>
+            <rect x="2.25" y="2" width="13.5" height="10" rx="1.5" fill="currentColor" opacity="0.35"/>
+            <rect x="16" y="4.5" width="2" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 3C6 3 3.5 4.8 2.2 7.5C3.5 10.2 6 12 9 12C12 12 14.5 10.2 15.8 7.5C14.5 4.8 12 3 9 3Z" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="9" cy="7.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="sb-time" style="direction:ltr;unicode-bidi:bidi-override;">9:41</span>
+        <div class="sb-left">
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+            <rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+            <rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor" opacity="0.7"/>
+            <rect x="22" y="3.5" width="2.5" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+        </div>
+      </div>
+      <div class="screen-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <button class="back-btn" onclick="history.back()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h1>المفضلة</h1>
+          <div></div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="favGrid">
+
+          <!-- تفاح أحمر -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#DC2626">
+                  <path d="M16 7C14 3 10 3 8 7C6 11 8 15 12 19C16 15 18 11 16 7Z"/>
+                  <path d="M12 5L13 3" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">تفاح أحمر</div>
+              <div class="product-weight">1 كجم</div>
+              <div class="product-price-row">
+                <span class="product-price">30 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- برتقال -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#ffedd5,#fed7aa);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#F97316">
+                  <circle cx="12" cy="12" r="8"/>
+                  <circle cx="12" cy="12" r="3" fill="#F97316" stroke="#fff" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">برتقال</div>
+              <div class="product-weight">1 كجم</div>
+              <div class="product-price-row">
+                <span class="product-price">15 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- موز -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#fef9c3,#fef08a);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#EAB308">
+                  <path d="M6 3C6 3 10 5 11 10C12 15 10 20 8 22C12 21 18 18 19 12C20 6 16 3 14 2C12 1 8 1 6 3Z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">موز</div>
+              <div class="product-weight">1 كجم</div>
+              <div class="product-price-row">
+                <span class="product-price">20 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- لبن زبادي -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#0F766E" opacity="0.5">
+                  <path d="M6 8C6 5.79086 7.79086 4 10 4H14C16.2091 4 18 5.79086 18 8V16C18 18.2091 16.2091 20 14 20H10C7.79086 20 6 18.2091 6 16V8Z"/>
+                  <circle cx="12" cy="12" r="2" fill="white"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">لبن زبادي</div>
+              <div class="product-weight">250 جم</div>
+              <div class="product-price-row">
+                <span class="product-price">12 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- جبن أبيض -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#fef9c3,#fef08a);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#EAB308">
+                  <rect x="4" y="6" width="16" height="12" rx="3"/>
+                  <circle cx="12" cy="12" r="3" fill="#fff"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">جبن أبيض</div>
+              <div class="product-weight">1 كجم</div>
+              <div class="product-price-row">
+                <span class="product-price">40 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- طماطم -->
+          <div class="product-card">
+            <button class="fav-btn-active">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 17.4L8.55 16.08C4.72 12.64 2 10.2 2 7.2C2 4.72 3.94 2.8 6.4 2.8C7.76 2.8 9.06 3.44 10 4.48C10.94 3.44 12.24 2.8 13.6 2.8C16.06 2.8 18 4.72 18 7.2C18 10.2 15.28 12.64 11.45 16.08L10 17.4Z"/>
+              </svg>
+            </button>
+            <div class="product-img">
+              <div class="img-placeholder" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#DC2626">
+                  <path d="M12 2C8 2 4 5 4 9C4 13 8 18 12 22C16 18 20 13 20 9C20 5 16 2 12 2Z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">طماطم</div>
+              <div class="product-weight">1 كجم</div>
+              <div class="product-price-row">
+                <span class="product-price">10 ج.م</span>
+                <button class="add-btn">+</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty State (hidden) -->
+        <div class="empty-state" id="emptyFav">
+          <div class="empty-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5">
+              <path d="M20.8 4.6C19.6 3.4 17.9 3 16.4 3.8C15 4.5 14.3 6 14.3 6C14.3 6 13.6 4.5 12.2 3.8C10.7 3 9 3.4 7.8 4.6C5.7 6.7 5.8 10.5 8.5 13.3L14.3 19L20.1 13.3C22.8 10.5 22.9 6.7 20.8 4.6Z"/>
+            </svg>
+          </div>
+          <h3>المفضلة فارغة</h3>
+          <p>أضف منتجاتك المفضلة هنا</p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Tab Bar -->
+      <div class="bottom-tab-bar">
+        <a href="customer-home.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 13L12 3L21 13V21H15V15H9V21H3V13Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>الرئيسية</span>
+        </a>
+        <a href="customer-search.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>المتاجر</span>
+        </a>
+        <a href="customer-cart.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6H22L20 16H8L6 2H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="20" r="1.5" fill="currentColor"/>
+            <circle cx="18" cy="20" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>السلة</span>
+        </a>
+        <div class="tab-item active">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M20.8 4.6C19.6 3.4 17.9 3 16.4 3.8C15 4.5 14.3 6 14.3 6C14.3 6 13.6 4.5 12.2 3.8C10.7 3 9 3.4 7.8 4.6C5.7 6.7 5.8 10.5 8.5 13.3L14.3 19L20.1 13.3C22.8 10.5 22.9 6.7 20.8 4.6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>المفضلة</span>
+        </div>
+        <a href="customer-order-history.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>حسابي</span>
+        </a>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الطلبات الواردة — شبرا إكسبرس</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .io-list { padding:0 16px 16px; display:flex; flex-direction:column; gap:12px; }
+    .io-card { background:var(--surface); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-md); border:2px solid var(--accent); }
+    .io-card:not(.pulsing) { border-color:var(--border); animation:none; }
+    .io-card.pulsing { animation:pulse-border 2s infinite; }
+    .io-card .ioc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .io-card .ioc-store { font-size:15px; font-weight:700; font-family:'Tajawal',system-ui,sans-serif; }
+    .io-card .ioc-items { font-size:13px; color:var(--text-secondary); margin-bottom:6px; }
+    .io-card .ioc-row { display:flex; justify-content:space-between; align-items:center; }
+    .io-card .ioc-amount { font-size:22px; font-weight:800; color:var(--primary); }
+    .io-card .ioc-dist { font-size:12px; color:var(--text-secondary); }
+    .io-card .ioc-actions { display:flex; gap:10px; margin-top:12px; }
+    .io-card .ioc-actions button { flex:1; padding:10px; border-radius:var(--radius-md); font-size:13px; font-weight:700; font-family:'Tajawal',system-ui,sans-serif; border:none; cursor:pointer; transition:opacity 0.15s; }
+    .io-card .ioc-accept { background:var(--success); color:white; }
+    .io-card .ioc-decline { background:var(--surface); border:1.5px solid var(--error); color:var(--error); }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <svg width="16" height="12" viewBox="0 0 16 12" style="position:absolute;right:24px;top:16px"><rect x="0" y="4" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="5" y="2" width="3" height="10" rx="0.5" fill="currentColor"/><rect x="10" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="14" height="12" viewBox="0 0 14 10" style="position:absolute;right:50px;top:16px"><path d="M1 5l2-3h8l3 4H1z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M4 5l2-2h4l2 2" fill="currentColor" opacity="0.3"/></svg>
+        <span style="position:absolute;right:85px;top:14px;font-size:14px;font-weight:700;direction:ltr;letter-spacing:0.5px">9:41</span>
+        <svg width="20" height="12" viewBox="0 0 20 10" style="position:absolute;right:140px;top:16px"><rect x="0" y="0" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="17" y="3" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="2" width="8" height="6" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </div>
+      <div class="screen-content">
+        <div class="page-header">
+          <button class="back-btn" onclick="window.location.href='driver-online.html'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>الطلبات الواردة</h1>
+          <div style="width:40px"></div>
+        </div>
+
+        <div style="padding:8px 16px">
+          <div class="online-toggle compact">
+            <span class="status-text online" style="font-size:14px">متصل — تستقبل طلبات</span>
+            <div class="toggle-switch active">
+              <div class="toggle-knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="io-list">
+          <div class="io-card pulsing">
+            <div class="ioc-header">
+              <span class="ioc-store">سوبر ماركت العز</span>
+              <span class="status-pill pending">جديد</span>
+            </div>
+            <div class="ioc-items">4 items • طماطم، خيار، لبن، جبن</div>
+            <div class="ioc-row">
+              <span class="ioc-amount">85 ج.م</span>
+              <span class="ioc-dist">2.5 كم</span>
+            </div>
+            <div class="ioc-actions">
+              <button class="ioc-accept" onclick="window.location.href='driver-order-details.html'">قبول</button>
+              <button class="ioc-decline" onclick="this.closest('.io-card').remove()">رفض</button>
+            </div>
+          </div>
+
+          <div class="io-card pulsing">
+            <div class="ioc-header">
+              <span class="ioc-store">خضار وفواكه النخيل</span>
+              <span class="status-pill pending">جديد</span>
+            </div>
+            <div class="ioc-items">3 items • خيار، طماطم، بصل</div>
+            <div class="ioc-row">
+              <span class="ioc-amount">52 ج.م</span>
+              <span class="ioc-dist">1.8 كم</span>
+            </div>
+            <div class="ioc-actions">
+              <button class="ioc-accept" onclick="window.location.href='driver-order-details.html'">قبول</button>
+              <button class="ioc-decline" onclick="this.closest('.io-card').remove()">رفض</button>
+            </div>
+          </div>
+
+          <div class="io-card">
+            <div class="ioc-header">
+              <span class="ioc-store">لحوم أبو مرعي</span>
+              <span class="status-pill pending">جديد</span>
+            </div>
+            <div class="ioc-items">6 items • لحم مفروم، كبدة، كفتة، سجق</div>
+            <div class="ioc-row">
+              <span class="ioc-amount">120 ج.م</span>
+              <span class="ioc-dist">3.2 كم</span>
+            </div>
+            <div class="ioc-actions">
+              <button class="ioc-accept" onclick="window.location.href='driver-order-details.html'">قبول</button>
+              <button class="ioc-decline" onclick="this.closest('.io-card').remove()">رفض</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div class="empty-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7"/><path d="M16 11a4 4 0 01-8 0"/><path d="M4 7l3-3h10l3 3"/></svg>
+          </div>
+          <h3>لا توجد طلبات جديدة</h3>
+          <p>عند وصول طلب جديد، سيظهر هنا</p>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var cards = document.querySelectorAll('.io-card');
+      var empty = document.getElementById('emptyState');
+      function checkEmpty(){
+        var remaining = document.querySelectorAll('.io-card').length;
+        empty.style.display = remaining === 0 ? 'flex' : 'none';
+      }
+      document.querySelectorAll('.ioc-decline').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          setTimeout(checkEmpty, 100);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

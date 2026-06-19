@@ -1,0 +1,225 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الأدوار — Shubra Express Admin</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .roles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+    .role-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;transition:box-shadow 0.2s}
+    .role-card:hover{box-shadow:var(--shadow-md)}
+    .role-card .role-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .role-card .role-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex:none}
+    .role-card .role-name{font-size:16px;font-weight:700}
+    .role-card .role-desc{font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5}
+    .role-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .role-stat{background:var(--bg);border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+    .role-stat strong{color:var(--text-primary);font-size:14px}
+    .role-actions{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+    .role-actions button{padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-primary);transition:all 0.15s}
+    .role-actions .btn-edit:hover{background:var(--primary);color:white;border-color:var(--primary)}
+    .role-actions .btn-clone:hover{background:var(--bg)}
+    .role-card .user-avatars{display:flex;direction:ltr;margin-bottom:12px}
+    .role-card .user-avatars .mini-avatar{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface);margin-left:-6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sb-logo"><div class="logo-icon">ش</div><h2>شبرا إكسبرس</h2><span class="mode-badge">متعدد البائعين</span></div>
+<nav class="sb-nav">
+<div class="sb-section-label">الرئيسية</div>
+<a class="sb-nav-item" href="admin-dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> لوحة التحكم</a>
+<a class="sb-nav-item" href="admin-analytics.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> التحليلات</a>
+<div class="sb-section-label">المتاجر</div>
+<a class="sb-nav-item" href="admin-stores.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg> المتاجر</a>
+<a class="sb-nav-item" href="admin-store-details.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> تفاصيل المتجر</a>
+<div class="sb-section-label">المستخدمون</div>
+<a class="sb-nav-item" href="admin-users.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> المستخدمون</a>
+<a class="sb-nav-item" href="admin-customers.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> العملاء</a>
+<a class="sb-nav-item" href="admin-drivers.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> السائقون</a>
+<div class="sb-section-label">المنتجات</div>
+<a class="sb-nav-item" href="admin-products.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> المنتجات</a>
+<a class="sb-nav-item" href="admin-categories.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg> التصنيفات</a>
+<div class="sb-section-label">المعاملات</div>
+<a class="sb-nav-item" href="admin-orders.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg> الطلبات</a>
+<a class="sb-nav-item" href="admin-payments.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> المدفوعات</a>
+<a class="sb-nav-item" href="admin-wallets.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4h-4z"/></svg> المحافظ</a>
+<a class="sb-nav-item" href="admin-commissions.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg> العمولات</a>
+<a class="sb-nav-item" href="admin-coupons.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12V8H6a2 2 0 01-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 000 4h4v-4h-4z"/></svg> الكوبونات</a>
+<div class="sb-section-label">النظام</div>
+<a class="sb-nav-item" href="admin-cms.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> المحتوى</a>
+<a class="sb-nav-item" href="admin-notifications.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> الإشعارات</a>
+<a class="sb-nav-item" href="admin-audit-logs.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> سجل النشاطات</a>
+<a class="sb-nav-item active" href="admin-roles.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> الأدوار</a>
+<a class="sb-nav-item" href="admin-permissions.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> الصلاحيات</a>
+<div class="sb-section-label">الإعدادات</div>
+<a class="sb-nav-item" href="admin-settings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg> إعدادات النظام</a>
+<a class="sb-nav-item" href="admin-feature-flags.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> الميزات</a>
+</nav>
+<div class="sb-footer"><div class="sb-user"><div class="user-avatar">م</div><div><div style="font-size:14px;font-weight:600">محمود عبدالعزيز</div><div style="font-size:11px;color:var(--text-secondary)">مدير النظام</div></div></div></div>
+</aside>
+<main class="main-content">
+<header class="topbar">
+<div class="tb-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;top:8px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="بحث في النظام..."></div>
+<div class="tb-actions">
+<div class="tb-mode-toggle"><button onclick="window.location.href='admin-dashboard.html'">متجر واحد</button><button class="active">متعدد البائعين</button></div>
+<button class="tb-action" onclick="window.location.href='admin-notifications.html'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="notif-dot"></span></button>
+<button class="tb-action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+</div>
+</header>
+<div class="page-content">
+<div class="page-header-row">
+<h1>الأدوار</h1>
+<div class="phr-actions">
+<button class="action-btn" style="background:var(--primary);color:white;border:none;" onclick="openAddRoleModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة دور</button>
+</div>
+</div>
+
+<div class="roles-grid">
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:var(--primary);color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+<div>
+<div class="role-name">مدير النظام</div>
+<div style="font-size:11px;color:var(--text-secondary)">صلاحية كاملة</div>
+</div>
+</div>
+<div class="role-desc">الوصول الكامل لجميع أقسام النظام وإدارة المستخدمين والإعدادات الحساسة. لا يمكن تعديل أو حذف هذا الدور.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#0F766E">م</div>
+<div class="mini-avatar" style="background:#F97316">س</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>٢</strong> مستخدمين</span>
+<span class="role-stat"><strong>١٢٤</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:#0D9488;color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></div>
+<div>
+<div class="role-name">مدير متجر</div>
+<div style="font-size:11px;color:var(--text-secondary)">إدارة متجر واحد</div>
+</div>
+</div>
+<div class="role-desc">إدارة منتجات المتجر والطلبات والتقارير. صلاحية محدودة بحدود متجره فقط. لا يمكنه تعديل إعدادات النظام.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#0D9488">أ</div>
+<div class="mini-avatar" style="background:#6366F1">س</div>
+<div class="mini-avatar" style="background:#22C55E">ع</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>٥</strong> مستخدمين</span>
+<span class="role-stat"><strong>٦٢</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:#6366F1;color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+<div>
+<div class="role-name">مشرف</div>
+<div style="font-size:11px;color:var(--text-secondary)">إشراف ومتابعة</div>
+</div>
+</div>
+<div class="role-desc">مشاهدة جميع التقارير والتحليلات وإدارة الطلبات والعملاء. صلاحية قراءة معظم الأقسام مع إمكانية تعديل محدودة.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#6366F1">م</div>
+<div class="mini-avatar" style="background:#EC4899">ن</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>٣</strong> مستخدمين</span>
+<span class="role-stat"><strong>٤٨</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:#F59E0B;color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+<div>
+<div class="role-name">محاسب</div>
+<div style="font-size:11px;color:var(--text-secondary)">صلاحية مالية فقط</div>
+</div>
+</div>
+<div class="role-desc">الوصول لقسم المدفوعات والفواتير والتقارير المالية. لا يمكنه إدارة المنتجات أو المستخدمين أو إعدادات النظام.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#F59E0B">خ</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>١</strong> مستخدم</span>
+<span class="role-stat"><strong>٣٤</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:#EC4899;color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+<div>
+<div class="role-name">دعم فني</div>
+<div style="font-size:11px;color:var(--text-secondary)">خدمة العملاء</div>
+</div>
+</div>
+<div class="role-desc">إدارة تذاكر الدعم والرد على استفسارات العملاء ومتابعة الشكاوى. صلاحية قراءة بيانات العملاء والطلبات فقط.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#EC4899">ل</div>
+<div class="mini-avatar" style="background:#14B8A6">ي</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>٢</strong> مستخدمين</span>
+<span class="role-stat"><strong>٢٦</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+
+<div class="role-card">
+<div class="role-header">
+<div class="role-icon" style="background:#6B7280;color:white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+<div>
+<div class="role-name">عارض</div>
+<div style="font-size:11px;color:var(--text-secondary)">قراءة فقط</div>
+</div>
+</div>
+<div class="role-desc">صلاحية مشاهدة جميع الأقسام بدون إمكانية تعديل أو حذف. مناسب للمتدربين والشركاء الذين يحتاجون متابعة الأداء.</div>
+<div class="user-avatars">
+<div class="mini-avatar" style="background:#6B7280">ر</div>
+</div>
+<div class="role-stats">
+<span class="role-stat"><strong>١</strong> مستخدم</span>
+<span class="role-stat"><strong>١٨</strong> صلاحية</span>
+</div>
+<div class="role-actions">
+<button class="btn-edit">تعديل</button>
+<button class="btn-clone">نسخ</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+function openAddRoleModal(){alert('فتح نافذة إضافة دور جديد')}
+</script>
+</body>
+</html>

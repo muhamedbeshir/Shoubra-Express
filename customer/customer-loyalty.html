@@ -1,0 +1,103 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>نقاط الولاء — Shubra Express</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .loyalty-content { padding: 16px; }
+    .how-it-works { padding: 16px; }
+    .how-it-works h3 { font-family: 'Tajawal', system-ui, sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
+    .hiw-step { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .hiw-step .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; font-family: 'Tajawal', system-ui, sans-serif; flex: none; }
+    .hiw-step .step-text { font-size: 14px; color: var(--text-primary); }
+    .points-history { padding: 0 16px 16px; }
+    .points-history h3 { font-family: 'Tajawal', system-ui, sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; }
+    .ph-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .ph-item .ph-info .ph-desc { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+    .ph-item .ph-info .ph-date { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .ph-item .ph-points { font-size: 15px; font-weight: 700; }
+    .ph-item .ph-points.earned { color: var(--primary); }
+    .ph-item .ph-points.redeemed { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+<svg width="18" height="12" viewBox="0 0 18 12" style="position:absolute;right:24px;top:16px"><rect x="0" y="4" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="5" y="2" width="3" height="10" rx="0.5" fill="currentColor"/><rect x="10" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" style="position:absolute;right:52px;top:16px"><path d="M1 6L4 2h8l3 4v4H1V6z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 6l2-3h4l2 3" fill="currentColor" opacity="0.4"/></svg>
+<span style="position:absolute;right:90px;top:14px;font-size:14px;font-weight:700;direction:ltr;letter-spacing:0.5px">9:41</span>
+<svg width="22" height="12" viewBox="0 0 22 12" style="position:absolute;right:150px;top:16px"><rect x="0" y="1" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="19" y="4" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor" opacity="0.6"/></svg>
+      </div>
+      <div class="screen-content">
+        <div class="page-header">
+          <button class="back-btn" onclick="history.back()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>نقاط الولاء</h1>
+        </div>
+
+        <div style="padding:16px">
+          <div class="loyalty-card">
+            <div class="lc-header">
+              <div class="lc-tier">المستوى الفضي</div>
+              <div class="lc-points">450</div>
+            </div>
+            <div class="lc-progress">
+              <div class="lc-fill" style="width:45%"></div>
+            </div>
+            <div class="lc-next">المستوى الذهبي — 1000 نقطة</div>
+          </div>
+        </div>
+
+        <div class="how-it-works">
+          <h3>كيف يعمل؟</h3>
+          <div class="hiw-step">
+            <div class="step-num">1</div>
+            <div class="step-text">تسوق من أي متجر في شبرا إكسبرس</div>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">2</div>
+            <div class="step-text">اكسب نقاط ولاء مع كل طلب</div>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">3</div>
+            <div class="step-text">استبدل نقاطك للحصول على خصومات ورصيد</div>
+          </div>
+        </div>
+
+        <div class="points-history">
+          <h3>سجل النقاط</h3>
+          <div class="ph-item">
+            <div class="ph-info"><div class="ph-desc">طلب #28594</div><div class="ph-date">٢ يونيو</div></div>
+            <div class="ph-points earned">+45</div>
+          </div>
+          <div class="ph-item">
+            <div class="ph-info"><div class="ph-desc">طلب #28580</div><div class="ph-date">٣ يونيو</div></div>
+            <div class="ph-points earned">+25</div>
+          </div>
+          <div class="ph-item">
+            <div class="ph-info"><div class="ph-desc">مكافأة تسجيل</div><div class="ph-date">١ يونيو</div></div>
+            <div class="ph-points earned">+100</div>
+          </div>
+          <div class="ph-item">
+            <div class="ph-info"><div class="ph-desc">استبدال 200 نقطة ← 20 ج.م</div><div class="ph-date">٢٨ مايو</div></div>
+            <div class="ph-points redeemed">-200</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-tab-bar">
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>الرئيسية</span></div>
+<div class="tab-item active"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v2H3zm0 4h18v2H3zm0 4h18v2H3zm0 4h18v2H3z"/></svg><span>المتاجر</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg><span>السلة</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span>المفضلة</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>حسابي</span></div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</body>
+</html>

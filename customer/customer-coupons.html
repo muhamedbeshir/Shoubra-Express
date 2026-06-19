@@ -1,0 +1,138 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الكوبونات — Shubra Express</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .coupons-section { padding: 8px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .coupon-card { cursor: default; }
+    .coupon-card.expired { opacity: 0.5; }
+    .coupon-card .coupon-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .coupon-toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 10px 24px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; z-index: 200; display: none; font-family: 'Tajawal', system-ui, sans-serif; box-shadow: var(--shadow-lg); }
+    .section-sub { padding: 8px 16px 0; font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <div class="sb-right">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="0.5" y="0.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="0.8"/>
+            <rect x="2.25" y="2" width="13.5" height="10" rx="1.5" fill="currentColor" opacity="0.35"/>
+            <rect x="16" y="4.5" width="2" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 3C6 3 3.5 4.8 2.2 7.5C3.5 10.2 6 12 9 12C12 12 14.5 10.2 15.8 7.5C14.5 4.8 12 3 9 3Z" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="9" cy="7.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="sb-time" style="direction:ltr;unicode-bidi:bidi-override;">9:41</span>
+        <div class="sb-left">
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+            <rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+            <rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor" opacity="0.7"/>
+            <rect x="22" y="3.5" width="2.5" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+        </div>
+      </div>
+      <div class="screen-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <button class="back-btn" onclick="history.back()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h1>الكوبونات</h1>
+          <button class="header-action">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v8M8 12h8"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Active Coupons -->
+        <div class="section-sub">الكوبونات النشطة</div>
+        <div class="coupons-section">
+
+          <!-- Coupon 1: SAVE20 -->
+          <div class="coupon-card">
+            <div class="coupon-left">
+              <div class="coupon-code">SAVE20</div>
+              <div class="coupon-desc">خصم 20% على أول طلب</div>
+              <div class="coupon-expiry">صالح حتى 30 يونيو</div>
+            </div>
+            <button class="coupon-cta" onclick="copyCode('SAVE20', this)">نسخ</button>
+          </div>
+
+          <!-- Coupon 2: FREE10 -->
+          <div class="coupon-card">
+            <div class="coupon-left">
+              <div class="coupon-code">FREE10</div>
+              <div class="coupon-desc">توصيل مجاني للطلبات فوق 100 ج.م</div>
+              <div class="coupon-expiry">صالح حتى 15 يوليو</div>
+            </div>
+            <button class="coupon-cta" onclick="copyCode('FREE10', this)">نسخ</button>
+          </div>
+
+          <!-- Coupon 3: WELCOME -->
+          <div class="coupon-card">
+            <div class="coupon-left">
+              <div class="coupon-code">WELCOME</div>
+              <div class="coupon-desc">50 ج.م خصم للمستخدمين الجدد</div>
+              <div class="coupon-expiry">صالح حتى 20 يونيو</div>
+            </div>
+            <button class="coupon-cta" onclick="copyCode('WELCOME', this)">نسخ</button>
+          </div>
+
+        </div>
+
+        <!-- Expired Coupons -->
+        <div class="section-sub" style="margin-top:8px;">الكوبونات المنتهية</div>
+        <div class="coupons-section">
+
+          <div class="coupon-card expired">
+            <div class="coupon-left">
+              <div class="coupon-code" style="color:var(--text-secondary);">OLD5</div>
+              <div class="coupon-desc">خصم 5 ج.م</div>
+              <div class="coupon-expiry">منتهي</div>
+            </div>
+            <button class="coupon-cta" style="background:var(--text-secondary);cursor:default;" disabled>منتهي</button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Toast -->
+      <div class="coupon-toast" id="couponToast"></div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    function copyCode(code, btn) {
+      var originalText = btn.textContent;
+      btn.textContent = 'تم النسخ!';
+      btn.style.background = '#065F46';
+
+      var toast = document.getElementById('couponToast');
+      toast.textContent = 'تم نسخ الكود ' + code;
+      toast.style.display = 'block';
+
+      setTimeout(function() {
+        btn.textContent = originalText;
+        btn.style.background = '';
+        toast.style.display = 'none';
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

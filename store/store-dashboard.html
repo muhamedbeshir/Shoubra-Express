@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شبرا إكسبرس — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #0F766E;
+  --primary-dark: #0B5E57;
+  --primary-light: rgba(15, 118, 110, 0.08);
+  --secondary: #10B981;
+  --accent: #F97316;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --border: #E5E7EB;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --sidebar-w: 260px;
+  --sidebar-icon-w: 72px;
+  --topbar-h: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -1px rgba(0,0,0,0.04);
+}
+html, body { height: 100%; }
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ===== LAYOUT ===== */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100; transition: width 0.25s ease;
+}
+.sidebar-collapsed .sidebar { width: var(--sidebar-icon-w); }
+.main-wrap {
+  flex: 1;
+  margin-right: var(--sidebar-w);
+  transition: margin-right 0.25s ease;
+  display: flex; flex-direction: column;
+  max-width: 1440px;
+}
+.sidebar-collapsed .main-wrap { margin-right: var(--sidebar-icon-w); }
+.main-inner {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar-logo {
+  height: var(--topbar-h); padding: 0 20px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar-collapsed .sidebar-logo { justify-content: center; padding: 0; }
+.sidebar-logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 800;
+  flex-shrink: 0;
+}
+.sidebar-logo-text { line-height: 1.2; }
+.sidebar-logo-text strong { display: block; font-size: 16px; font-weight: 800; color: var(--text); }
+.sidebar-logo-text small { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+.sidebar-collapsed .sidebar-logo-text,
+.sidebar-collapsed .sidebar-toggle-label { display: none; }
+
+.nav { flex: 1; overflow-y: auto; padding: 12px 10px; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px;
+  height: 48px; padding: 0 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+  position: relative; white-space: nowrap;
+}
+.sidebar-collapsed .nav-item { justify-content: center; padding: 0; }
+.nav-item:hover { background: var(--primary-light); color: var(--text); }
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; right: -10px; top: 8px; bottom: 8px;
+  width: 3px; background: var(--primary);
+  border-radius: 0 3px 3px 0;
+}
+.sidebar-collapsed .nav-item.active::before { right: 0; }
+.nav-icon {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.nav-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-collapsed .nav-label { display: none; }
+
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.sidebar-collapsed .sidebar-footer { justify-content: center; padding: 14px 0; }
+.store-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #14B8A6);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+.store-status {
+  position: absolute; bottom: 0; left: 0;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--success); border: 2px solid var(--surface);
+}
+.sidebar-collapsed .store-info { display: none; }
+.store-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.store-status-text { font-size: 12px; color: var(--success); font-weight: 500; }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  height: var(--topbar-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.topbar-title {
+  display: flex; align-items: center; gap: 12px;
+}
+.topbar-title h1 { font-size: 20px; font-weight: 700; color: var(--text); }
+.topbar-toggle {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-secondary);
+  transition: background 0.15s;
+}
+.topbar-toggle:hover { background: var(--primary-light); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar-icon-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-secondary);
+  transition: background 0.15s; position: relative;
+}
+.topbar-icon-btn:hover { background: var(--primary-light); color: var(--text); }
+.topbar-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.badge {
+  position: absolute; top: 4px; left: 4px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--error);
+  color: #fff; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.topbar-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #14B8A6, var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-right: 8px;
+}
+
+/* ===== KPI CARDS ===== */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  min-width: 0;
+}
+.kpi-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+.kpi-value {
+  font-size: 28px; font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.kpi-trend { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.kpi-trend.up { color: var(--success); }
+.kpi-trend.down { color: var(--error); }
+.kpi-warning { color: var(--error); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.kpi-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.kpi-icon.teal { background: rgba(15,118,110,0.1); color: var(--primary); }
+.kpi-icon.green { background: rgba(16,185,129,0.1); color: var(--secondary); }
+.kpi-icon.orange { background: rgba(249,115,22,0.1); color: var(--accent); }
+.kpi-icon.red { background: rgba(239,68,68,0.1); color: var(--error); }
+
+/* ===== CHARTS ROW ===== */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.chart-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.chart-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.chart-subtitle { font-size: 12px; color: var(--text-secondary); }
+
+/* Bar Chart */
+.bar-chart {
+  display: flex; align-items: flex-end; gap: 8px;
+  height: 180px; padding-top: 10px;
+  position: relative;
+}
+.bar-col {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  height: 100%; justify-content: flex-end;
+}
+.bar {
+  width: 100%; max-width: 40px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--primary), #14B8A6);
+  min-height: 4px;
+  transition: height 0.5s ease;
+  position: relative;
+}
+.bar-value {
+  font-size: 10px; color: var(--text-secondary); font-weight: 500;
+  white-space: nowrap;
+}
+.bar-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+
+/* Donut */
+.donut-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 8px 0;
+}
+.donut {
+  width: 140px; height: 140px; border-radius: 50%;
+  background: conic-gradient(
+    #22C55E 0% 60%,
+    #0F766E 60% 80%,
+    #F97316 80% 95%,
+    #EF4444 95% 100%
+  );
+  position: relative;
+}
+.donut-hole {
+  position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px;
+  border-radius: 50%; background: var(--surface);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-hole span:first-child { font-size: 22px; font-weight: 800; color: var(--text); }
+.donut-hole span:last-child { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+.donut-legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ===== TABLE ===== */
+.table-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.table-header h2 { font-size: 15px; font-weight: 700; }
+.table-header a { font-size: 13px; color: var(--primary); font-weight: 600; cursor: pointer; }
+.table-header a:hover { text-decoration: underline; }
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+thead th {
+  text-align: right; padding: 12px 16px;
+  font-weight: 600; color: var(--text-secondary);
+  font-size: 12px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+.order-id { font-weight: 700; color: var(--text); }
+.customer-name { font-weight: 500; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+}
+.status-pill.completed { background: rgba(34,197,94,0.12); color: #166534; }
+.status-pill.delivering { background: rgba(15,118,110,0.12); color: var(--primary-dark); }
+.status-pill.preparing { background: rgba(249,115,22,0.12); color: #9A3412; }
+.status-pill.cancelled { background: rgba(239,68,68,0.12); color: #991B1B; }
+.action-link { color: var(--primary); font-weight: 600; cursor: pointer; font-size: 12px; }
+.action-link:hover { text-decoration: underline; }
+
+/* ===== LOW STOCK ===== */
+.stock-section { margin-bottom: 24px; }
+.stock-section h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.stock-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.stock-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.stock-img {
+  width: 48px; height: 48px; border-radius: 10px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.stock-img.tomato { background: linear-gradient(135deg, #FCA5A5, #EF4444); }
+.stock-img.cucumber { background: linear-gradient(135deg, #86EFAC, #22C55E); }
+.stock-img.milk { background: linear-gradient(135deg, #FDE68A, #F59E0B); }
+.stock-img.bread { background: linear-gradient(135deg, #FED7AA, #F97316); }
+.stock-info { flex: 1; min-width: 0; }
+.stock-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.stock-remaining { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.stock-urgency {
+  font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.stock-urgency.critical { background: rgba(239,68,68,0.12); color: #991B1B; }
+.stock-urgency.warning { background: rgba(245,158,11,0.12); color: #92400E; }
+.stock-urgency.ok { background: rgba(34,197,94,0.12); color: #166534; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .stock-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { width: var(--sidebar-icon-w); }
+  .sidebar .sidebar-logo-text,
+  .sidebar .nav-label,
+  .sidebar .store-info,
+  .sidebar .sidebar-toggle-label { display: none; }
+  .sidebar .sidebar-logo { justify-content: center; padding: 0; }
+  .sidebar .sidebar-footer { justify-content: center; padding: 14px 0; }
+  .sidebar .nav-item { justify-content: center; padding: 0; }
+  .sidebar .nav-item.active::before { right: 0; }
+  .main-wrap { margin-right: var(--sidebar-icon-w); }
+}
+@media (max-width: 700px) {
+  .main-inner { padding: 16px; }
+  .topbar { padding: 0 16px; }
+  .topbar-title h1 { font-size: 17px; }
+  .kpi-row { grid-template-columns: 1fr; }
+  .stock-row { grid-template-columns: 1fr; }
+}
+
+/* Toggle visibility */
+.sidebar-collapsed .main-wrap { margin-right: var(--sidebar-icon-w); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">ش</div>
+      <div class="sidebar-logo-text">
+        <strong>شبرا إكسبرس</strong>
+        <small>لوحة المتجر</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        <span class="nav-label">لوحة التحكم</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+        <span class="nav-label">الطلبات</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+        <span class="nav-label">المنتجات</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
+        <span class="nav-label">المخزون</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="nav-label">العملاء</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+        <span class="nav-label">الخصومات</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="nav-label">التقارير</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
+        <span class="nav-label">التحليلات</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="nav-label">الموظفون</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="nav-label">الإعدادات</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="store-avatar">
+        ش
+        <span class="store-status"></span>
+      </div>
+      <div class="store-info">
+        <div class="store-name">متجر شبرا</div>
+        <div class="store-status-text">نشط</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-toggle" onclick="toggleSidebar()" title="تصغير الشريط الجانبي">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </div>
+        <h1>لوحة التحكم</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-icon-btn" title="بحث">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="الإشعارات">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">3</span>
+        </div>
+        <div class="topbar-avatar">م</div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="main-inner">
+
+      <!-- KPI CARDS -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon teal">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="kpi-label">طلبات اليوم</div>
+          <div class="kpi-value">٤٧</div>
+          <div class="kpi-trend up">↑ ١٢٪</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="kpi-label">الإيرادات</div>
+          <div class="kpi-value">١٢٬٤٥٠ ج.م.</div>
+          <div class="kpi-trend up">↑ ٨٪</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="kpi-label">العملاء الجدد</div>
+          <div class="kpi-value">٣٢</div>
+          <div class="kpi-trend up">↑ ١٥٪</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          </div>
+          <div class="kpi-label">مخزون منخفض</div>
+          <div class="kpi-value" style="font-size:22px;">٨ عناصر</div>
+          <div class="kpi-warning">⚠️ يحتاج عناية</div>
+        </div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">المبيعات آخر ٧ أيام</div>
+              <div class="chart-subtitle">الأحد — السبت</div>
+            </div>
+          </div>
+          <div class="bar-chart" id="barChart">
+            <div class="bar-col"><div class="bar" style="height:50%"></div><span class="bar-label">أحد</span></div>
+            <div class="bar-col"><div class="bar" style="height:75%"></div><span class="bar-label">إثن</span></div>
+            <div class="bar-col"><div class="bar" style="height:60%"></div><span class="bar-label">ثلاث</span></div>
+            <div class="bar-col"><div class="bar" style="height:88%"></div><span class="bar-label">أربع</span></div>
+            <div class="bar-col"><div class="bar" style="height:69%"></div><span class="bar-label">خميس</span></div>
+            <div class="bar-col"><div class="bar" style="height:100%"></div><span class="bar-label">جمعة</span></div>
+            <div class="bar-col"><div class="bar" style="height:82%"></div><span class="bar-label">سبت</span></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">حالة الطلبات</div>
+              <div class="chart-subtitle">إجمالي ٤٧ طلباً</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <div class="donut-hole">
+                <span>٤٧</span>
+                <span>مجموع</span>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#22C55E"></span> مكتمل ٦٠٪</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#0F766E"></span> قيد التوصيل ٢٠٪</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#F97316"></span> قيد التحضير ١٥٪</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#EF4444"></span> ملغي ٥٪</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ORDERS TABLE -->
+      <div class="table-card">
+        <div class="table-header">
+          <h2>آخر الطلبات</h2>
+          <a>عرض الكل ←</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>العميل</th>
+                <th>المنتجات</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>الوقت</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="order-id">#SE-10234</td>
+                <td class="customer-name">أحمد علي</td>
+                <td>٥ منتجات</td>
+                <td>١٣٥ ج.م.</td>
+                <td><span class="status-pill completed">✅ مكتمل</span></td>
+                <td>منذ ١٠ د</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10233</td>
+                <td class="customer-name">مريم حسن</td>
+                <td>٣ منتجات</td>
+                <td>٨٥ ج.م.</td>
+                <td><span class="status-pill delivering">🚚 قيد التوصيل</span></td>
+                <td>منذ ٢٠ د</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10232</td>
+                <td class="customer-name">محمود سعيد</td>
+                <td>٨ منتجات</td>
+                <td>٢١٠ ج.م.</td>
+                <td><span class="status-pill preparing">⏳ قيد التحضير</span></td>
+                <td>منذ ٣٥ د</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10231</td>
+                <td class="customer-name">فاطمة أحمد</td>
+                <td>٢ منتجات</td>
+                <td>٤٥ ج.م.</td>
+                <td><span class="status-pill completed">✅ مكتمل</span></td>
+                <td>منذ ٤٥ د</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10230</td>
+                <td class="customer-name">خالد عمر</td>
+                <td>٤ منتجات</td>
+                <td>١١٠ ج.م.</td>
+                <td><span class="status-pill cancelled">❌ ملغي</span></td>
+                <td>منذ ١ س</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10229</td>
+                <td class="customer-name">نورا إبراهيم</td>
+                <td>٦ منتجات</td>
+                <td>١٦٥ ج.م.</td>
+                <td><span class="status-pill delivering">🚚 قيد التوصيل</span></td>
+                <td>منذ ١ س</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+              <tr>
+                <td class="order-id">#SE-10228</td>
+                <td class="customer-name">يوسف محمد</td>
+                <td>٧ منتجات</td>
+                <td>١٩٠ ج.م.</td>
+                <td><span class="status-pill preparing">⏳ قيد التحضير</span></td>
+                <td>منذ ١.٥ س</td>
+                <td><a class="action-link">عرض</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOW STOCK ALERTS -->
+      <div class="stock-section">
+        <h2>تنبيهات المخزون المنخفض</h2>
+        <div class="stock-row">
+          <div class="stock-card">
+            <div class="stock-img tomato">🍅</div>
+            <div class="stock-info">
+              <div class="stock-name">طماطم</div>
+              <div class="stock-remaining">١٢ كجم متبقي</div>
+            </div>
+            <span class="stock-urgency critical">🔴 عاجل</span>
+          </div>
+          <div class="stock-card">
+            <div class="stock-img cucumber">🥒</div>
+            <div class="stock-info">
+              <div class="stock-name">خيار</div>
+              <div class="stock-remaining">٨ كجم متبقي</div>
+            </div>
+            <span class="stock-urgency warning">🟡 قريب</span>
+          </div>
+          <div class="stock-card">
+            <div class="stock-img milk">🥛</div>
+            <div class="stock-info">
+              <div class="stock-name">حليب</div>
+              <div class="stock-remaining">١٥ عبوة</div>
+            </div>
+            <span class="stock-urgency warning">🟡 قريب</span>
+          </div>
+          <div class="stock-card">
+            <div class="stock-img bread">🍞</div>
+            <div class="stock-info">
+              <div class="stock-name">خبز</div>
+              <div class="stock-remaining">٢٠ رغيف</div>
+            </div>
+            <span class="stock-urgency ok">🟢 جيد</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-inner -->
+  </div><!-- /main-wrap -->
+</div>
+
+<script>
+function toggleSidebar() {
+  document.getElementById('app').classList.toggle('sidebar-collapsed');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شبرا إكسبريس — تفاصيل المنتج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #0F766E;
+  --primary-dark: #0B5E57;
+  --accent: #F97316;
+  --secondary: #10B981;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --border: #E5E7EB;
+  --chip-active-bg: #CCFBF1;
+  --dot-inactive: rgba(255,255,255,0.4);
+}
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: radial-gradient(ellipse at 50% 30%, #1c1c32 0%, #0e0e18 60%, #06060a 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.phone-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.phone {
+  width: 430px;
+  height: 932px;
+  border-radius: 48px;
+  background: linear-gradient(160deg, #2a2a2a, #111111);
+  padding: 4px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.07),
+    0 30px 80px rgba(0,0,0,0.6),
+    0 8px 32px rgba(0,0,0,0.4);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 44px;
+  background: var(--bg);
+  overflow: hidden;
+  position: relative;
+}
+
+.dynamic-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px;
+  height: 34px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 100;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.status-bar-time {
+  position: absolute;
+  top: 18px;
+  left: 32px;
+  z-index: 99;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.status-icons {
+  position: absolute;
+  top: 18px;
+  right: 32px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.scroll-wrapper {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 64px;
+  scroll-behavior: smooth;
+}
+
+.scroll-wrapper::-webkit-scrollbar {
+  width: 0;
+}
+
+.gallery {
+  height: 419px;
+  min-height: 419px;
+  position: relative;
+  background: linear-gradient(145deg, #FF6B35 0%, #E53E3E 40%, #C62828 75%, #8E1D1D 100%);
+  overflow: hidden;
+}
+
+.gallery::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(255,200,100,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 30% 80%, rgba(255,50,50,0.15) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.gallery::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(to top, rgba(0,0,0,0.15), transparent);
+  z-index: 2;
+}
+
+.gallery-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 56px 16px 20px;
+}
+
+.gallery-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.btn-icon:hover {
+  background: rgba(255,255,255,0.35);
+}
+
+.btn-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dot-indicators {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dot-inactive);
+  transition: all 0.3s;
+}
+
+.dot.active {
+  width: 24px;
+  height: 6px;
+  background: #fff;
+  border-radius: 3px;
+}
+
+.content-area {
+  padding: 20px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.product-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.product-subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.star-icon {
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.rating-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.price-current {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.price-original {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: #DC2626;
+}
+
+.price-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 10px;
+}
+
+.chips-row {
+  display: flex;
+  gap: 10px;
+}
+
+.chip {
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  background: var(--chip-active-bg);
+}
+
+.chip.active {
+  background: var(--chip-active-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.qty-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 40px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.qty-btn {
+  width: 44px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-btn:hover {
+  background: #F1F5F9;
+}
+
+.qty-btn:active {
+  background: #E2E8F0;
+}
+
+.qty-btn.minus {
+  border-left: 1.5px solid var(--border);
+}
+
+.qty-btn.plus {
+  border-right: 1.5px solid var(--border);
+}
+
+.qty-number {
+  width: 48px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.description-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 4px 0;
+  user-select: none;
+}
+
+.description-toggle h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.toggle-arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+  color: var(--text-secondary);
+}
+
+.toggle-arrow.open {
+  transform: rotate(180deg);
+}
+
+.description-text {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.3s ease;
+  opacity: 0;
+  margin-top: 0;
+}
+
+.description-text.open {
+  max-height: 200px;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.description-text p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.related-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.related-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.related-header a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.related-header a:hover {
+  text-decoration: underline;
+}
+
+.related-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+}
+
+.related-scroll::-webkit-scrollbar {
+  height: 0;
+}
+
+.related-card {
+  flex: 0 0 120px;
+  width: 120px;
+  height: 160px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.related-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.related-card-img {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.related-card-img.cucumber {
+  background: linear-gradient(135deg, #81C784, #388E3C);
+}
+
+.related-card-img.pepper {
+  background: linear-gradient(135deg, #A5D6A7, #2E7D32);
+}
+
+.related-card-img.onion {
+  background: linear-gradient(135deg, #BCAAA4, #5D4037);
+}
+
+.related-card-info {
+  padding: 10px 10px 8px;
+}
+
+.related-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.related-card-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.bottom-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 50;
+}
+
+.total-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.total-label small {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.total-label strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.add-to-cart {
+  flex: 1;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
+}
+
+.add-to-cart:hover {
+  background: var(--primary-dark);
+}
+
+.add-to-cart:active {
+  transform: scale(0.97);
+}
+
+.add-to-cart svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0;
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone">
+    <div class="screen">
+      <div class="dynamic-island"></div>
+      <div class="status-bar-time">٩:٤١</div>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style="opacity:0.9">
+          <rect x="0.5" y="2.5" width="11" height="7" rx="1.5" stroke="white" stroke-opacity="0.8"/>
+          <rect x="12" y="4" width="2" height="4" rx="0.5" fill="white" fill-opacity="0.8"/>
+          <rect x="2" y="4" width="2" height="4" rx="0.5" fill="white" fill-opacity="0.35"/>
+          <rect x="4.5" y="4" width="2.5" height="4" rx="0.5" fill="white" fill-opacity="0.5"/>
+          <rect x="7.5" y="4" width="2.5" height="4" rx="0.5" fill="white" fill-opacity="0.7"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none" style="opacity:0.9">
+          <rect x="0.5" y="0.5" width="22" height="11" rx="2.5" stroke="white" stroke-opacity="0.8"/>
+          <rect x="3" y="3" width="17" height="6" rx="1" fill="white" fill-opacity="0.8"/>
+          <rect x="23" y="3.5" width="1.5" height="5" rx="0.5" fill="white" fill-opacity="0.8"/>
+        </svg>
+      </div>
+
+      <div class="scroll-wrapper">
+        <div class="gallery">
+          <div class="gallery-content">
+            <div class="gallery-top-row">
+              <button class="btn-icon share-icon" aria-label="مشاركة">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+              </button>
+              <button class="btn-icon" aria-label="رجوع">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14"/>
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+            </div>
+            <div class="dot-indicators">
+              <span class="dot"></span>
+              <span class="dot active"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-area">
+          <div>
+            <h1 class="product-name">طماطم</h1>
+            <p class="product-subtitle">طماطم ناضجة طازجة - أحمر</p>
+            <div class="rating-row">
+              <span class="star-icon">★</span>
+              <span class="rating-text">٤.٨ (٢٣٥ تقييم)</span>
+            </div>
+            <div class="price-row">
+              <span class="price-current">١٢ ج.م.</span>
+              <span class="price-original">١٥ ج.م.</span>
+              <span class="price-unit">/ للكجم</span>
+            </div>
+          </div>
+
+          <div>
+            <p class="section-label">اختر الحجم</p>
+            <div class="chips-row">
+              <span class="chip active">١ كجم</span>
+              <span class="chip">٢ كجم</span>
+              <span class="chip">٥ كجم</span>
+            </div>
+          </div>
+
+          <div class="qty-wrapper">
+            <div class="qty-controls">
+              <button class="qty-btn minus" id="qtyMinus" aria-label="تقليل">−</button>
+              <span class="qty-number" id="qtyDisplay">١</span>
+              <button class="qty-btn plus" id="qtyPlus" aria-label="زيادة">+</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="description-toggle" id="descToggle">
+              <h3>تفاصيل المنتج</h3>
+              <svg class="toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+            <div class="description-text" id="descText">
+              <p>طماطم ناضجة طازجة من أجود المحاصيل المحلية. تزرع في مزارع مصرية وتُنتقى بعناية لضمان أفضل جودة. غنية بالفيتامينات والمعادن.</p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <div class="related-header">
+              <h3>منتجات مشابهة</h3>
+              <a>عرض الكل</a>
+            </div>
+            <div class="related-scroll">
+              <div class="related-card">
+                <div class="related-card-img cucumber">🥒</div>
+                <div class="related-card-info">
+                  <div class="related-card-name">خيار</div>
+                  <div class="related-card-price">٨ ج.م.</div>
+                </div>
+              </div>
+              <div class="related-card">
+                <div class="related-card-img pepper">🫑</div>
+                <div class="related-card-info">
+                  <div class="related-card-name">فلفل أخضر</div>
+                  <div class="related-card-price">١٠ ج.م.</div>
+                </div>
+              </div>
+              <div class="related-card">
+                <div class="related-card-img onion">🧅</div>
+                <div class="related-card-info">
+                  <div class="related-card-name">بصل</div>
+                  <div class="related-card-price">٧ ج.م.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:8px"></div>
+        </div>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="total-label">
+          <small>المجموع</small>
+          <strong id="totalPrice">١٢ ج.م.</strong>
+        </div>
+        <button class="add-to-cart" id="addToCart">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          أضف إلى السلة
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var qty = 1;
+  var qtyDisplay = document.getElementById('qtyDisplay');
+  var totalPrice = document.getElementById('totalPrice');
+  var basePrice = 12;
+
+  function updateQty() {
+    qtyDisplay.textContent = (function(n) {
+      var digits = '٠١٢٣٤٥٦٧٨٩';
+      return String(n).split('').map(function(c) { return digits[parseInt(c, 10)]; }).join('');
+    })(qty);
+    totalPrice.textContent = (function(n) {
+      var digits = '٠١٢٣٤٥٦٧٨٩';
+      return String(n).split('').map(function(c) { return digits[parseInt(c, 10)]; }).join('') + ' ج.م.';
+    })(qty * basePrice);
+  }
+
+  document.getElementById('qtyMinus').addEventListener('click', function() {
+    if (qty > 1) { qty--; updateQty(); }
+  });
+
+  document.getElementById('qtyPlus').addEventListener('click', function() {
+    qty++; updateQty();
+  });
+
+  var descToggle = document.getElementById('descToggle');
+  var descText = document.getElementById('descText');
+  var arrow = descToggle.querySelector('.toggle-arrow');
+
+  descToggle.addEventListener('click', function() {
+    var isOpen = descText.classList.contains('open');
+    descText.classList.toggle('open');
+    arrow.classList.toggle('open');
+  });
+
+  var chips = document.querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].addEventListener('click', function() {
+      for (var j = 0; j < chips.length; j++) chips[j].classList.remove('active');
+      this.classList.add('active');
+    });
+  }
+
+  document.getElementById('addToCart').addEventListener('click', function() {
+    this.textContent = '✓ تمت الإضافة';
+    this.style.background = '#059669';
+    var self = this;
+    setTimeout(function() {
+      self.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> أضف إلى السلة';
+      self.style.background = '';
+    }, 1500);
+  });
+})();
+</script>
+
+</body>
+</html>

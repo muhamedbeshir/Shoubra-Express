@@ -1,0 +1,329 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إعدادات النظام — Shubra Express Admin</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .settings-wrapper{display:grid;grid-template-columns:240px 1fr;gap:24px;margin-top:16px}
+    .settings-sidebar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;height:fit-content}
+    .settings-nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all 0.15s}
+    .settings-nav-item:hover{background:var(--bg);color:var(--text-primary)}
+    .settings-nav-item.active{background:var(--primary);color:white}
+    .settings-nav-item svg{flex:none}
+    .settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px}
+    .settings-section h2{font-size:18px;margin-bottom:4px}
+    .settings-section .section-desc{font-size:13px;color:var(--text-secondary);margin-bottom:20px}
+    .form-group{margin-bottom:18px}
+    .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text-primary)}
+    .form-group .hint{font-size:11px;color:var(--text-secondary);margin-top:4px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text-primary);transition:border 0.2s}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+    .form-group textarea{resize:vertical;min-height:80px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+    .toggle-row:last-child{border-bottom:none}
+    .toggle-row .toggle-info .toggle-label{font-size:14px;font-weight:600}
+    .toggle-row .toggle-info .toggle-desc{font-size:12px;color:var(--text-secondary)}
+    .toggle-switch{position:relative;width:44px;height:24px;cursor:pointer}
+    .toggle-switch input{display:none}
+    .toggle-slider{position:absolute;inset:0;background:#D1D5DB;border-radius:12px;transition:0.25s}
+    .toggle-slider::before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:2px;right:2px;transition:0.25s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+    .toggle-switch input:checked+.toggle-slider{background:var(--primary)}
+    .toggle-switch input:checked+.toggle-slider::before{transform:translateX(-20px)}
+    .save-bar{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);margin-top:20px;margin-bottom:-24px;margin-right:-24px;margin-left:-24px}
+    .save-bar button{padding:10px 24px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s}
+    .save-bar .btn-save{background:var(--primary);color:white}
+    .save-bar .btn-save:hover{background:var(--primary-dark)}
+    .save-bar .btn-cancel{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+    .save-bar .btn-cancel:hover{background:var(--bg)}
+    @media(max-width:768px){.settings-wrapper{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar">
+<div class="sb-logo"><div class="logo-icon">ش</div><h2>شبرا إكسبرس</h2><span class="mode-badge">متعدد البائعين</span></div>
+<nav class="sb-nav">
+<div class="sb-section-label">الرئيسية</div>
+<a class="sb-nav-item" href="admin-dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> لوحة التحكم</a>
+<a class="sb-nav-item" href="admin-analytics.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> التحليلات</a>
+<div class="sb-section-label">المتاجر</div>
+<a class="sb-nav-item" href="admin-stores.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg> المتاجر</a>
+<a class="sb-nav-item" href="admin-store-details.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> تفاصيل المتجر</a>
+<div class="sb-section-label">المستخدمون</div>
+<a class="sb-nav-item" href="admin-users.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> المستخدمون</a>
+<a class="sb-nav-item" href="admin-customers.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> العملاء</a>
+<a class="sb-nav-item" href="admin-drivers.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> السائقون</a>
+<div class="sb-section-label">المنتجات</div>
+<a class="sb-nav-item" href="admin-products.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> المنتجات</a>
+<a class="sb-nav-item" href="admin-categories.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg> التصنيفات</a>
+<div class="sb-section-label">المعاملات</div>
+<a class="sb-nav-item" href="admin-orders.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg> الطلبات</a>
+<a class="sb-nav-item" href="admin-payments.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> المدفوعات</a>
+<a class="sb-nav-item" href="admin-wallets.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4h-4z"/></svg> المحافظ</a>
+<a class="sb-nav-item" href="admin-commissions.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg> العمولات</a>
+<a class="sb-nav-item" href="admin-coupons.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12V8H6a2 2 0 01-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 000 4h4v-4h-4z"/></svg> الكوبونات</a>
+<div class="sb-section-label">النظام</div>
+<a class="sb-nav-item" href="admin-cms.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> المحتوى</a>
+<a class="sb-nav-item" href="admin-notifications.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> الإشعارات</a>
+<a class="sb-nav-item" href="admin-audit-logs.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> سجل النشاطات</a>
+<a class="sb-nav-item" href="admin-roles.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> الأدوار</a>
+<a class="sb-nav-item" href="admin-permissions.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> الصلاحيات</a>
+<div class="sb-section-label">الإعدادات</div>
+<a class="sb-nav-item active" href="admin-settings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg> إعدادات النظام</a>
+<a class="sb-nav-item" href="admin-feature-flags.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> الميزات</a>
+</nav>
+<div class="sb-footer"><div class="sb-user"><div class="user-avatar">م</div><div><div style="font-size:14px;font-weight:600">محمود عبدالعزيز</div><div style="font-size:11px;color:var(--text-secondary)">مدير النظام</div></div></div></div>
+</aside>
+<main class="main-content">
+<header class="topbar">
+<div class="tb-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;top:8px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="بحث في النظام..."></div>
+<div class="tb-actions">
+<div class="tb-mode-toggle"><button onclick="window.location.href='admin-dashboard.html'">متجر واحد</button><button class="active">متعدد البائعين</button></div>
+<button class="tb-action" onclick="window.location.href='admin-notifications.html'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="notif-dot"></span></button>
+<button class="tb-action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+</div>
+</header>
+<div class="page-content">
+<div class="page-header-row">
+<h1>إعدادات النظام</h1>
+</div>
+
+<div class="settings-wrapper">
+<div class="settings-sidebar">
+<div class="settings-nav-item active" onclick="switchSettingTab(this,'general')">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+عام
+</div>
+<div class="settings-nav-item" onclick="switchSettingTab(this,'commissions')">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+العمولات
+</div>
+<div class="settings-nav-item" onclick="switchSettingTab(this,'delivery')">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+التوصيل
+</div>
+<div class="settings-nav-item" onclick="switchSettingTab(this,'payment')">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+الدفع
+</div>
+<div class="settings-nav-item" onclick="switchSettingTab(this,'notifications')">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+الإشعارات
+</div>
+</div>
+
+<div class="settings-section" id="tab-general">
+<h2>الإعدادات العامة</h2>
+<div class="section-desc">إعدادات النظام الأساسية واللغة ومنطقة التوصيل.</div>
+<div class="form-row">
+<div class="form-group">
+<label>اسم التطبيق</label>
+<input type="text" value="شبرا إكسبرس">
+<div class="hint">الاسم الظاهر للمستخدمين</div>
+</div>
+<div class="form-group">
+<label>اللغة الافتراضية</label>
+<select><option>العربية</option><option>English</option></select>
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>العملة</label>
+<select><option>جنيه مصري (ج.م)</option><option>دولار أمريكي ($)</option></select>
+</div>
+<div class="form-group">
+<label>المنطقة الزمنية</label>
+<select><option>Africa/Cairo (UTC+2)</option><option>UTC</option></select>
+</div>
+</div>
+<div class="form-group">
+<label>وصف التطبيق</label>
+<textarea>متجر شبرا إكسبرس — توصيل الطلبات من المتاجر المحلية في شبرا.</textarea>
+</div>
+<div class="form-group">
+<label>عنوان الشركة</label>
+<textarea>شبرا، القاهرة، مصر</textarea>
+</div>
+<div class="form-group">
+<label>البريد الإلكتروني الرسمي</label>
+<input type="email" value="info@shubraexpress.com">
+</div>
+<div class="save-bar">
+<button class="btn-cancel" onclick="alert('تم إلغاء التغييرات')">إلغاء</button>
+<button class="btn-save" onclick="alert('تم حفظ الإعدادات العامة')">حفظ التغييرات</button>
+</div>
+</div>
+
+<div class="settings-section" id="tab-commissions" style="display:none">
+<h2>إعدادات العمولات</h2>
+<div class="section-desc">تحديد نسب العمولات المستقطعة من المتاجر والمندوبين.</div>
+<div class="form-row">
+<div class="form-group">
+<label>عمولة المنصة (٪)</label>
+<input type="number" value="15" min="0" max="100">
+<div class="hint">النسبة المئوية من قيمة الطلب</div>
+</div>
+<div class="form-group">
+<label>عمولة التوصيل (٪)</label>
+<input type="number" value="10" min="0" max="100">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>حد العمولة الشهري الأدنى</label>
+<input type="number" value="500">
+<div class="hint">بالجنيه المصري</div>
+</div>
+<div class="form-group">
+<label>فترة تسوية العمولات</label>
+<select><option>أسبوعي</option><option>شهري</option><option>نصف شهري</option></select>
+</div>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">تطبيق العمولة على التوصيل</div><div class="toggle-desc">خصم العمولة من قيمة التوصيل أيضاً</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">السماح بتفاوض العمولة</div><div class="toggle-desc">إمكانية تعديل العمولة لكل متجر على حدة</div></div>
+<label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+</div>
+<div class="save-bar">
+<button class="btn-cancel" onclick="alert('تم إلغاء التغييرات')">إلغاء</button>
+<button class="btn-save" onclick="alert('تم حفظ إعدادات العمولات')">حفظ التغييرات</button>
+</div>
+</div>
+
+<div class="settings-section" id="tab-delivery" style="display:none">
+<h2>إعدادات التوصيل</h2>
+<div class="section-desc">تحديد رسوم التوصيل والمسافات وأوقات التوصيل.</div>
+<div class="form-row">
+<div class="form-group">
+<label>رسوم التوصيل الافتراضية</label>
+<input type="number" value="20" min="0">
+<div class="hint">بالجنيه المصري</div>
+</div>
+<div class="form-group">
+<label>المسافة القصوى للتوصيل (كم)</label>
+<input type="number" value="15" min="1">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>الطلب الأدنى للتوصيل المجاني</label>
+<input type="number" value="150">
+<div class="hint">بالجنيه المصري</div>
+</div>
+<div class="form-group">
+<label>الوقت المتوقع للتوصيل (دقيقة)</label>
+<input type="number" value="45">
+</div>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">التوصيل المجاني</div><div class="toggle-desc">تفعيل التوصيل المجاني للطلبات فوق الحد الأدنى</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">توصيل سريع</div><div class="toggle-desc">خدمة التوصيل السريع مقابل رسوم إضافية</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">توصيل في نفس اليوم</div><div class="toggle-desc">إتاحة خيار التوصيل في نفس اليوم</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="save-bar">
+<button class="btn-cancel" onclick="alert('تم إلغاء التغييرات')">إلغاء</button>
+<button class="btn-save" onclick="alert('تم حفظ إعدادات التوصيل')">حفظ التغييرات</button>
+</div>
+</div>
+
+<div class="settings-section" id="tab-payment" style="display:none">
+<h2>إعدادات الدفع</h2>
+<div class="section-desc">تكوين طرق الدفع المتاحة في المنصة.</div>
+<div class="form-row">
+<div class="form-group">
+<label>اسم المالك في البوابة</label>
+<input type="text" value="Shubra Express">
+</div>
+<div class="form-group">
+<label>مفتاح API</label>
+<input type="password" value="sk_test_••••••••••••••••">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>مفتاح التوقيع</label>
+<input type="password" value="whsec_••••••••••••••••">
+</div>
+<div class="form-group">
+<label>حساب المحفظة الرئيسية</label>
+<input type="text" value="main_wallet_shubra">
+</div>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">الدفع نقداً عند الإستلام</div><div class="toggle-desc">السماح بالدفع كاش عند التوصيل</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">الدفع بالمحفظة الرقمية</div><div class="toggle-desc">السماح بالدفع من رصيد المحفظة</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">الدفع بالبطاقة</div><div class="toggle-desc">قبول الدفع ببطاقات الإئتمان والخصم</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">وضع الاختبار (Sandbox)</div><div class="toggle-desc">تفعيل وضع التجربة للمدفوعات</div></div>
+<label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+</div>
+<div class="save-bar">
+<button class="btn-cancel" onclick="alert('تم إلغاء التغييرات')">إلغاء</button>
+<button class="btn-save" onclick="alert('تم حفظ إعدادات الدفع')">حفظ التغييرات</button>
+</div>
+</div>
+
+<div class="settings-section" id="tab-notifications" style="display:none">
+<h2>إعدادات الإشعارات</h2>
+<div class="section-desc">تخصيص إرسال الإشعارات عبر القنوات المختلفة.</div>
+<div class="form-group">
+<label>مفتاح Firebase</label>
+<input type="password" value="AAAA••••••••••••••">
+<div class="hint">مفتاح FCM للإشعارات الفورية</div>
+</div>
+<div class="form-group">
+<label>بريد الإشعارات الرسمي</label>
+<input type="email" value="noreply@shubraexpress.com">
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">إشعارات الطلبات</div><div class="toggle-desc">إرسال إشعار عند تأكيد أو تغيير حالة الطلب</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">إشعارات العروض</div><div class="toggle-desc">إرسال إشعارات العروض والخصومات</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">إشعارات البريد الإلكتروني</div><div class="toggle-desc">إرسال الإشعارات عبر البريد الإلكتروني</div></div>
+<label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+</div>
+<div class="toggle-row">
+<div class="toggle-info"><div class="toggle-label">إشعارات الرسائل النصية</div><div class="toggle-desc">إرسال SMS للعملاء</div></div>
+<label class="toggle-switch"><input type="checkbox"><span class="toggle-slider"></span></label>
+</div>
+<div class="save-bar">
+<button class="btn-cancel" onclick="alert('تم إلغاء التغييرات')">إلغاء</button>
+<button class="btn-save" onclick="alert('تم حفظ إعدادات الإشعارات')">حفظ التغييرات</button>
+</div>
+</div>
+
+</div>
+</div>
+</main>
+</div>
+
+<script>
+function switchSettingTab(el,tabId){document.querySelectorAll('.settings-nav-item').forEach(function(i){i.classList.remove('active')});el.classList.add('active');document.querySelectorAll('.settings-section').forEach(function(s){s.style.display='none'});document.getElementById('tab-'+tabId).style.display='block'}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+version: '3.8'
+
+# =============================================================================
+# Shoubra Express - Docker Override for Development
+# =============================================================================
+# This file overrides docker-compose.prod.yml for local development.
+# It enables hot-reload, exposes debug ports, and uses dev settings.
+#
+# Usage:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.override.yml up -d
+# =============================================================================
+
+services:
+  # Backend with hot-reload (runserver instead of gunicorn)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: shoubra_backend_dev
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app  # Bind mount for hot-reload
+      - backend_static:/app/staticfiles
+      - backend_media:/app/media
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debug port (pdb/remote debugger)
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DEBUG: "True"
+    # Override healthcheck for dev (less strict)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Celery worker with auto-reload
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: shoubra_celery_worker_dev
+    command: watchfiles "celery -A config worker -l info" .
+    volumes:
+      - ./backend:/app  # Bind mount for hot-reload
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DEBUG: "True"
+
+  # MailHog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: shoubra_mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - shoubra_network
+
+  # PgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: shoubra_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@shoubra.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - shoubra_network
+
+  # Redis Commander for Redis management
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: shoubra_redis_commander
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - shoubra_network
+
+volumes:
+  pgadmin_data:
+    driver: local

@@ -1,0 +1,203 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>طلباتي — Shubra Express</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .filter-tabs { display: flex; gap: 8px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .filter-tab { padding: 8px 16px; border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s; font-family: inherit; color: var(--text-secondary); }
+    .filter-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .orders-list { padding: 8px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .order-card { cursor: pointer; transition: box-shadow 0.2s; }
+    .order-card:hover { box-shadow: var(--shadow-md); }
+    .order-card a { display: block; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <div class="sb-right">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="0.5" y="0.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="0.8"/>
+            <rect x="2.25" y="2" width="13.5" height="10" rx="1.5" fill="currentColor" opacity="0.35"/>
+            <rect x="16" y="4.5" width="2" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 3C6 3 3.5 4.8 2.2 7.5C3.5 10.2 6 12 9 12C12 12 14.5 10.2 15.8 7.5C14.5 4.8 12 3 9 3Z" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="9" cy="7.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="sb-time" style="direction:ltr;unicode-bidi:bidi-override;">9:41</span>
+        <div class="sb-left">
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+            <rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+            <rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor" opacity="0.7"/>
+            <rect x="22" y="3.5" width="2.5" height="5" rx="0.5" fill="currentColor" opacity="0.35"/>
+          </svg>
+        </div>
+      </div>
+      <div class="screen-content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <button class="back-btn" onclick="history.back()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h1>طلباتي</h1>
+          <div></div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" onclick="filterOrders('all', this)">الكل</button>
+          <button class="filter-tab" onclick="filterOrders('delivering', this)">جارية</button>
+          <button class="filter-tab" onclick="filterOrders('delivered', this)">تم التوصيل</button>
+          <button class="filter-tab" onclick="filterOrders('cancelled', this)">ملغية</button>
+        </div>
+
+        <!-- Orders List -->
+        <div class="orders-list" id="ordersList">
+
+          <!-- Order 1: جاري التوصيل -->
+          <div class="order-card" data-status="delivering">
+            <a href="customer-tracking.html" style="display:block;">
+              <div class="order-header">
+                <span class="order-id">#28594</span>
+                <span class="order-status delivering">جاري التوصيل</span>
+              </div>
+              <div class="order-items">طماطم، تفاح أحمر، لبن زبادي، خيار</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="order-total">85 ج.م</span>
+                <span class="order-date">منذ 30 دقيقة</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Order 2: تم التوصيل -->
+          <div class="order-card" data-status="delivered">
+            <a href="customer-tracking.html" style="display:block;">
+              <div class="order-header">
+                <span class="order-id">#28580</span>
+                <span class="order-status delivered">تم التوصيل</span>
+              </div>
+              <div class="order-items">عصير برتقال، جبن أبيض، خبز بلدي</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="order-total">25 ج.م</span>
+                <span class="order-date">منذ 3 ساعات</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Order 3: تم التوصيل -->
+          <div class="order-card" data-status="delivered">
+            <a href="customer-tracking.html" style="display:block;">
+              <div class="order-header">
+                <span class="order-id">#28570</span>
+                <span class="order-status delivered">تم التوصيل</span>
+              </div>
+              <div class="order-items">دجاج مجمد، زيت طعام، أرز</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="order-total">52 ج.م</span>
+                <span class="order-date">أمس</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Order 4: تم التوصيل -->
+          <div class="order-card" data-status="delivered">
+            <a href="customer-tracking.html" style="display:block;">
+              <div class="order-header">
+                <span class="order-id">#28560</span>
+                <span class="order-status delivered">تم التوصيل</span>
+              </div>
+              <div class="order-items">موز، تفاح، زبادي، حليب</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="order-total">42 ج.م</span>
+                <span class="order-date">٢ يونيو</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Order 5: ملغي -->
+          <div class="order-card" data-status="cancelled">
+            <a href="#" style="display:block;">
+              <div class="order-header">
+                <span class="order-id">#28550</span>
+                <span class="order-status cancelled">ملغي</span>
+              </div>
+              <div class="order-items">لحوم، خضروات مشكلة</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="order-total">0 ج.م</span>
+                <span class="order-date">٢ يونيو</span>
+              </div>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Tab Bar -->
+      <div class="bottom-tab-bar">
+        <a href="customer-home.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 13L12 3L21 13V21H15V15H9V21H3V13Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>الرئيسية</span>
+        </a>
+        <a href="customer-search.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>المتاجر</span>
+        </a>
+        <a href="customer-cart.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6H22L20 16H8L6 2H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="20" r="1.5" fill="currentColor"/>
+            <circle cx="18" cy="20" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>السلة</span>
+        </a>
+        <a href="customer-favorites.html" class="tab-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M20.8 4.6C19.6 3.4 17.9 3 16.4 3.8C15 4.5 14.3 6 14.3 6C14.3 6 13.6 4.5 12.2 3.8C10.7 3 9 3.4 7.8 4.6C5.7 6.7 5.8 10.5 8.5 13.3L14.3 19L20.1 13.3C22.8 10.5 22.9 6.7 20.8 4.6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>المفضلة</span>
+        </a>
+        <a href="#" class="tab-item active">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>حسابي</span>
+        </a>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    function filterOrders(status, btn) {
+      document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.order-card').forEach(function(card) {
+        if (status === 'all') {
+          card.style.display = '';
+        } else {
+          card.style.display = card.getAttribute('data-status') === status ? '' : 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

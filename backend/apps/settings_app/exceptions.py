@@ -1,0 +1,3 @@
+"""
+Settings_App exceptions
+"""

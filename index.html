@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>شبرا إكسبرس — منصة توصيل البقالة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #0F766E;
+      --primary-dark: #0D9488;
+      --primary-light: #14B8A6;
+      --secondary: #10B981;
+      --accent: #F97316;
+      --accent-light: #FB923C;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --border: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.05);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --transition: 300ms cubic-bezier(.4,0,.2,1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #0F766E 0%, #0D9488 40%, #14B8A6 100%);
+      padding: 80px 0 100px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 80%, rgba(255,255,255,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 600px at 80% 20%, rgba(255,255,255,.06) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 25% 25%, rgba(255,255,255,.04) 1px, transparent 1px),
+        radial-gradient(circle at 75% 75%, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 48px 48px, 64px 64px;
+      z-index: 0;
+    }
+
+    .hero-geo {
+      position: absolute;
+      border-radius: 50%;
+      opacity: .06;
+      z-index: 0;
+    }
+
+    .hero-geo:nth-child(2) {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #fff 0%, transparent 70%);
+      top: -200px; left: -100px;
+    }
+
+    .hero-geo:nth-child(3) {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #fff 0%, transparent 70%);
+      bottom: -80px; right: -50px;
+    }
+
+    .hero-geo:nth-child(4) {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, #fff 0%, transparent 70%);
+      top: 40%; left: 60%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .3px;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.85); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -.5px;
+      text-shadow: 0 2px 20px rgba(0,0,0,.1);
+    }
+
+    .hero h1 span {
+      display: inline-block;
+      background: linear-gradient(135deg, #FCD34D, #F97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: rgba(255,255,255,.85);
+      font-weight: 400;
+      max-width: 520px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .hero-stat-label {
+      font-size: .8125rem;
+      color: rgba(255,255,255,.7);
+      font-weight: 500;
+    }
+
+    .hero-wave {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 60px;
+      z-index: 1;
+    }
+
+    .hero-wave svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── Sections ── */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .section-header p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(15,118,110,.08);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    /* ── Platform Cards ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .platform-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+    }
+
+    .platform-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--transition);
+    }
+
+    .platform-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--primary);
+    }
+
+    .platform-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .card-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .platform-card:hover .card-icon {
+      transform: scale(1.1);
+    }
+
+    .card-icon-1 { background: rgba(15,118,110,.1); color: var(--primary); }
+    .card-icon-2 { background: rgba(16,185,129,.1); color: var(--secondary); }
+    .card-icon-3 { background: rgba(249,115,22,.1); color: var(--accent); }
+    .card-icon-4 { background: rgba(99,102,241,.1); color: #6366F1; }
+
+    .platform-card h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .platform-card p {
+      font-size: .875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: rgba(15,118,110,.08);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .card-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), transform var(--transition);
+      color: var(--text-secondary);
+    }
+
+    .card-arrow svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .platform-card:hover .card-arrow {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .platform-card:hover .card-arrow svg {
+      color: #fff;
+    }
+
+    /* ── Phases Timeline ── */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .phase-item:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
+    .phase-check {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .875rem;
+      flex-shrink: 0;
+    }
+
+    .phase-check.done {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .phase-check.pending {
+      background: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .phase-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phase-info h4 {
+      font-size: .875rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .phase-info p {
+      font-size: .75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phase-status {
+      font-size: .6875rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .phase-status.done {
+      background: rgba(16,185,129,.1);
+      color: #059669;
+    }
+
+    .phase-status.pending {
+      background: rgba(107,114,128,.08);
+      color: var(--text-secondary);
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .875rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-btn .tab-count {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.2);
+      font-size: .6875rem;
+      line-height: 1.6;
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255,255,255,.25);
+    }
+
+    /* ── Screen Grid ── */
+    .screen-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .screen-grid.active {
+      display: grid;
+    }
+
+    .screen-category {
+      grid-column: 1 / -1;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 8px 0 4px;
+      border-bottom: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    .screen-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow var(--transition), border-color var(--transition);
+      font-size: .75rem;
+      font-weight: 500;
+    }
+
+    .screen-link:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
+    .screen-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
+    /* ── Design Files ── */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .file-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .file-link:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: rgba(15,118,110,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
+    .file-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .file-link span {
+      font-size: .8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .file-link small {
+      font-size: .6875rem;
+      color: var(--text-secondary);
+      margin-right: auto;
+      font-weight: 500;
+    }
+
+    .files-subheader {
+      grid-column: 1 / -1;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 12px 0 4px;
+      border-bottom: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    .files-grid-compact {
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 6px;
+    }
+
+    .file-link-compact {
+      padding: 6px 10px;
+      gap: 8px;
+    }
+
+    .file-link-compact .file-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .file-link-compact .file-icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .file-link-compact span {
+      font-size: .6875rem;
+    }
+
+    .file-link-compact small {
+      display: none;
+    }
+
+    /* ── Color Palette ── */
+    .palette {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .palette-swatch {
+      width: 120px;
+      text-align: center;
+    }
+
+    .palette-color {
+      width: 100%;
+      height: 80px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .palette-color:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .palette-color::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.08) 100%);
+      pointer-events: none;
+    }
+
+    .palette-label {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 8px;
+      direction: ltr;
+    }
+
+    .palette-hex {
+      font-size: .6875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      direction: ltr;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--text-primary);
+      color: rgba(255,255,255,.7);
+      padding: 40px 0;
+      text-align: center;
+    }
+
+    footer .footer-brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    footer p {
+      font-size: .8125rem;
+      line-height: 1.8;
+    }
+
+    footer .footer-divider {
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+      margin: 12px auto;
+      border-radius: 2px;
+    }
+
+    footer .footer-sub {
+      font-size: .75rem;
+      color: rgba(255,255,255,.4);
+      margin-top: 8px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero { padding: 48px 0 72px; }
+      section { padding: 48px 0; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .phases-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+      .palette-swatch { width: 80px; }
+      .palette-color { height: 64px; }
+      .files-grid { grid-template-columns: 1fr; }
+      .screen-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .files-grid-compact { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 16px; }
+      .platform-card { padding: 24px; }
+      .palette-swatch { width: 64px; }
+      .palette-color { height: 56px; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .animate-in {
+      animation: fade-up .6s ease-out both;
+    }
+
+    .animate-in-d1 { animation-delay: .1s; }
+    .animate-in-d2 { animation-delay: .2s; }
+    .animate-in-d3 { animation-delay: .3s; }
+    .animate-in-d4 { animation-delay: .4s; }
+    .animate-in-d5 { animation-delay: .5s; }
+    .animate-in-d6 { animation-delay: .6s; }
+
+    /* ── Scroll Reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s ease-out, transform .6s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-geo"></div>
+    <div class="hero-geo"></div>
+    <div class="hero-geo"></div>
+    <div class="hero-pattern"></div>
+    <div class="container hero-content">
+      <div class="hero-badge animate-in">
+        <span class="hero-badge-dot"></span>
+        نظام متعدد المتاجر / متجر واحد
+      </div>
+      <h1 class="animate-in animate-in-d1">شبرا إكسبرس</h1>
+      <p class="hero-sub animate-in animate-in-d2">
+        منصة توصيل البقالة الأولى في شبرا الخيمة — تسوق سريع، توصيل أسرع
+      </p>
+      <div class="hero-stats animate-in animate-in-d3">
+        <div class="hero-stat">
+          <div class="hero-stat-num">٩١</div>
+          <div class="hero-stat-label">شاشة مصممة</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">٤</div>
+          <div class="hero-stat-label">منصات فرعية</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">٨</div>
+          <div class="hero-stat-label">مراحل التصميم</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+        <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#F8FAFC"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Platform Cards -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">المنصات</span>
+        <h2>تطبيقات ومنصات شبرا إكسبرس</h2>
+        <p>أربع منصات متكاملة تغطي تجربة العميل والسائق والتاجر والإدارة</p>
+      </div>
+      <div class="cards-grid">
+
+        <a href="#" class="platform-card reveal animate-in-d1" data-href="customer-app">
+          <div class="card-icon card-icon-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </div>
+          <h3>تطبيق العميل</h3>
+          <p>تسوق البقالة أونلاين مع توصيل سريع في أقل من ٣٠ دقيقة</p>
+          <div class="card-footer">
+            <span class="card-badge">٣٣ شاشة</span>
+            <span class="card-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a href="#" class="platform-card reveal animate-in-d2" data-href="driver-app">
+          <div class="card-icon card-icon-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="M10 16V8l4-2v10"/><path d="M3 12h4l3-4"/></svg>
+          </div>
+          <h3>تطبيق السائق</h3>
+          <p>توصيل الطلبات بسهولة وكسب المال في أوقات مرنة</p>
+          <div class="card-footer">
+            <span class="card-badge">١٦ شاشة</span>
+            <span class="card-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a href="#" class="platform-card reveal animate-in-d3" data-href="store-dashboard">
+          <div class="card-icon card-icon-3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3>لوحة المتجر</h3>
+          <p>إدارة منتجاتك وطلباتك بكفاءة مع تحليلات لحظية</p>
+          <div class="card-footer">
+            <span class="card-badge">١٧ شاشة</span>
+            <span class="card-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a href="#" class="platform-card reveal animate-in-d4" data-href="admin-dashboard">
+          <div class="card-icon card-icon-4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </div>
+          <h3>لوحة الإدارة</h3>
+          <p>التحكم الكامل في المنصة مع تقارير وتحليلات متقدمة</p>
+          <div class="card-footer">
+            <span class="card-badge">٢١ شاشة</span>
+            <span class="card-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Design Phases -->
+  <section style="background: var(--surface);">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">مسار العمل</span>
+        <h2>مراحل التصميم</h2>
+        <p>ثماني مراحل منهجية لتقديم تجربة مستخدم استثنائية</p>
+      </div>
+      <div class="phases-grid">
+
+        <div class="phase-item reveal animate-in-d1">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ١: اكتشاف المنتج</h4>
+            <p>Product Discovery</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d2">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٢: هيكلة المعلومات</h4>
+            <p>Information Architecture</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d1">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٣: تدفقات المستخدم</h4>
+            <p>User Flows</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d2">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٤: الإطارات السلكية</h4>
+            <p>Wireframes</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d3">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٥: نظام التصميم</h4>
+            <p>Design System</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d4">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٦: الشاشات عالية الدقة</h4>
+            <p>High Fidelity Screens</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d5">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٧: النموذج التفاعلي</h4>
+            <p>Prototype</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+        <div class="phase-item reveal animate-in-d6">
+          <div class="phase-check done">✓</div>
+          <div class="phase-info">
+            <h4>المرحلة ٨: مراجعة التصميم</h4>
+            <p>Design Review</p>
+          </div>
+          <span class="phase-status done">مكتمل</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen Directory -->
+  <section id="screens">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">الدليل</span>
+        <h2>دليل الشاشات</h2>
+        <p>جميع شاشات المنصات الأربعة مصنفة حسب التطبيق</p>
+      </div>
+      <div class="tabs reveal" id="screen-tabs"></div>
+      <div id="screen-grids"></div>
+    </div>
+  </section>
+
+  <!-- Design Files -->
+  <section style="background: var(--surface);">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">الملفات</span>
+        <h2>ملفات التصميم والتوثيق</h2>
+        <p>جميع مستندات وشاشات التصميم متوفرة للاطلاع</p>
+      </div>
+      <div class="files-grid reveal" id="design-files-grid"></div>
+    </div>
+  </section>
+
+  <!-- Color Palette -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">الألوان</span>
+        <h2>لوحة الألوان</h2>
+        <p>الهوية البصرية لشبرا إكسبرس — مستوحاة من Material Design 3</p>
+      </div>
+      <div class="palette">
+
+        <div class="palette-swatch reveal animate-in-d1">
+          <div class="palette-color" style="background: #0F766E;"></div>
+          <div class="palette-label">Primary</div>
+          <div class="palette-hex">#0F766E</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d2">
+          <div class="palette-color" style="background: #10B981;"></div>
+          <div class="palette-label">Secondary</div>
+          <div class="palette-hex">#10B981</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d3">
+          <div class="palette-color" style="background: #F97316;"></div>
+          <div class="palette-label">Accent</div>
+          <div class="palette-hex">#F97316</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d4">
+          <div class="palette-color" style="background: #F8FAFC;"></div>
+          <div class="palette-label">Background</div>
+          <div class="palette-hex">#F8FAFC</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d5">
+          <div class="palette-color" style="background: #FFFFFF; border-color: #CBD5E1;"></div>
+          <div class="palette-label">Surface</div>
+          <div class="palette-hex">#FFFFFF</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d6">
+          <div class="palette-color" style="background: #111827;"></div>
+          <div class="palette-label">Text Primary</div>
+          <div class="palette-hex">#111827</div>
+        </div>
+
+        <div class="palette-swatch reveal animate-in-d1">
+          <div class="palette-color" style="background: #6B7280;"></div>
+          <div class="palette-label">Text Secondary</div>
+          <div class="palette-hex">#6B7280</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-brand">شبرا إكسبرس</div>
+      <div class="footer-divider"></div>
+      <p>شبرا إكسبرس © ٢٠٢٦ — جميع الحقوق محفوظة</p>
+      <p class="footer-sub">تصميم وتطوير بمعايير Material Design 3</p>
+    </div>
+  </footer>
+
+  <script>
+    // Screen Catalog
+    const screenCatalog = {
+      'customer-app': {
+        name: 'تطبيق العميل',
+        count: 33,
+        groups: [
+          {
+            label: 'بدء الاستخدام',
+            screens: [
+              { name: 'شاشة البداية', file: 'customer-splash.html' },
+              { name: 'شاشة الترحيب', file: 'customer-onboarding.html' },
+              { name: 'تسجيل الدخول', file: 'customer-login.html' },
+              { name: 'إنشاء حساب', file: 'customer-register.html' },
+              { name: 'تأكيد الهاتف', file: 'customer-otp.html' },
+              { name: 'استعادة كلمة المرور', file: 'customer-forgot-password.html' },
+              { name: 'تحديد الموقع', file: 'customer-location.html' }
+            ]
+          },
+          {
+            label: 'التصفح والتسوق',
+            screens: [
+              { name: 'الشاشة الرئيسية', file: 'customer-home.html' },
+              { name: 'قائمة المتاجر', file: 'customer-stores.html' },
+              { name: 'تفاصيل المتجر', file: 'customer-store-details.html' },
+              { name: 'التصنيفات', file: 'customer-categories.html' },
+              { name: 'قائمة المنتجات', file: 'customer-products.html' },
+              { name: 'تفاصيل المنتج', file: 'customer-product.html' },
+              { name: 'البحث', file: 'customer-search.html' }
+            ]
+          },
+          {
+            label: 'السلة والدفع',
+            screens: [
+              { name: 'سلة التسوق', file: 'customer-cart.html' },
+              { name: 'إتمام الطلب', file: 'customer-checkout.html' },
+              { name: 'الدفع', file: 'customer-payment.html' },
+              { name: 'تأكيد الطلب', file: 'customer-order-confirmation.html' }
+            ]
+          },
+          {
+            label: 'الطلبات والمكافآت',
+            screens: [
+              { name: 'تتبع الطلب', file: 'customer-tracking.html' },
+              { name: 'سجل الطلبات', file: 'customer-order-history.html' },
+              { name: 'المفضلة', file: 'customer-favorites.html' },
+              { name: 'الإشعارات', file: 'customer-notifications.html' },
+              { name: 'المحفظة', file: 'customer-wallet.html' },
+              { name: 'الكوبونات', file: 'customer-coupons.html' },
+              { name: 'دعوة الأصدقاء', file: 'customer-referral.html' },
+              { name: 'برنامج الولاء', file: 'customer-loyalty.html' }
+            ]
+          },
+          {
+            label: 'الملف الشخصي',
+            screens: [
+              { name: 'الملف الشخصي', file: 'customer-profile.html' },
+              { name: 'العناوين', file: 'customer-addresses.html' },
+              { name: 'الإعدادات', file: 'customer-settings.html' },
+              { name: 'الدردشة مع الدعم', file: 'customer-support-chat.html' },
+              { name: 'مركز المساعدة', file: 'customer-help-center.html' },
+              { name: 'عن التطبيق', file: 'customer-about.html' },
+              { name: 'الشروط والأحكام', file: 'customer-terms.html' }
+            ]
+          }
+        ]
+      },
+      'driver-app': {
+        name: 'تطبيق السائق',
+        count: 16,
+        groups: [
+          {
+            label: 'بدء الاستخدام',
+            screens: [
+              { name: 'شاشة البداية', file: 'driver-splash.html' },
+              { name: 'تسجيل الدخول', file: 'driver-login.html' },
+              { name: 'تأكيد الهاتف', file: 'driver-otp.html' }
+            ]
+          },
+          {
+            label: 'التوصيل',
+            screens: [
+              { name: 'متاح للتوصيل', file: 'driver-online.html' },
+              { name: 'الطلبات الواردة', file: 'driver-incoming-orders.html' },
+              { name: 'تفاصيل الطلب', file: 'driver-order-details.html' },
+              { name: 'خريطة التوصيل', file: 'driver-navigation.html' },
+              { name: 'تتبع الطلب', file: 'driver-tracking.html' }
+            ]
+          },
+          {
+            label: 'الأرباح',
+            screens: [
+              { name: 'الأرباح', file: 'driver-earnings.html' },
+              { name: 'المحفظة', file: 'driver-wallet.html' }
+            ]
+          },
+          {
+            label: 'الإعدادات',
+            screens: [
+              { name: 'الإشعارات', file: 'driver-notifications.html' },
+              { name: 'الأداء', file: 'driver-performance.html' },
+              { name: 'الملف الشخصي', file: 'driver-profile.html' },
+              { name: 'المستندات', file: 'driver-documents.html' },
+              { name: 'الدعم', file: 'driver-support.html' },
+              { name: 'الإعدادات', file: 'driver-settings.html' }
+            ]
+          }
+        ]
+      },
+      'store-dashboard': {
+        name: 'لوحة المتجر',
+        count: 17,
+        groups: [
+          {
+            label: 'لوحة التحكم',
+            screens: [
+              { name: 'لوحة التحكم', file: 'store-dashboard.html' },
+              { name: 'الطلبات', file: 'store-orders.html' },
+              { name: 'الإشعارات', file: 'store-notifications.html' },
+              { name: 'الدعم', file: 'store-support.html' }
+            ]
+          },
+          {
+            label: 'المنتجات',
+            screens: [
+              { name: 'المنتجات', file: 'store-products.html' },
+              { name: 'إضافة منتج', file: 'store-add-product.html' },
+              { name: 'تعديل منتج', file: 'store-edit-product.html' },
+              { name: 'التصنيفات', file: 'store-categories.html' },
+              { name: 'المخزون', file: 'store-inventory.html' }
+            ]
+          },
+          {
+            label: 'العملاء والتسويق',
+            screens: [
+              { name: 'العملاء', file: 'store-customers.html' },
+              { name: 'الخصومات', file: 'store-discounts.html' },
+              { name: 'الكوبونات', file: 'store-coupons.html' }
+            ]
+          },
+          {
+            label: 'التقارير',
+            screens: [
+              { name: 'التقارير', file: 'store-reports.html' },
+              { name: 'التحليلات', file: 'store-analytics.html' }
+            ]
+          },
+          {
+            label: 'الإدارة',
+            screens: [
+              { name: 'الموظفين', file: 'store-employees.html' },
+              { name: 'الصلاحيات', file: 'store-permissions.html' },
+              { name: 'الإعدادات', file: 'store-settings.html' }
+            ]
+          }
+        ]
+      },
+      'admin-dashboard': {
+        name: 'لوحة الإدارة',
+        count: 21,
+        groups: [
+          {
+            label: 'لوحة التحكم',
+            screens: [
+              { name: 'لوحة التحكم', file: 'admin-dashboard.html' },
+              { name: 'التحليلات', file: 'admin-analytics.html' }
+            ]
+          },
+          {
+            label: 'إدارة المستخدمين',
+            screens: [
+              { name: 'المتاجر', file: 'admin-stores.html' },
+              { name: 'تفاصيل المتجر', file: 'admin-store-details.html' },
+              { name: 'المستخدمين', file: 'admin-users.html' },
+              { name: 'العملاء', file: 'admin-customers.html' },
+              { name: 'السائقين', file: 'admin-drivers.html' }
+            ]
+          },
+          {
+            label: 'إدارة المحتوى',
+            screens: [
+              { name: 'المنتجات', file: 'admin-products.html' },
+              { name: 'التصنيفات', file: 'admin-categories.html' }
+            ]
+          },
+          {
+            label: 'العمليات',
+            screens: [
+              { name: 'الطلبات', file: 'admin-orders.html' },
+              { name: 'المدفوعات', file: 'admin-payments.html' },
+              { name: 'المحافظ', file: 'admin-wallets.html' },
+              { name: 'العمولات', file: 'admin-commissions.html' }
+            ]
+          },
+          {
+            label: 'النظام',
+            screens: [
+              { name: 'الكوبونات', file: 'admin-coupons.html' },
+              { name: 'إدارة المحتوى', file: 'admin-cms.html' },
+              { name: 'الإشعارات', file: 'admin-notifications.html' },
+              { name: 'سجل النشاطات', file: 'admin-audit-logs.html' },
+              { name: 'الأدوار', file: 'admin-roles.html' },
+              { name: 'الصلاحيات', file: 'admin-permissions.html' },
+              { name: 'الإعدادات', file: 'admin-settings.html' },
+              { name: 'ميزات تجريبية', file: 'admin-feature-flags.html' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Platform folder mapping — prepended to screen file paths
+    const platformFolder = {
+      'customer-app': 'customer/',
+      'driver-app': 'driver/',
+      'store-dashboard': 'store/',
+      'admin-dashboard': 'admin/'
+    };
+
+    // SVG file icon
+    function fileSvg() {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    }
+
+    // Render screen directory
+    function renderScreenDirectory() {
+      const tabsContainer = document.getElementById('screen-tabs');
+      const gridsContainer = document.getElementById('screen-grids');
+      const entries = Object.entries(screenCatalog);
+      let first = true;
+
+      for (const [key, platform] of entries) {
+        const tab = document.createElement('button');
+        tab.className = 'tab-btn' + (first ? ' active' : '');
+        tab.dataset.tab = key;
+        tab.innerHTML = platform.name + ' <span class="tab-count">' + platform.count + '</span>';
+        tabsContainer.appendChild(tab);
+
+        const grid = document.createElement('div');
+        grid.className = 'screen-grid' + (first ? ' active' : '');
+        grid.id = key;
+
+        for (const group of platform.groups) {
+          const cat = document.createElement('div');
+          cat.className = 'screen-category';
+          cat.textContent = group.label;
+          grid.appendChild(cat);
+
+          for (const screen of group.screens) {
+            const a = document.createElement('a');
+            a.href = (platformFolder[key] || '') + screen.file;
+            a.className = 'screen-link';
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.innerHTML = fileSvg() + '<span>' + screen.name + '</span>';
+            grid.appendChild(a);
+          }
+        }
+
+        gridsContainer.appendChild(grid);
+        first = false;
+      }
+    }
+
+    // Render design files section
+    function renderDesignFiles() {
+      const container = document.getElementById('design-files-grid');
+
+      // Section: Markdown docs
+      const mdHeader = document.createElement('div');
+      mdHeader.className = 'files-subheader';
+      mdHeader.textContent = 'مستندات التصميم';
+      container.appendChild(mdHeader);
+
+      const mdFiles = [
+        { name: 'مواصفات العلامة التجارية', file: 'brand-spec.md', icon: 'brand' },
+        { name: 'المرحلة 1 — اكتشاف المنتج', file: 'phase-1-product-discovery.md', icon: 'compass' },
+        { name: 'المرحلة 2 — هيكلة المعلومات', file: 'phase-2-information-architecture.md', icon: 'layers' },
+        { name: 'المرحلة 3 — تدفقات المستخدم', file: 'phase-3-user-flows.md', icon: 'git-commit' },
+        { name: 'المرحلة 4 — الإطارات السلكية', file: 'phase-4-wireframes.md', icon: 'pencil' },
+        { name: 'المرحلة 5 — نظام التصميم', file: 'phase-5-design-system.md', icon: 'shapes' },
+        { name: 'المرحلة 6 — الشاشات عالية الدقة', file: 'phase-6-high-fidelity-screens.md', icon: 'monitor' },
+        { name: 'المرحلة 8 — مراجعة التصميم', file: 'phase-8-design-review.md', icon: 'monitor' }
+      ];
+
+      const iconSvgs = {
+        brand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>',
+        compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        'git-commit': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg>',
+        pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
+        shapes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+        monitor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+      };
+
+      for (const f of mdFiles) {
+        const a = document.createElement('a');
+        a.href = f.file;
+        a.className = 'file-link reveal';
+        a.innerHTML = '<div class="file-icon">' + (iconSvgs[f.icon] || iconSvgs.monitor) + '</div><span>' + f.name + '</span>';
+        container.appendChild(a);
+      }
+
+      // Section: HTML screens per platform
+      const platforms = [
+        { key: 'customer-app', label: 'شاشات تطبيق العميل' },
+        { key: 'driver-app', label: 'شاشات تطبيق السائق' },
+        { key: 'store-dashboard', label: 'شاشات لوحة المتجر' },
+        { key: 'admin-dashboard', label: 'شاشات لوحة الإدارة' }
+      ];
+
+      for (const p of platforms) {
+        const platform = screenCatalog[p.key];
+        const header = document.createElement('div');
+        header.className = 'files-subheader';
+        header.textContent = p.label;
+        container.appendChild(header);
+
+        for (const group of platform.groups) {
+          for (const screen of group.screens) {
+            const a = document.createElement('a');
+            a.href = (platformFolder[p.key] || '') + screen.file;
+            a.className = 'file-link file-link-compact reveal';
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.innerHTML = '<div class="file-icon">' + fileSvg() + '</div><span>' + screen.name + '</span>';
+            container.appendChild(a);
+          }
+        }
+      }
+    }
+
+    // Tab switching
+    function initTabs() {
+      document.getElementById('screen-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.screen-grid').forEach(g => g.classList.remove('active'));
+        btn.classList.add('active');
+        const grid = document.getElementById(btn.dataset.tab);
+        if (grid) grid.classList.add('active');
+      });
+    }
+
+    // Card routing -> scroll to screens tab
+    function initCardRouting() {
+      document.querySelectorAll('.platform-card[data-href]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          const href = card.dataset.href;
+          const tab = document.querySelector('.tab-btn[data-tab="' + href + '"]');
+          if (tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.screen-grid').forEach(g => g.classList.remove('active'));
+            tab.classList.add('active');
+            const grid = document.getElementById(href);
+            if (grid) grid.classList.add('active');
+          }
+          document.getElementById('screens').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    // Scroll reveal
+    function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // Palette click -> copy hex
+    function initPalette() {
+      document.querySelectorAll('.palette-color').forEach(swatch => {
+        swatch.addEventListener('click', () => {
+          const hexLabel = swatch.parentElement.querySelector('.palette-hex');
+          if (hexLabel) {
+            const text = hexLabel.textContent.trim();
+            navigator.clipboard.writeText(text).catch(() => {});
+            const orig = hexLabel.textContent;
+            hexLabel.textContent = '✓ نسخ!';
+            setTimeout(() => { hexLabel.textContent = orig; }, 1200);
+          }
+        });
+      });
+    }
+
+    // Bootstrap
+    renderScreenDirectory();
+    renderDesignFiles();
+    initTabs();
+    initCardRouting();
+    initReveal();
+    initPalette();
+  </script>
+</body>
+</html>

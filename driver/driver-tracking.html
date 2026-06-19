@@ -1,0 +1,99 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>مشاركة الموقع — شبرا إكسبرس</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .track-map { width:100%; height:260px; background:#e8f4f8; position:relative; overflow:hidden; }
+    .track-map .map-grid { position:absolute; inset:0; background-image: repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(0,0,0,0.03) 30px), repeating-linear-gradient(90deg,transparent,transparent 29px,rgba(0,0,0,0.03) 30px); }
+    .track-map .map-pin { position:absolute; width:32px; height:32px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); z-index:2; background:var(--primary); top:45%; right:50%; }
+    .track-map .map-pin::after { content:''; width:12px; height:12px; background:white; border-radius:50%; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
+    .tracking-content { padding:16px; }
+    .tracking-content .tc-share { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+    .customer-mini { background:var(--surface); border-radius:var(--radius-md); padding:16px; box-shadow:var(--shadow-sm); margin-bottom:16px; }
+    .customer-mini .cm-name { font-size:15px; font-weight:700; }
+    .customer-mini .cm-phone { font-size:13px; color:var(--primary); direction:ltr; text-align:right; margin-top:4px; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <svg width="16" height="12" viewBox="0 0 16 12" style="position:absolute;right:24px;top:16px"><rect x="0" y="4" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="5" y="2" width="3" height="10" rx="0.5" fill="currentColor"/><rect x="10" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="14" height="12" viewBox="0 0 14 10" style="position:absolute;right:50px;top:16px"><path d="M1 5l2-3h8l3 4H1z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M4 5l2-2h4l2 2" fill="currentColor" opacity="0.3"/></svg>
+        <span style="position:absolute;right:85px;top:14px;font-size:14px;font-weight:700;direction:ltr;letter-spacing:0.5px">9:41</span>
+        <svg width="20" height="12" viewBox="0 0 20 10" style="position:absolute;right:140px;top:16px"><rect x="0" y="0" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="17" y="3" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="2" width="8" height="6" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </div>
+      <div class="screen-content">
+        <div class="page-header">
+          <button class="back-btn" onclick="window.location.href='driver-navigation.html'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>مشاركة الموقع</h1>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="track-map">
+          <div class="map-grid"></div>
+          <div class="map-pin"></div>
+        </div>
+
+        <div class="tracking-content">
+          <div class="tc-share">
+            <span class="status-pill active" style="font-size:13px;padding:6px 14px">
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="var(--success)" style="margin-left:6px"><circle cx="4" cy="4" r="4"/></svg>
+              تم مشاركة موقعك مع العميل
+            </span>
+          </div>
+
+          <div class="customer-mini">
+            <div class="cm-name">أحمد علي</div>
+            <div class="cm-phone">+20 100 123 4567</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">15 شارع الجمهورية، شبرا الخيمة</div>
+          </div>
+
+          <h3 style="font-size:16px;font-weight:700;font-family:'Tajawal',system-ui,sans-serif;margin-bottom:12px">حالة الطلب</h3>
+          <div class="timeline">
+            <div class="timeline-item completed">
+              <div class="tl-dot"></div>
+              <div class="tl-text">تم استلام الطلب</div>
+              <div class="tl-time">١:٣٠ م</div>
+            </div>
+            <div class="timeline-item completed">
+              <div class="tl-dot"></div>
+              <div class="tl-text">جاري التجهيز</div>
+              <div class="tl-time">١:٤٥ م</div>
+            </div>
+            <div class="timeline-item active">
+              <div class="tl-dot"></div>
+              <div class="tl-text" style="font-weight:700">السائق في الطريق</div>
+              <div class="tl-time">الآن</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-dot"></div>
+              <div class="tl-text">تم التوصيل</div>
+              <div class="tl-time">—</div>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-block mt-16" onclick="finishDelivery()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            إنهاء التوصيل
+          </button>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+  <script>
+    function finishDelivery(){
+      if(confirm('تأكيد إنهاء التوصيل؟')){
+        window.location.href = 'driver-earnings.html';
+      }
+    }
+  </script>
+</body>
+</html>

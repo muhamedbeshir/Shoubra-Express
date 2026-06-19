@@ -1,0 +1,139 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>مركز المساعدة — Shubra Express</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .help-cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px; }
+    .help-cat-item { background:var(--surface); border-radius:var(--radius-md); padding:16px; text-align:center; box-shadow:var(--shadow-sm); cursor:pointer; transition:box-shadow 0.2s; }
+    .help-cat-item:hover { box-shadow:var(--shadow-md); }
+    .help-cat-item .hci-icon { width:40px; height:40px; border-radius:50%; background:rgba(15,118,110,0.08); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; color:var(--primary); }
+    .help-cat-item .hci-label { font-size:13px; font-weight:600; color:var(--text-primary); }
+    .faq-section { padding:0 16px 16px; }
+    .faq-item { background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); margin-bottom:8px; overflow:hidden; }
+    .faq-q { display:flex; align-items:center; gap:12px; padding:16px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text-primary); transition:background 0.15s; }
+    .faq-q:hover { background:#fafafa; }
+    .faq-q .faq-arrow { margin-right:auto; color:var(--text-secondary); transition:transform 0.2s; }
+    .faq-q.open .faq-arrow { transform:rotate(90deg); }
+    .faq-a { padding:0 16px 16px; font-size:14px; color:var(--text-secondary); line-height:1.7; display:none; }
+    .faq-a.open { display:block; }
+    .faq-section-title { font-family:'Tajawal',system-ui,sans-serif; font-size:18px; font-weight:700; color:var(--text-primary); margin:16px; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+<svg width="18" height="12" viewBox="0 0 18 12" style="position:absolute;right:24px;top:16px"><rect x="0" y="4" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="5" y="2" width="3" height="10" rx="0.5" fill="currentColor"/><rect x="10" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" style="position:absolute;right:52px;top:16px"><path d="M1 6L4 2h8l3 4v4H1V6z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 6l2-3h4l2 3" fill="currentColor" opacity="0.4"/></svg>
+<span style="position:absolute;right:90px;top:14px;font-size:14px;font-weight:700;direction:ltr;letter-spacing:0.5px">9:41</span>
+<svg width="22" height="12" viewBox="0 0 22 12" style="position:absolute;right:150px;top:16px"><rect x="0" y="1" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1"/><rect x="19" y="4" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor" opacity="0.6"/></svg>
+      </div>
+      <div class="screen-content">
+        <div class="page-header">
+          <button class="back-btn" onclick="history.back()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>مركز المساعدة</h1>
+        </div>
+
+        <div class="search-bar">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="ابحث في المساعدة">
+        </div>
+
+        <div class="help-cat-grid">
+          <div class="help-cat-item" onclick="alert('الطلبات والتوصيل')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <div class="hci-label">الطلبات والتوصيل</div>
+          </div>
+          <div class="help-cat-item" onclick="alert('الدفع والفواتير')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+            <div class="hci-label">الدفع والفواتير</div>
+          </div>
+          <div class="help-cat-item" onclick="alert('الحساب والتسجيل')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div class="hci-label">الحساب والتسجيل</div>
+          </div>
+          <div class="help-cat-item" onclick="alert('الكوبونات والخصومات')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4M12 4v16"/></svg></div>
+            <div class="hci-label">الكوبونات والخصومات</div>
+          </div>
+          <div class="help-cat-item" onclick="alert('التوصيل والاستلام')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg></div>
+            <div class="hci-label">التوصيل والاستلام</div>
+          </div>
+          <div class="help-cat-item" onclick="alert('الإرجاع والاسترداد')">
+            <div class="hci-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg></div>
+            <div class="hci-label">الإرجاع والاسترداد</div>
+          </div>
+        </div>
+
+        <div class="faq-section-title">الأسئلة الشائعة</div>
+        <div class="faq-section">
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              كيف يمكنني تتبع طلبي؟
+              <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <div class="faq-a">يمكنك تتبع طلبك من خلال الذهاب إلى "طلباتي" في قائمة حسابي. ستظهر حالة الطلب في الوقت الفعلي، ويمكنك أيضاً متابعة المندوب على الخريطة بعد تجهيز الطلب.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              ما هي طرق الدفع المتاحة؟
+              <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <div class="faq-a">نقبل الدفع نقداً عند الاستلام، والدفع عبر البطاقات الائتمانية (فيزا، ماستركارد)، ومحافظ الهاتف المحمول (فودافون كاش، أورانج كاش، إتصالات كاش).</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              كم تستغرق عملية التوصيل؟
+              <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <div class="faq-a">مدة التوصيل تتراوح بين 25 إلى 35 دقيقة من وقت تأكيد الطلب، وذلك حسب منطقة التوصيل وازدحام الطريق.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              كيف يمكنني إلغاء الطلب؟
+              <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <div class="faq-a">يمكنك إلغاء الطلب من خلال "طلباتي" قبل أن يبدأ المندوب في تجهيزه. بعد تجهيز الطلب، يُرجى التواصل مع الدعم الفني للإلغاء.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              هل يمكنني تغيير عنوان التوصيل؟
+              <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+            <div class="faq-a">نعم، يمكنك تغيير عنوان التوصيل قبل تأكيد الطلب. بعد التأكيد، يُرجى التواصل مع الدعم الفني لتعديل العنوان إذا لزم الأمر.</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-tab-bar">
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>الرئيسية</span></div>
+<div class="tab-item active"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v2H3zm0 4h18v2H3zm0 4h18v2H3zm0 4h18v2H3z"/></svg><span>المتاجر</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg><span>السلة</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span>المفضلة</span></div>
+<div class="tab-item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>حسابي</span></div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+  <script>
+    function toggleFaq(el) {
+      el.classList.toggle('open');
+      var answer = el.nextElementSibling;
+      if (answer && answer.classList.contains('faq-a')) {
+        answer.classList.toggle('open');
+        if (answer.classList.contains('open')) {
+          answer.style.display = 'block';
+        } else {
+          answer.style.display = 'none';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

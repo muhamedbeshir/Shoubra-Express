@@ -1,0 +1,220 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>قائمة المنتجات — شبرا إكسبرس</title>
+  <link rel="stylesheet" href="../shubra-system.css">
+  <style>
+    .filter-chip{flex:none;padding:8px 16px;border-radius:var(--radius-full);border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;color:var(--text-secondary);transition:all .2s}
+    .filter-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .category-tabs{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
+    .category-tabs::-webkit-scrollbar{display:none}
+    .sort-dropdown{position:relative}
+    .sort-trigger{display:flex;align-items:center;gap:4px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);font-size:13px;color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:border-color .2s}
+    .sort-trigger:hover{border-color:var(--primary)}
+    .sort-trigger svg{width:14px;height:14px}
+    .sort-menu{position:absolute;top:calc(100% + 4px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-md);z-index:20;min-width:165px;display:none;overflow:hidden}
+    .sort-menu.open{display:block}
+    .sort-menu button{display:block;width:100%;padding:10px 14px;border:none;background:transparent;font-size:13px;text-align:right;color:var(--text-primary);cursor:pointer;font-family:inherit;transition:background .15s}
+    .sort-menu button:hover{background:#f3f4f6}
+    .sort-menu button.active{color:var(--primary);font-weight:600}
+    .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+    .product-count{font-size:12px;color:var(--text-secondary);padding:8px 16px 0}
+    .product-card .product-img .img-placeholder{font-size:inherit}
+    .product-card .product-img .img-placeholder svg{width:40px;height:40px;color:#9CA3AF}
+    .add-btn-wrapper{display:flex;align-items:center}
+    .qty-stepper{display:none;align-items:center;gap:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;height:32px}
+    .qty-stepper.show{display:flex}
+    .qty-stepper button{width:28px;height:100%;border:none;background:var(--surface);cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--primary);font-family:inherit;transition:background .15s}
+    .qty-stepper button:active{background:#f3f4f6}
+    .qty-stepper .qty-val{min-width:28px;text-align:center;font-size:13px;font-weight:600;color:var(--text-primary)}
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="dynamic-island"></div>
+      <div class="status-bar">
+        <div class="sb-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 20v-6a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v6"/><path d="M1 20h22"/><path d="M1 20v2"/><path d="M23 20v2"/>
+            <rect x="5" y="8" width="2" height="8" rx="1"/><rect x="9" y="5" width="2" height="11" rx="1"/>
+            <rect x="13" y="3" width="2" height="13" rx="1"/><rect x="17" y="6" width="2" height="10" rx="1"/>
+          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+        </div>
+        <span class="sb-time">9:41</span>
+        <div class="sb-right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="22" height="12" rx="2"/><path d="M6 12h2"/><path d="M10 12h2"/><path d="M14 12h2"/><path d="M18 12h2"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="page-header" style="border-bottom:1px solid var(--border)">
+          <button class="back-btn" onclick="history.back()" aria-label="رجوع">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h1 id="catTitle">خضروات</h1>
+          <div class="sort-dropdown">
+            <button class="sort-trigger" id="sortTrigger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/>
+              </svg>
+              <span id="sortLabel">ترتيب</span>
+            </button>
+            <div class="sort-menu" id="sortMenu">
+              <button class="active">الأكثر مبيعاً</button>
+              <button>الأقل سعراً</button>
+              <button>الأعلى سعراً</button>
+              <button>الأحدث</button>
+            </div>
+          </div>
+        </div>
+        <div class="category-tabs" id="categoryTabs">
+          <button class="filter-chip active" data-cat="vegetables">خضروات</button>
+          <button class="filter-chip" data-cat="fruits">فواكه</button>
+          <button class="filter-chip" data-cat="herbs">أعشاب</button>
+          <button class="filter-chip" data-cat="meat">لحوم</button>
+          <button class="filter-chip" data-cat="dairy">ألبان</button>
+        </div>
+        <div id="productsContainer"></div>
+      </div>
+      <div class="bottom-tab-bar">
+        <button class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M8 2v20"/><path d="M16 2v20"/><path d="M2 8h20"/><path d="M2 16h20"/></svg>
+          <span>المتاجر</span>
+        </button>
+        <button class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>السلة</span>
+        </button>
+        <button class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>المفضلة</span>
+        </button>
+        <button class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>حسابي</span>
+        </button>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+  <script>
+    var P = {
+      vegetables: [
+        {n:'خيار',w:'١ كجم',p:'٨'},
+        {n:'طماطم',w:'١ كجم',p:'١٢'},
+        {n:'بصل',w:'١ كجم',p:'٧'},
+        {n:'بطاطس',w:'١ كجم',p:'١٠'},
+        {n:'جزر',w:'١ كجم',p:'٦'},
+        {n:'كوسة',w:'١ كجم',p:'٩'},
+        {n:'باذنجان',w:'١ كجم',p:'٧'},
+        {n:'فلفل أخضر',w:'نصف كجم',p:'٥'},
+        {n:'ليمون',w:'١ كجم',p:'١٥'},
+        {n:'ثوم',w:'٢٥٠ جم',p:'٤'},
+        {n:'بسلة',w:'١ كجم',p:'١١'},
+        {n:'فاصوليا خضراء',w:'١ كجم',p:'٨'},
+        {n:'كرنب',w:'واحدة',p:'١٢'},
+        {n:'قرنبيط',w:'واحدة',p:'١٠'}
+      ],
+      fruits: [
+        {n:'موز',w:'١ كجم',p:'١٨'},
+        {n:'تفاح أحمر',w:'١ كجم',p:'٢٥'},
+        {n:'برتقال',w:'١ كجم',p:'١٠'},
+        {n:'عنب أحمر',w:'١ كجم',p:'٢٢'},
+        {n:'عنب أخضر',w:'١ كجم',p:'٢٠'},
+        {n:'فراولة',w:'نصف كجم',p:'١٦'},
+        {n:'مانجو',w:'١ كجم',p:'٣٠'},
+        {n:'جوافة',w:'١ كجم',p:'١٢'},
+        {n:'يوسفي',w:'١ كجم',p:'٨'},
+        {n:'بطيخ',w:'واحدة',p:'٢٥'},
+        {n:'شمام',w:'واحدة',p:'٢٠'}
+      ],
+      herbs: [
+        {n:'نعناع',w:'حزمة',p:'٣'},
+        {n:'بقدونس',w:'حزمة',p:'٢'},
+        {n:'كزبرة خضراء',w:'حزمة',p:'٢'},
+        {n:'شبت',w:'حزمة',p:'٢'},
+        {n:'جرجير',w:'حزمة',p:'٣'},
+        {n:'خس',w:'واحدة',p:'٥'},
+        {n:'ملوخية',w:'حزمة',p:'٤'},
+        {n:'سبانخ',w:'حزمة',p:'٥'}
+      ],
+      meat: [
+        {n:'لحم مفروم',w:'نصف كجم',p:'٨٠'},
+        {n:'كبدة',w:'نصف كجم',p:'٦٠'},
+        {n:'أجنحة دجاج',w:'١ كجم',p:'٥٥'},
+        {n:'صدور دجاج',w:'١ كجم',p:'٧٠'},
+        {n:'لحم ضأن',w:'١ كجم',p:'١٤٠'},
+        {n:'سجق بلدي',w:'نصف كجم',p:'٤٥'},
+        {n:'كفتة',w:'نصف كجم',p:'٥٥'},
+        {n:'استيك لحم',w:'٢٥٠ جم',p:'٩٥'}
+      ],
+      dairy: [
+        {n:'جبنة بيضاء',w:'نصف كجم',p:'٢٠'},
+        {n:'جبنة رومي',w:'نصف كجم',p:'٣٥'},
+        {n:'زبادي',w:'٢ كوب',p:'١٢'},
+        {n:'لبن كامل الدسم',w:'١ لتر',p:'١٥'},
+        {n:'جبنة موتزاريلا',w:'٢٥٠ جم',p:'٢٨'},
+        {n:'قشطة بلدي',w:'علبة',p:'١٨'},
+        {n:'جبنة مثلثات',w:'علبة',p:'١٤'},
+        {n:'زبدة',w:'٢٠٠ جم',p:'٣٠'}
+      ]
+    };
+    var C ={vegetables:'خضروات',fruits:'فواكه',herbs:'أعشاب',meat:'لحوم',dairy:'ألبان'};
+    var V = document.getElementById('productsContainer');
+
+    function R(cat){
+      var a = P[cat], h='<p class="product-count">'+a.length+' منتج</p><div class="product-grid">';
+      for(var i=0;i<a.length;i++){
+        var q=a[i];
+        h+='<div class="product-card"><div class="product-img"><div class="img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div></div><div class="product-info"><div class="product-name">'+q.n+'</div><div class="product-weight">'+q.w+'</div><div class="product-price-row"><span class="product-price">'+q.p+' ج.م</span><div class="add-btn-wrapper"><button class="add-btn" data-i="'+i+'">+</button><div class="qty-stepper" data-i="'+i+'"><button class="qty-minus">-</button><span class="qty-val">1</span><button class="qty-plus">+</button></div></div></div></div></div>';
+      }
+      V.innerHTML = h + '</div>';
+    }
+    R('vegetables');
+
+    document.querySelectorAll('.category-tabs .filter-chip').forEach(function(t){
+      t.addEventListener('click',function(){
+        document.querySelector('.category-tabs .filter-chip.active').classList.remove('active');
+        this.classList.add('active');
+        document.getElementById('catTitle').textContent = C[this.dataset.cat];
+        R(this.dataset.cat);
+      });
+    });
+    V.addEventListener('click',function(e){
+      var t=e.target;
+      if(t.classList.contains('add-btn')){
+        e.preventDefault();
+        var c=t.closest('.product-card'), s=c.querySelector('.qty-stepper');
+        s.querySelector('.qty-val').textContent='1';
+        t.style.display='none'; s.classList.add('show');
+      } else if(t.classList.contains('qty-plus')){
+        var v=t.closest('.qty-stepper').querySelector('.qty-val');
+        v.textContent=parseInt(v.textContent,10)+1;
+      } else if(t.classList.contains('qty-minus')){
+        var s=t.closest('.qty-stepper'), v=s.querySelector('.qty-val'), n=parseInt(v.textContent,10)-1;
+        if(n<=0){t.closest('.product-card').querySelector('.add-btn').style.display='';s.classList.remove('show');}
+        else v.textContent=n;
+      }
+    });
+    document.getElementById('sortTrigger').addEventListener('click',function(e){e.stopPropagation();document.getElementById('sortMenu').classList.toggle('open');});
+    document.querySelectorAll('.sort-menu button').forEach(function(b){
+      b.addEventListener('click',function(){
+        document.querySelector('.sort-menu .active').classList.remove('active');
+        this.classList.add('active');
+        document.getElementById('sortLabel').textContent=this.textContent;
+        document.getElementById('sortMenu').classList.remove('open');
+      });
+    });
+    document.addEventListener('click',function(){var m=document.getElementById('sortMenu');if(m)m.classList.remove('open');});
+  </script>
+</body>
+</html>
