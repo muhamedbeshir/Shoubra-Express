@@ -1,0 +1,268 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}التحليلات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}التحليلات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .analytics-filters {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-20);
+    border-radius: var(--radius-lg); margin-bottom: var(--sp-24);
+    box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select,
+  .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary); background: var(--color-surface);
+  }
+  .filter-group select:focus,
+  .filter-group input:focus {
+    outline: none; border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .filter-actions {
+    display: flex; gap: var(--sp-8); align-items: flex-end; padding-bottom: 2px;
+  }
+  .filter-btn {
+    padding: 8px var(--sp-20); border-radius: var(--radius-md);
+    border: none; font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+  }
+  .filter-btn.primary { background: var(--color-primary); color: white; }
+  .filter-btn.primary:hover { background: var(--color-primary-hover); }
+  .filter-btn.secondary { background: var(--color-surface-variant); color: var(--color-text-primary); }
+  .filter-btn.secondary:hover { background: var(--color-border); }
+
+  .analytics-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-16);
+    margin-bottom: var(--sp-24);
+  }
+  .analytics-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .analytics-card.full { grid-column: 1 / -1; }
+  .analytics-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-16);
+  }
+  .analytics-title { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+  .analytics-card .chart-body { position: relative; }
+  .analytics-card .chart-canvas-wrapper { width: 100%; height: 260px; position: relative; }
+  .analytics-card .chart-canvas-wrapper canvas { width: 100% !important; height: 100% !important; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-16);
+    margin-bottom: var(--sp-24);
+  }
+  .stat-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-16) var(--sp-20);
+    box-shadow: var(--elevation-1); transition: transform 0.15s ease;
+  }
+  .stat-card:hover { transform: translateY(-1px); }
+  .stat-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 600; }
+  .stat-value { font-size: 22px; font-weight: 800; color: var(--color-text-primary); margin-top: 4px; }
+  .stat-change {
+    font-size: 12px; font-weight: 700; margin-top: 2px;
+  }
+  .stat-change.up { color: var(--color-success); }
+  .stat-change.down { color: var(--color-error); }
+
+  .insights-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1);
+    margin-bottom: var(--sp-24);
+  }
+  .insights-title { font-size: 15px; font-weight: 700; margin-bottom: var(--sp-16); }
+  .insights-list { display: flex; flex-direction: column; gap: var(--sp-8); }
+  .insight-item {
+    display: flex; align-items: flex-start; gap: var(--sp-8);
+    padding: var(--sp-8); border-radius: var(--radius-sm);
+    transition: background 0.1s ease; cursor: pointer;
+  }
+  .insight-item:hover { background: var(--color-surface-variant); }
+  .insight-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .insight-text { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+  .insight-text small { color: var(--color-text-secondary); display: block; font-size: 12px; margin-top: 2px; }
+
+  @media (max-width: 1200px) { .analytics-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 992px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .stats-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="analytics-filters">
+  <div class="filter-group">
+    <label>الفترة الزمنية</label>
+    <select id="periodFilter">
+      <option value="7d">آخر ٧ أيام</option>
+      <option value="30d" selected>آخر ٣٠ يوماً</option>
+      <option value="90d">آخر ٩٠ يوماً</option>
+      <option value="custom">مخصص</option>
+    </select>
+  </div>
+  <div class="filter-group" id="customDateGroup" style="display:none;">
+    <label>من</label>
+    <input type="date" id="startDate">
+  </div>
+  <div class="filter-group" id="customDateGroupEnd" style="display:none;">
+    <label>إلى</label>
+    <input type="date" id="endDate">
+  </div>
+  <div class="filter-group">
+    <label>المتجر</label>
+    <select id="storeFilter">
+      <option value="all">جميع المتاجر</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>الفئة</label>
+    <select id="categoryFilter">
+      <option value="all">جميع الفئات</option>
+      <option value="grocery">بقالة</option>
+      <option value="bakery">مخبوزات</option>
+      <option value="vegetables">خضروات</option>
+      <option value="dairy">ألبان</option>
+      <option value="herbs">عطارة</option>
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn primary" onclick="AnalyticsModule.applyFilters()">تطبيق</button>
+    <button class="filter-btn secondary" onclick="AnalyticsModule.resetFilters()">إعادة تعيين</button>
+  </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-row" id="summaryStats">
+  <div class="stat-card">
+    <div class="stat-label">إجمالي الإيرادات</div>
+    <div class="stat-value" id="totalRevenue">جاري...</div>
+    <div class="stat-change up" id="revenueChange">▲ ١٢٪ عن الشهر السابق</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">إجمالي الطلبات</div>
+    <div class="stat-value" id="totalOrders">جاري...</div>
+    <div class="stat-change up" id="ordersChange">▲ ٨٪</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">متوسط قيمة الطلب</div>
+    <div class="stat-value" id="avgOrderValue">جاري...</div>
+    <div class="stat-change up" id="avgChange">▲ ٣٪</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">معدل التحويل</div>
+    <div class="stat-value" id="conversionRate">جاري...</div>
+    <div class="stat-change down" id="conversionChange">▼ ١٪</div>
+  </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="analytics-grid">
+  <!-- Revenue Trend -->
+  <div class="analytics-card">
+    <div class="analytics-header">
+      <span class="analytics-title">اتجاه الإيرادات</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="revenueTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Trend -->
+  <div class="analytics-card">
+    <div class="analytics-header">
+      <span class="analytics-title">اتجاه الطلبات</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="ordersTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Categories -->
+  <div class="analytics-card">
+    <div class="analytics-header">
+      <span class="analytics-title">توزيع الفئات</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="categoriesChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hourly Orders Heatmap -->
+  <div class="analytics-card">
+    <div class="analytics-header">
+      <span class="analytics-title">الطلبات حسب الساعة</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="hourlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Performing Stores -->
+  <div class="analytics-card full">
+    <div class="analytics-header">
+      <span class="analytics-title">المتاجر الأفضل أداءً</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="topStoresChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Insights -->
+<div class="insights-card">
+  <div class="insights-title">رؤى ذكية</div>
+  <div class="insights-list" id="insightsList">
+    <div class="insight-item">
+      <span class="insight-icon">📈</span>
+      <div class="insight-text">
+        زيادة ملحوظة في الطلبات من منطقة وسط البلد بنسبة ٢٥٪
+        <small>بناءً على بيانات آخر ٧ أيام</small>
+      </div>
+    </div>
+    <div class="insight-item">
+      <span class="insight-icon">⚠️</span>
+      <div class="insight-text">
+        انخفاض في مبيعات الفئة "عطارة" بنسبة ١٢٪
+        <small>قد يحتاج إلى حملة ترويجية</small>
+      </div>
+    </div>
+    <div class="insight-item">
+      <span class="insight-icon">⭐</span>
+      <div class="insight-text">
+        متجر "سوبر ماركت السلام" يحقق أعلى تقييم للشهر الثاني
+        <small>معدل التقييم ٤٫٨</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/analytics.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    AnalyticsModule.init();
+  });
+</script>
+{% endblock %}

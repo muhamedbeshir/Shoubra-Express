@@ -94,7 +94,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -195,7 +195,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -235,7 +235,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           horizontalInterval: 50,
           getDrawingHorizontalLine: (value) {
             return FlLine(
-              color: AppColors.border.withOpacity(0.5),
+              color: AppColors.border.withValues(alpha: 0.5),
               strokeWidth: 0.5,
             );
           },
@@ -313,7 +313,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             ),
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.primary.withOpacity(0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
             ),
           ),
         ],
@@ -366,7 +366,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.08),
+                color: AppColors.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(

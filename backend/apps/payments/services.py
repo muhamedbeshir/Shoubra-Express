@@ -100,3 +100,141 @@ def refund_payment(order, amount: Decimal = None) -> bool:
         completed_at=timezone.now()
     )
     return True
+
+
+# ---- Loyalty Points Services ---- #
+
+POINTS_PER_EGP = 10  # 1 point per 10 EGP spent
+POINTS_REDEMPTION_RATE = 10  # 100 points = 10 EGP
+POINTS_TO_REDEEM = 100  # Minimum points to redeem
+
+TIER_THRESHOLDS = {
+    'bronze': 0,
+    'silver': 500,
+    'gold': 2000,
+    'platinum': 5000,
+}
+
+
+def get_or_create_loyalty(user):
+    """Get or create loyalty points record for a user"""
+    from .models import LoyaltyPoints
+    loyalty, created = LoyaltyPoints.objects.get_or_create(user=user)
+    return loyalty
+
+
+@transaction.atomic
+def earn_points(user, amount_spent, order_id=None):
+    """Calculate and award points based on order amount (1 point per 10 EGP)"""
+    from .models import LoyaltyPoints, PointsTransaction
+
+    points_to_award = int(amount_spent / POINTS_PER_EGP)
+    if points_to_award <= 0:
+        return None
+
+    loyalty = get_or_create_loyalty(user)
+
+    # Update points
+    loyalty.points += points_to_award
+    loyalty.lifetime_points += points_to_award
+
+    # Check tier upgrade
+    new_tier = _calculate_tier(loyalty.lifetime_points)
+    if new_tier != loyalty.tier:
+        loyalty.tier = new_tier
+
+    loyalty.save()
+
+    # Create transaction record
+    txn = PointsTransaction.objects.create(
+        user=user,
+        points=points_to_award,
+        transaction_type=PointsTransaction.TransactionType.EARNED,
+        reference=order_id or '',
+        description=f'Earned {points_to_award} points from order',
+        description_ar=f'تم كسب {points_to_award} نقطة من الطلب',
+    )
+
+    return loyalty, txn
+
+
+@transaction.atomic
+def redeem_points(user, points_to_redeem):
+    """Redeem points for discount (100 points = 10 EGP)"""
+    from .models import LoyaltyPoints, PointsTransaction
+
+    if points_to_redeem < POINTS_TO_REDEEM:
+        raise ValueError(f'Minimum redeemable points is {POINTS_TO_REDEEM}')
+
+    loyalty = get_or_create_loyalty(user)
+
+    if loyalty.points < points_to_redeem:
+        raise ValueError('Insufficient points')
+
+    # Calculate discount value
+    discount_value = (points_to_redeem // POINTS_TO_REDEEM) * POINTS_REDEMPTION_RATE
+
+    # Deduct points
+    loyalty.points -= points_to_redeem
+    loyalty.save()
+
+    # Create transaction record (negative points)
+    txn = PointsTransaction.objects.create(
+        user=user,
+        points=-points_to_redeem,
+        transaction_type=PointsTransaction.TransactionType.SPENT,
+        reference='',
+        description=f'Redeemed {points_to_redeem} points for {discount_value} EGP discount',
+        description_ar=f'تم استبدال {points_to_redeem} نقطة مقابل خصم {discount_value} جنيه',
+    )
+
+    return loyalty, txn, discount_value
+
+
+@transaction.atomic
+def award_bonus_points(user, points, reason='', reference=''):
+    """Award bonus points (e.g., signup bonus, referral)"""
+    from .models import LoyaltyPoints, PointsTransaction
+
+    loyalty = get_or_create_loyalty(user)
+    loyalty.points += points
+    loyalty.lifetime_points += points
+
+    new_tier = _calculate_tier(loyalty.lifetime_points)
+    if new_tier != loyalty.tier:
+        loyalty.tier = new_tier
+
+    loyalty.save()
+
+    txn = PointsTransaction.objects.create(
+        user=user,
+        points=points,
+        transaction_type=PointsTransaction.TransactionType.BONUS,
+        reference=reference,
+        description=reason or f'Bonus {points} points',
+        description_ar=f'مكافأة {points} نقطة',
+    )
+
+    return loyalty, txn
+
+
+def _calculate_tier(lifetime_points):
+    """Determine loyalty tier based on lifetime points"""
+    if lifetime_points >= 5000:
+        return 'platinum'
+    elif lifetime_points >= 2000:
+        return 'gold'
+    elif lifetime_points >= 500:
+        return 'silver'
+    return 'bronze'
+
+
+def get_tier_name(tier):
+    """Get Arabic name for a tier"""
+    tiers = {
+        'bronze': 'برونزي',
+        'silver': 'فضي',
+        'gold': 'ذهبي',
+        'platinum': 'بلاتيني',
+    }
+    return tiers.get(tier, tier)

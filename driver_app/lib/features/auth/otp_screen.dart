@@ -87,7 +87,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Icon(
@@ -106,7 +106,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'أدخل الرمز المكون من 6 أرقام\nالمرسل إلى +20 100 XXX XXXX',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -164,7 +164,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       color: AppColors.textPrimary,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.secondary.withOpacity(0.1),
+                      color: AppColors.secondary.withValues(alpha: 0.1),
                       border: Border.all(color: AppColors.secondary),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -178,7 +178,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -232,7 +232,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  const Text(
                     'لم يصلك الرمز؟ ',
                     style: TextStyle(
                       fontSize: 13,

@@ -18,14 +18,14 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg, IconData? icon) = switch (type) {
-      StatusBadgeType.success => (AppColors.success.withOpacity(0.15), AppColors.success, Icons.check_circle),
-      StatusBadgeType.warning => (AppColors.warning.withOpacity(0.15), AppColors.warning, Icons.warning_amber_rounded),
-      StatusBadgeType.error => (AppColors.error.withOpacity(0.15), AppColors.error, Icons.cancel),
-      StatusBadgeType.info => (AppColors.info.withOpacity(0.15), AppColors.info, Icons.info_outline),
-      StatusBadgeType.pending => (AppColors.warning.withOpacity(0.15), AppColors.warning, Icons.schedule),
-      StatusBadgeType.new_ => (AppColors.accent.withOpacity(0.15), AppColors.accent, Icons.fiber_new),
-      StatusBadgeType.active => (AppColors.success.withOpacity(0.15), AppColors.success, Icons.circle),
-      StatusBadgeType.verified => (AppColors.success.withOpacity(0.15), AppColors.success, Icons.verified),
+      StatusBadgeType.success => (AppColors.success.withValues(alpha: 0.15), AppColors.success, Icons.check_circle),
+      StatusBadgeType.warning => (AppColors.warning.withValues(alpha: 0.15), AppColors.warning, Icons.warning_amber_rounded),
+      StatusBadgeType.error => (AppColors.error.withValues(alpha: 0.15), AppColors.error, Icons.cancel),
+      StatusBadgeType.info => (AppColors.info.withValues(alpha: 0.15), AppColors.info, Icons.info_outline),
+      StatusBadgeType.pending => (AppColors.warning.withValues(alpha: 0.15), AppColors.warning, Icons.schedule),
+      StatusBadgeType.new_ => (AppColors.accent.withValues(alpha: 0.15), AppColors.accent, Icons.fiber_new),
+      StatusBadgeType.active => (AppColors.success.withValues(alpha: 0.15), AppColors.success, Icons.circle),
+      StatusBadgeType.verified => (AppColors.success.withValues(alpha: 0.15), AppColors.success, Icons.verified),
       StatusBadgeType.default_ => (AppColors.border, AppColors.textSecondary, null),
     };
 

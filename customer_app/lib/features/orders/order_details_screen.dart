@@ -4,14 +4,140 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/custom_button.dart';
+import '../../data/models/order_model.dart';
+import '../../providers/order_provider.dart';
 
-class OrderDetailsScreen extends ConsumerWidget {
+class OrderDetailsScreen extends ConsumerStatefulWidget {
   final String orderId;
 
   const OrderDetailsScreen({super.key, required this.orderId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
+}
+
+class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(orderProvider.notifier).getOrder(int.parse(widget.orderId));
+    });
+  }
+
+  String _statusLabel(OrderStatus status) {
+    switch (status) {
+      case OrderStatus.pending:
+        return 'قيد الانتظار';
+      case OrderStatus.confirmed:
+        return 'تم التأكيد';
+      case OrderStatus.preparing:
+        return 'جاري التحضير';
+      case OrderStatus.outForDelivery:
+        return 'جاري التوصيل';
+      case OrderStatus.delivered:
+        return 'تم التوصيل';
+      case OrderStatus.cancelled:
+        return 'ملغية';
+      case OrderStatus.refunded:
+        return 'مسترجع';
+    }
+  }
+
+  Color _statusColor(OrderStatus status) {
+    switch (status) {
+      case OrderStatus.pending:
+        return AppColors.warning;
+      case OrderStatus.confirmed:
+      case OrderStatus.preparing:
+      case OrderStatus.outForDelivery:
+        return AppColors.primary;
+      case OrderStatus.delivered:
+        return AppColors.success;
+      case OrderStatus.cancelled:
+      case OrderStatus.refunded:
+        return AppColors.error;
+    }
+  }
+
+  List<Map<String, dynamic>> _buildTimelineSteps(OrderModel order) {
+    final steps = <Map<String, dynamic>>[];
+    steps.add({
+      'status': 'تم تأكيد الطلب',
+      'time': Formatters.formatTime(order.createdAt),
+      'completed': order.status.index >= OrderStatus.confirmed.index,
+    });
+    steps.add({
+      'status': 'جاري تجهيز الطلب',
+      'time': '',
+      'completed': order.status.index >= OrderStatus.preparing.index,
+    });
+    steps.add({
+      'status': 'جاري التوصيل',
+      'time': '',
+      'completed': order.status.index >= OrderStatus.outForDelivery.index,
+    });
+    steps.add({
+      'status': 'تم التوصيل',
+      'time': order.deliveredAt != null ? Formatters.formatTime(order.deliveredAt!) : '',
+      'completed': order.status == OrderStatus.delivered,
+    });
+    return steps;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orderState = ref.watch(orderProvider);
+
+    if (orderState.isLoading && orderState.selectedOrder == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('طلب #${Formatters.toArabicNumbers(widget.orderId)}'),
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+        ),
+        body: const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+
+    final order = orderState.selectedOrder;
+    if (order == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('طلب #${Formatters.toArabicNumbers(widget.orderId)}'),
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+        ),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+              const SizedBox(height: 16),
+              Text(
+                orderState.error ?? 'لم يتم العثور على الطلب',
+                style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: () {
+                  ref.read(orderProvider.notifier).getOrder(int.parse(widget.orderId));
+                },
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('إعادة المحاولة'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final steps = _buildTimelineSteps(order);
+
     return Scaffold(
       appBar: AppBar(
         title: Text('طلباتي'),
@@ -30,7 +156,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'طلب #${Formatters.toArabicNumbers(orderId)}',
+                    'طلب #${Formatters.toArabicNumbers(order.orderNumber.isNotEmpty ? order.orderNumber : order.id.toString())}',
                     style: const TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 22,
@@ -41,12 +167,12 @@ class OrderDetailsScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: _statusColor(order.status),
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: const Text(
-                      'جاري التوصيل',
-                      style: TextStyle(
+                    child: Text(
+                      _statusLabel(order.status),
+                      style: const TextStyle(
                         fontFamily: 'Tajawal',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -58,13 +184,13 @@ class OrderDetailsScreen extends ConsumerWidget {
               ),
             ),
             // Timeline
-            _buildTimeline(),
+            _buildTimeline(steps),
             const Divider(height: 1),
             // Items
-            _buildItemsSection(),
+            _buildItemsSection(order),
             const Divider(height: 1),
             // Payment info
-            _buildInfoSection(),
+            _buildInfoSection(order),
             const SizedBox(height: 16),
             // Actions
             Padding(
@@ -73,7 +199,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                 children: [
                   CustomButton(
                     text: 'تتبع الطلب',
-                    onPressed: () => context.push('/order-tracking/$orderId'),
+                    onPressed: () => context.push('/order-tracking/${order.id}'),
                   ),
                   const SizedBox(height: 8),
                   CustomButton(
@@ -91,13 +217,7 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTimeline() {
-    final steps = [
-      {'status': 'تم تأكيد الطلب', 'time': 'اليوم 10:15 ص', 'completed': true},
-      {'status': 'جاري تجهيز الطلب', 'time': 'اليوم 10:20 ص', 'completed': true},
-      {'status': 'جاري التوصيل', 'time': 'اليوم 10:45 ص', 'completed': true},
-      {'status': 'تم التوصيل', 'time': '', 'completed': false},
-    ];
+  Widget _buildTimeline(List<Map<String, dynamic>> steps) {
     return Container(
       padding: const EdgeInsets.all(16),
       color: Colors.white,
@@ -156,13 +276,7 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildItemsSection() {
-    final items = [
-      {'name': 'طماطم', 'qty': '1 كجم × 2', 'price': '٢٠ ج.م'},
-      {'name': 'تفاح أحمر', 'qty': '1 كجم × 1', 'price': '٣٠ ج.م'},
-      {'name': 'لبن زبادي', 'qty': 'عبوة 250 جم × 1', 'price': '١٢ ج.م'},
-      {'name': 'خيار', 'qty': '500 جم × 3', 'price': '٢٤ ج.م'},
-    ];
+  Widget _buildItemsSection(OrderModel order) {
     return Container(
       padding: const EdgeInsets.all(16),
       color: Colors.white,
@@ -179,7 +293,7 @@ class OrderDetailsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ...items.map((item) => Padding(
+          ...order.items.map((item) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
@@ -198,7 +312,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item['name'] as String,
+                        item.product.name,
                         style: const TextStyle(
                           fontFamily: 'Tajawal',
                           fontSize: 14,
@@ -207,7 +321,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        item['qty'] as String,
+                        '${item.product.unit} × ${item.quantity}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -217,7 +331,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  item['price'] as String,
+                  '${item.totalPrice.toStringAsFixed(2)} ج.م',
                   style: const TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 14,
@@ -233,17 +347,25 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoSection() {
+  Widget _buildInfoSection(OrderModel order) {
     return Container(
       padding: const EdgeInsets.all(16),
       color: Colors.white,
       child: Column(
         children: [
-          _buildInfoRow('الدفع', 'بطاقة ائتمان'),
+          _buildInfoRow('الدفع', order.paymentMethod ?? 'غير محدد'),
           const Divider(height: 1),
-          _buildInfoRow('التوصيل إلى', '15 شارع الجمهورية، شبرا الخيمة'),
+          _buildInfoRow(
+            'التوصيل إلى',
+            order.deliveryAddress?.fullAddress ?? 'غير محدد',
+          ),
           const Divider(height: 1),
-          _buildInfoRow('وقت الطلب', 'اليوم 10:15 ص'),
+          _buildInfoRow(
+            'وقت الطلب',
+            Formatters.formatTime(order.createdAt),
+          ),
+          const Divider(height: 1),
+          _buildInfoRow('المجموع', '${order.total.toStringAsFixed(2)} ج.م'),
         ],
       ),
     );

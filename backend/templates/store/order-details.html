@@ -1,0 +1,124 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}تفاصيل الطلب — شبرا إكسبرس{% endblock %}
+{% block page_title %}تفاصيل الطلب{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/orders.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  OrderDetailsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <a onclick="window.location.href='{% url 'dashboard:store-orders' %}'">الطلبات</a>
+  <span class="sep">/</span>
+  <span id="order-number">#—</span>
+</div>
+
+<!-- Order Header -->
+<div class="form-card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap">
+        <h2 id="order-number" style="font-size:22px;font-weight:800">#—</h2>
+        <span id="order-status-badge"></span>
+      </div>
+      <p style="color:var(--text-secondary);font-size:14px">
+        <span id="order-date">—</span>
+      </p>
+    </div>
+    <div style="text-align:left">
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px">الإجمالي</div>
+      <div style="font-size:28px;font-weight:800;color:var(--primary)" id="order-total">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Two Column Layout -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+  <!-- Customer Info -->
+  <div class="form-card">
+    <div class="form-card-title">معلومات العميل</div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">الاسم</div>
+        <div class="detail-value" id="customer-name">—</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">رقم الهاتف</div>
+        <div class="detail-value" id="customer-phone">—</div>
+      </div>
+      <div class="detail-item" style="grid-column:1/-1">
+        <div class="detail-label">عنوان التوصيل</div>
+        <div class="detail-value" id="customer-address">—</div>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn btn-outline btn-sm" onclick="OrderDetailsModule.contactCustomer(document.getElementById('customer-phone').textContent)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        مراسلة العميل
+      </button>
+    </div>
+  </div>
+
+  <!-- Order Timeline -->
+  <div class="form-card">
+    <div class="form-card-title">تتبع الطلب</div>
+    <div class="order-timeline" id="order-timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">—</div>
+        <div class="timeline-text">جاري تحميل البيانات...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Items -->
+<div class="table-card">
+  <div class="table-header">
+    <h2>منتجات الطلب</h2>
+  </div>
+  <div class="table-wrap">
+    <table id="order-items-table">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>الكمية</th>
+          <th>السعر</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4"><div class="skeleton skeleton-table"></div></td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align:left;font-weight:700">المجموع</td>
+          <td id="order-subtotal" style="font-weight:700;font-size:16px">—</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="form-card">
+  <div class="form-card-title">الإجراءات</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap" id="order-actions">
+    <button class="btn btn-primary print-btn" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      طباعة الفاتورة
+    </button>
+    <button class="btn btn-secondary" onclick="window.location.href='{% url 'dashboard:store-orders' %}'">
+      العودة للطلبات
+    </button>
+  </div>
+</div>
+{% endblock %}

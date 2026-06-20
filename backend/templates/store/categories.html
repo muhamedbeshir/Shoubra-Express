@@ -1,0 +1,140 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}التصنيفات — شبرا إكسبرس{% endblock %}
+{% block page_title %}التصنيفات{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const CategoriesModule = {
+  async init() {
+    await this.loadCategories();
+  },
+
+  async loadCategories() {
+    const container = document.getElementById('categories-grid');
+    if (!container) return;
+
+    Utils.showLoading(container);
+
+    try {
+      const data = await API.getCategories();
+      const categories = data.results || data.data || data.categories || data || [];
+
+      if (!Array.isArray(categories) || categories.length === 0) {
+        Utils.showEmpty(container, 'لا توجد تصنيفات', '📂');
+        return;
+      }
+
+      const colors = ['#0F766E', '#10B981', '#F97316', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#EF4444'];
+
+      container.innerHTML = categories.map((cat, i) => `
+        <div class="dash-card">
+          <div style="height:80px;background:linear-gradient(135deg, ${colors[i % colors.length]}, ${colors[(i+1) % colors.length]});border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:32px;color:white">
+            ${cat.icon || '📁'}
+          </div>
+          <div class="dash-card-body">
+            <div style="font-weight:700;font-size:16px;margin-bottom:4px">${Utils.escapeHtml(cat.name)}</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">${cat.products_count || cat.product_count || 0} منتجات</div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="status-pill ${cat.is_active !== false ? 'active' : 'inactive'}">${cat.is_active !== false ? 'نشط' : 'غير نشط'}</span>
+              <div class="td-actions">
+                <button class="btn-edit" title="تعديل" onclick="CategoriesModule.showCategoryModal(${cat.id}, '${cat.name}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="btn-delete" title="حذف" onclick="CategoriesModule.deleteCategory(${cat.id})">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (error) {
+      Utils.showError(container, error.message, 'CategoriesModule.loadCategories()');
+    }
+  },
+
+  showCategoryModal(id = null, name = '') {
+    const isEdit = !!id;
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay open';
+    modal.innerHTML = `
+      <div class="modal">
+        <div class="modal-header">
+          <h3>${isEdit ? 'تعديل التصنيف' : 'إضافة تصنيف جديد'}</h3>
+          <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="category-form">
+            <div class="form-group">
+              <label class="form-label">اسم التصنيف <span class="required">*</span></label>
+              <input type="text" id="cat-name" value="${name}" required placeholder="مثال: خضروات">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">إلغاء</button>
+          <button class="btn btn-primary" id="save-cat-btn">${isEdit ? 'حفظ' : 'إضافة'}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('save-cat-btn').addEventListener('click', async () => {
+      const catName = document.getElementById('cat-name').value.trim();
+      if (!catName) {
+        Utils.showToast('الرجاء إدخال اسم التصنيف', 'error');
+        return;
+      }
+      try {
+        if (isEdit) {
+          await API.updateCategory(id, { name: catName });
+        } else {
+          await API.createCategory({ name: catName });
+        }
+        Utils.showToast(isEdit ? 'تم تحديث التصنيف' : 'تم إضافة التصنيف');
+        modal.remove();
+        this.loadCategories();
+      } catch (error) {
+        Utils.showToast(error.message, 'error');
+      }
+    });
+  },
+
+  async deleteCategory(id) {
+    Utils.confirm('هل أنت متأكد من حذف هذا التصنيف؟', async () => {
+      try {
+        await API.deleteCategory(id);
+        Utils.showToast('تم حذف التصنيف');
+        this.loadCategories();
+      } catch (error) {
+        Utils.showToast(error.message, 'error');
+      }
+    });
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  CategoriesModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>التصنيفات</h1>
+    <p class="page-subtitle">إدارة تصنيفات المنتجات</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-primary" onclick="CategoriesModule.showCategoryModal()">+ إضافة تصنيف</button>
+  </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="card-grid" id="categories-grid">
+  <!-- Loaded by JS -->
+</div>
+{% endblock %}

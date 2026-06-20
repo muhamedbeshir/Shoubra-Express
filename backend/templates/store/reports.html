@@ -1,0 +1,68 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}التقارير — شبرا إكسبرس{% endblock %}
+{% block page_title %}التقارير{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/reports.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  ReportsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>التقارير</h1>
+    <p class="page-subtitle">إنشاء وتصدير تقارير المتجر</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-secondary export-report-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      تصدير CSV
+    </button>
+  </div>
+</div>
+
+<!-- Report Controls -->
+<div class="form-card">
+  <div class="form-card-title">إعدادات التقرير</div>
+  <div class="form-row form-row-4">
+    <div class="form-group">
+      <label class="form-label">نوع التقرير</label>
+      <select id="report-type">
+        <option value="sales">المبيعات</option>
+        <option value="inventory">المخزون</option>
+        <option value="employees">الموظفون</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">من تاريخ</label>
+      <input type="date" id="report-date-from">
+    </div>
+    <div class="form-group">
+      <label class="form-label">إلى تاريخ</label>
+      <input type="date" id="report-date-to">
+    </div>
+    <div class="form-group" style="display:flex;align-items:flex-end">
+      <button class="btn btn-primary" id="generate-report-btn" style="width:100%">إنشاء التقرير</button>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="table-card" id="report-results">
+  <div class="table-header">
+    <h2>النتائج</h2>
+  </div>
+  <div class="empty-state">
+    <div class="empty-icon">📊</div>
+    <h3>اختر نوع التقرير</h3>
+    <p>قم بتحديد نوع التقرير وتاريخه ثم اضغط "إنشاء التقرير"</p>
+  </div>
+</div>
+{% endblock %}

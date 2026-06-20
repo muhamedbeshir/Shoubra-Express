@@ -2,22 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
-
-class NotificationItem {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBgColor;
-  final String title;
-  final String timestamp;
-
-  NotificationItem({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBgColor,
-    required this.title,
-    required this.timestamp,
-  });
-}
+import '../../data/models/notification_model.dart';
+import '../../providers/notification_provider.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -27,62 +13,86 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  final List<NotificationItem> _notifications = [
-    NotificationItem(
-      icon: Icons.shopping_cart_outlined,
-      iconColor: AppColors.success,
-      iconBgColor: AppColors.successContainer,
-      title: 'تم توصيل طلبك #28580',
-      timestamp: 'منذ ساعتين',
-    ),
-    NotificationItem(
-      icon: Icons.local_offer_outlined,
-      iconColor: AppColors.accent,
-      iconBgColor: AppColors.accentContainer,
-      title: 'خصم 20% على الفواكه',
-      timestamp: 'منذ ٥ ساعات',
-    ),
-    NotificationItem(
-      icon: Icons.account_balance_wallet_outlined,
-      iconColor: AppColors.primary,
-      iconBgColor: AppColors.primaryContainer,
-      title: 'تم إضافة 100 ج.م إلى محفظتك',
-      timestamp: 'أمس',
-    ),
-    NotificationItem(
-      icon: Icons.local_shipping_outlined,
-      iconColor: AppColors.info,
-      iconBgColor: AppColors.infoContainer,
-      title: 'طلبك #28594 قيد التوصيل',
-      timestamp: 'أمس',
-    ),
-    NotificationItem(
-      icon: Icons.check_circle_outline,
-      iconColor: AppColors.secondary,
-      iconBgColor: AppColors.secondaryContainer,
-      title: 'توصيل مجاني اليوم',
-      timestamp: '٢ يونيو',
-    ),
-  ];
-
-  bool _showDeleteAll = false;
-
   @override
   void initState() {
     super.initState();
-    _notifications.isNotEmpty ? _showDeleteAll = true : _showDeleteAll = false;
+    Future.microtask(() {
+      ref.read(notificationProvider.notifier).getNotifications();
+    });
   }
 
-  void _deleteAll() {
-    setState(() {
-      _notifications.clear();
-      _showDeleteAll = false;
-    });
+  IconData _notificationIcon(NotificationModel notification) {
+    switch (notification.type) {
+      case 'order':
+        return Icons.shopping_cart_outlined;
+      case 'promo':
+      case 'offer':
+        return Icons.local_offer_outlined;
+      case 'wallet':
+      case 'payment':
+        return Icons.account_balance_wallet_outlined;
+      case 'delivery':
+      case 'shipping':
+        return Icons.local_shipping_outlined;
+      default:
+        return Icons.notifications_outlined;
+    }
+  }
+
+  Color _notificationIconColor(NotificationModel notification) {
+    switch (notification.type) {
+      case 'order':
+        return AppColors.success;
+      case 'promo':
+      case 'offer':
+        return AppColors.accent;
+      case 'wallet':
+      case 'payment':
+        return AppColors.primary;
+      case 'delivery':
+      case 'shipping':
+        return AppColors.info;
+      default:
+        return AppColors.primary;
+    }
+  }
+
+  Color _notificationIconBgColor(NotificationModel notification) {
+    switch (notification.type) {
+      case 'order':
+        return AppColors.successContainer;
+      case 'promo':
+      case 'offer':
+        return AppColors.accentContainer;
+      case 'wallet':
+      case 'payment':
+        return AppColors.primaryContainer;
+      case 'delivery':
+      case 'shipping':
+        return AppColors.infoContainer;
+      default:
+        return AppColors.surfaceVariant;
+    }
+  }
+
+  String _timeAgo(DateTime date) {
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inMinutes < 1) return 'الآن';
+    if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقائق';
+    if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعات';
+    if (diff.inDays == 1) return 'أمس';
+    if (diff.inDays < 7) return 'منذ ${diff.inDays} أيام';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isEmpty = _notifications.isEmpty;
+    final notificationState = ref.watch(notificationProvider);
+    final notifications = notificationState.notifications;
+    final isLoading = notificationState.isLoading;
+    final error = notificationState.error;
+    final isEmpty = notifications.isEmpty && !isLoading && error == null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -103,15 +113,64 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onPressed: () => context.pop(),
         ),
         actions: [
-          if (_showDeleteAll)
+          if (notifications.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 22),
-              onPressed: _deleteAll,
-              tooltip: 'حذف الكل',
+              icon: const Icon(Icons.done_all_outlined, color: AppColors.primary, size: 22),
+              onPressed: () {
+                ref.read(notificationProvider.notifier).markAllAsRead();
+              },
+              tooltip: 'تحديد الكل كمقروء',
             ),
         ],
       ),
-      body: isEmpty ? _buildEmptyState(context) : _buildNotificationsList(context),
+      body: isLoading && notifications.isEmpty
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : error != null && notifications.isEmpty
+              ? _buildError(context, error)
+              : isEmpty
+                  ? _buildEmptyState(context)
+                  : _buildNotificationsList(context, notifications),
+    );
+  }
+
+  Widget _buildError(BuildContext context, String errorMessage) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+            const SizedBox(height: 16),
+            Text(
+              'حدث خطأ في تحميل الإشعارات',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              errorMessage,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => ref.read(notificationProvider.notifier).getNotifications(),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('إعادة المحاولة'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -156,65 +215,97 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildNotificationsList(BuildContext context) {
+  Widget _buildNotificationsList(BuildContext context, List<NotificationModel> notifications) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: _notifications.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, indent: 80, color: AppColors.outlineVariant),
+        itemCount: notifications.length,
+        separatorBuilder: (_, _) => const Divider(height: 1, indent: 80, color: AppColors.outlineVariant),
         itemBuilder: (context, index) {
-          final notification = _notifications[index];
+          final notification = notifications[index];
           return _buildNotificationTile(context, notification);
         },
       ),
     );
   }
 
-  Widget _buildNotificationTile(BuildContext context, NotificationItem notification) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Icon circle
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: notification.iconBgColor,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(
-              notification.icon,
-              color: notification.iconColor,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Text content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  notification.title,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+  Widget _buildNotificationTile(BuildContext context, NotificationModel notification) {
+    return GestureDetector(
+      onTap: () {
+        if (!notification.isRead) {
+          ref.read(notificationProvider.notifier).markAsRead(notification.id);
+        }
+      },
+      child: Container(
+        color: notification.isRead ? Colors.transparent : AppColors.primaryContainer.withValues(alpha: 0.3),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Icon circle
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: _notificationIconBgColor(notification),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  notification.timestamp,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                child: Icon(
+                  _notificationIcon(notification),
+                  color: _notificationIconColor(notification),
+                  size: 24,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              // Text content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      notification.title,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: notification.isRead ? FontWeight.w500 : FontWeight.w700,
+                          ),
+                    ),
+                    if (notification.body.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        notification.body,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      _timeAgo(notification.createdAt),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              // Unread dot
+              if (!notification.isRead)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(top: 6),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

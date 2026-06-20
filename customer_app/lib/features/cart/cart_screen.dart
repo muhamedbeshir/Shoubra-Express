@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/cart_item_model.dart';
+import '../../providers/cart_provider.dart';
 
 // ────────────────────────────────────────────────────────────────
 // Design System Tokens
@@ -14,143 +16,6 @@ const Color _textPrimary = Color(0xFF111827);
 const Color _textMuted = Color(0xFF6B7280);
 const Color _error = Color(0xFFEF4444);
 const Color _borderColor = Color(0xFFE5E7EB);
-const Color _successBg = Color(0xFFD1FAE5);
-const Color _successText = Color(0xFF065F46);
-
-// ────────────────────────────────────────────────────────────────
-// Models
-// ────────────────────────────────────────────────────────────────
-class _CartItem {
-  final String id;
-  final String name;
-  final String unit;
-  final double price;
-  final String? imageUrl;
-  int quantity;
-
-  _CartItem({
-    required this.id,
-    required this.name,
-    required this.unit,
-    required this.price,
-    this.imageUrl,
-    this.quantity = 1,
-  });
-}
-
-// ────────────────────────────────────────────────────────────────
-// Riverpod Providers
-// ────────────────────────────────────────────────────────────────
-class CartNotifier extends StateNotifier<AsyncValue<List<_CartItem>>> {
-  CartNotifier() : super(AsyncValue.data(_mockCartItems));
-
-  static final List<_CartItem> _mockCartItems = [
-    _CartItem(
-      id: '1',
-      name: 'طماطم',
-      unit: '1 كجم',
-      price: 15.50,
-      quantity: 2,
-    ),
-    _CartItem(
-      id: '2',
-      name: 'خيار',
-      unit: '1 كجم',
-      price: 10.00,
-      quantity: 1,
-    ),
-    _CartItem(
-      id: '3',
-      name: 'بصل أحمر',
-      unit: '500 جم',
-      price: 8.75,
-      quantity: 3,
-    ),
-    _CartItem(
-      id: '4',
-      name: 'ليمون بلدي',
-      unit: '1 كجم',
-      price: 12.00,
-      quantity: 1,
-    ),
-  ];
-
-  void incrementQuantity(String id) {
-    state.whenData((items) {
-      state = AsyncValue.data(
-        items.map((item) {
-          if (item.id == id && item.quantity < 99) {
-            return _CartItem(
-              id: item.id,
-              name: item.name,
-              unit: item.unit,
-              price: item.price,
-              imageUrl: item.imageUrl,
-              quantity: item.quantity + 1,
-            );
-          }
-          return item;
-        }).toList(),
-      );
-    });
-  }
-
-  void decrementQuantity(String id) {
-    state.whenData((items) {
-      state = AsyncValue.data(
-        items.map((item) {
-          if (item.id == id && item.quantity > 1) {
-            return _CartItem(
-              id: item.id,
-              name: item.name,
-              unit: item.unit,
-              price: item.price,
-              imageUrl: item.imageUrl,
-              quantity: item.quantity - 1,
-            );
-          }
-          return item;
-        }).toList(),
-      );
-    });
-  }
-
-  void removeItem(String id) {
-    state.whenData((items) {
-      state = AsyncValue.data(
-        items.where((item) => item.id != id).toList(),
-      );
-    });
-  }
-
-  double get subtotal {
-    double total = 0;
-    state.whenData((items) {
-      total = items.fold<double>(0, (sum, item) => sum + item.price * item.quantity);
-    });
-    return total;
-  }
-
-  double get deliveryFee {
-    double sub = subtotal;
-    return sub >= 200.0 ? 0.0 : 15.0;
-  }
-
-  int get itemCount {
-    int count = 0;
-    state.whenData((items) => count = items.length);
-    return count;
-  }
-}
-
-final cartProvider = StateNotifierProvider<CartNotifier, AsyncValue<List<_CartItem>>>(
-  (_) => CartNotifier(),
-);
-
-final promoCodeProvider = StateProvider<String>((_) => '');
-final promoAppliedProvider = StateProvider<bool>((_) => false);
-final promoDiscountProvider = StateProvider<double>((_) => 0.0);
-final isDeletingProvider = StateProvider<String?>((_) => null);
 
 // ────────────────────────────────────────────────────────────────
 // Cart Screen
@@ -167,6 +32,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   bool _isApplyingPromo = false;
 
   @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(cartProvider.notifier).getCart();
+    });
+  }
+
+  @override
   void dispose() {
     _promoController.dispose();
     super.dispose();
@@ -179,19 +52,22 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       return;
     }
     setState(() => _isApplyingPromo = true);
-    Future.delayed(const Duration(milliseconds: 800), () {
+    ref.read(cartProvider.notifier).applyCoupon(code).then((_) {
       if (!mounted) return;
       setState(() => _isApplyingPromo = false);
-      if (code.toLowerCase() == 'shoubra10') {
-        ref.read(promoAppliedProvider.notifier).state = true;
-        ref.read(promoDiscountProvider.notifier).state = 15.0;
-        _showSnackbar('تم تطبيق الخصم بنجاح!');
+      final state = ref.read(cartProvider);
+      if (state.error != null) {
+        _showSnackbar(state.error!);
       } else {
-        ref.read(promoAppliedProvider.notifier).state = false;
-        ref.read(promoDiscountProvider.notifier).state = 0.0;
-        _showSnackbar('كود الخصم غير صالح');
+        _showSnackbar('تم تطبيق الخصم بنجاح!');
       }
     });
+  }
+
+  void _removeCoupon() {
+    ref.read(cartProvider.notifier).removeCoupon();
+    _promoController.clear();
+    _showSnackbar('تم إلغاء الخصم');
   }
 
   void _showSnackbar(String message) {
@@ -208,26 +84,26 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartAsync = ref.watch(cartProvider);
-    final promoDiscount = ref.watch(promoDiscountProvider);
-    final promoApplied = ref.watch(promoAppliedProvider);
+    final cartState = ref.watch(cartProvider);
+    final items = cartState.items;
+    final promoDiscount = cartState.discount;
+    final promoApplied = cartState.appliedCoupon != null;
 
     return Scaffold(
       backgroundColor: _background,
-      appBar: _buildAppBar(),
-      body: cartAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: _primary)),
-        error: (e, _) => _buildErrorState(e),
-        data: (items) => items.isEmpty ? _buildEmptyState() : _buildCartContent(items, promoDiscount, promoApplied),
-      ),
-      bottomNavigationBar: cartAsync.whenOrNull(
-        data: (items) => items.isNotEmpty ? _buildBottomBar() : null,
-      ),
+      appBar: _buildAppBar(cartState.itemCount),
+      body: cartState.isLoading && items.isEmpty
+          ? const Center(child: CircularProgressIndicator(color: _primary))
+          : cartState.error != null && items.isEmpty
+              ? _buildErrorState(cartState.error!)
+              : items.isEmpty
+                  ? _buildEmptyState()
+                  : _buildCartContent(items, promoDiscount, promoApplied),
+      bottomNavigationBar: items.isNotEmpty ? _buildBottomBar(cartState) : null,
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    final itemCount = ref.read(cartProvider.notifier).itemCount;
+  PreferredSizeWidget _buildAppBar(int itemCount) {
     return AppBar(
       backgroundColor: _surface,
       elevation: 0,
@@ -332,7 +208,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  Widget _buildErrorState(Object error) {
+  Widget _buildErrorState(String errorMessage) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -341,19 +217,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           children: [
             const Icon(Icons.error_outline, size: 64, color: _error),
             const SizedBox(height: 16),
-            Text(
+            const Text(
               'حدث خطأ في تحميل السلة',
-              style: const TextStyle(fontSize: 16, color: _textPrimary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 16, color: _textPrimary, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              '$error',
+              errorMessage,
               style: const TextStyle(fontSize: 13, color: _textMuted),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              onPressed: () => ref.invalidate(cartProvider),
+              onPressed: () => ref.read(cartProvider.notifier).getCart(),
               icon: const Icon(Icons.refresh, size: 18),
               label: const Text('إعادة المحاولة'),
               style: ElevatedButton.styleFrom(
@@ -368,7 +244,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  Widget _buildCartContent(List<_CartItem> items, double promoDiscount, bool promoApplied) {
+  Widget _buildCartContent(List<CartItemModel> items, double promoDiscount, bool promoApplied) {
     return Column(
       children: [
         Expanded(
@@ -399,11 +275,23 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               ...items.map((item) => _CartItemCard(
                 key: ValueKey(item.id),
                 item: item,
-                onIncrement: () => ref.read(cartProvider.notifier).incrementQuantity(item.id),
-                onDecrement: () => ref.read(cartProvider.notifier).decrementQuantity(item.id),
+                onIncrement: () {
+                  ref.read(cartProvider.notifier).updateQuantity(
+                    cartItemId: item.id,
+                    quantity: item.quantity + 1,
+                  );
+                },
+                onDecrement: () {
+                  if (item.quantity > 1) {
+                    ref.read(cartProvider.notifier).updateQuantity(
+                      cartItemId: item.id,
+                      quantity: item.quantity - 1,
+                    );
+                  }
+                },
                 onDismissed: () {
                   ref.read(cartProvider.notifier).removeItem(item.id);
-                  _showSnackbar('تم حذف ${item.name} من السلة');
+                  _showSnackbar('تم حذف ${item.productName} من السلة');
                 },
               )),
 
@@ -446,6 +334,20 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   color: _textPrimary,
                 ),
               ),
+              if (promoApplied) ...[
+                const Spacer(),
+                GestureDetector(
+                  onTap: _removeCoupon,
+                  child: Text(
+                    'إلغاء',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _error,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 12),
@@ -519,9 +421,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   }
 
   Widget _buildSummary(double promoDiscount, bool promoApplied) {
-    final subtotal = ref.read(cartProvider.notifier).subtotal;
-    final delivery = ref.read(cartProvider.notifier).deliveryFee;
-    final total = subtotal + delivery - promoDiscount;
+    final cartState = ref.watch(cartProvider);
+    final subtotal = cartState.subtotal;
+    final delivery = cartState.deliveryFee;
+    final total = cartState.total;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -572,11 +475,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  Widget _buildBottomBar() {
-    final subtotal = ref.read(cartProvider.notifier).subtotal;
-    final delivery = ref.read(cartProvider.notifier).deliveryFee;
-    final promoDiscount = ref.watch(promoDiscountProvider);
-    final total = subtotal + delivery - promoDiscount;
+  Widget _buildBottomBar(CartState cartState) {
+    final total = cartState.total;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -622,7 +522,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 child: SizedBox(
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () => context.push('/checkout'),
+                    onPressed: cartState.isLoading ? null : () => context.push('/checkout'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primary,
                       foregroundColor: _surface,
@@ -631,17 +531,26 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       ),
                       elevation: 0,
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'متابعة إلى الدفع',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_forward, size: 20),
-                      ],
-                    ),
+                    child: cartState.isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: _surface,
+                            ),
+                          )
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'متابعة إلى الدفع',
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                              ),
+                              SizedBox(width: 8),
+                              Icon(Icons.arrow_forward, size: 20),
+                            ],
+                          ),
                   ),
                 ),
               ),
@@ -657,7 +566,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 // Cart Item Card
 // ────────────────────────────────────────────────────────────────
 class _CartItemCard extends StatelessWidget {
-  final _CartItem item;
+  final CartItemModel item;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onDismissed;
@@ -710,7 +619,7 @@ class _CartItemCard extends StatelessWidget {
             child: Row(
               children: [
                 // Thumbnail
-                _ProductThumbnail(name: item.name),
+                _ProductThumbnail(name: item.productName),
                 const SizedBox(width: 12),
 
                 // Details
@@ -719,7 +628,7 @@ class _CartItemCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.name,
+                        item.productName,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,

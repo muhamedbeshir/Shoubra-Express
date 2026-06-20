@@ -1,0 +1,57 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}المخزون — شبرا إكسبرس{% endblock %}
+{% block page_title %}المخزون{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/inventory.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  InventoryModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>المخزون</h1>
+    <p class="page-subtitle">إدارة مخزون المنتجات</p>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-inventory" placeholder="بحث عن منتج...">
+  </div>
+  <select id="filter-stock-status">
+    <option value="">جميع الحالات</option>
+    <option value="in_stock">متوفر</option>
+    <option value="low_stock">مخزون منخفض</option>
+    <option value="out_of_stock">نفذ من المخزون</option>
+  </select>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table id="inventory-table">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>رمز المنتج</th>
+          <th>الكمية</th>
+          <th>سعر التكلفة</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination" id="inventory-pagination"></div>
+{% endblock %}

@@ -6,97 +6,102 @@ import 'package:shimmer/shimmer.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
+import '../../data/models/category_model.dart';
+import '../../providers/product_provider.dart';
 
-// --- Data Models ---
-class FoodCategory {
-  final String name;
-  final String emoji;
-  final Color color;
-  final Color gradientEnd;
-
-  const FoodCategory({
-    required this.name,
-    required this.emoji,
-    required this.color,
-    required this.gradientEnd,
-  });
+// Map category names to visual properties (emoji + gradient colors)
+Color _categoryColor(String name) {
+  switch (name) {
+    case 'خضروات':
+      return const Color(0xFF22C55E);
+    case 'فواكه':
+      return const Color(0xFFF97316);
+    case 'لحوم':
+      return const Color(0xFFEF4444);
+    case 'ألبان':
+      return const Color(0xFF3B82F6);
+    case 'مخبوزات':
+      return const Color(0xFFEAB308);
+    case 'مشروبات':
+      return const Color(0xFF0F766E);
+    case 'حلويات':
+      return const Color(0xFFEC4899);
+    case 'مأكولات بحرية':
+      return const Color(0xFF06B6D4);
+    case 'عطارة':
+      return const Color(0xFF8B5CF6);
+    case 'منظفات':
+      return const Color(0xFF64748B);
+    case 'مستلزمات المنزل':
+      return const Color(0xFFA8A29E);
+    case 'أطفال':
+      return const Color(0xFFF43F5E);
+    default:
+      return const Color(0xFF0F766E);
+  }
 }
 
-// --- Mock Data ---
-const List<FoodCategory> foodCategories = [
-  FoodCategory(
-    name: 'خضروات',
-    emoji: '\u{1F955}',
-    color: Color(0xFF22C55E),
-    gradientEnd: Color(0xFF86EFAC),
-  ),
-  FoodCategory(
-    name: 'فواكه',
-    emoji: '\u{1F34C}',
-    color: Color(0xFFF97316),
-    gradientEnd: Color(0xFFFDBA74),
-  ),
-  FoodCategory(
-    name: 'لحوم',
-    emoji: '\u{1F969}',
-    color: Color(0xFFEF4444),
-    gradientEnd: Color(0xFFFCA5A5),
-  ),
-  FoodCategory(
-    name: 'ألبان',
-    emoji: '\u{1F95A}',
-    color: Color(0xFF3B82F6),
-    gradientEnd: Color(0xFF93C5FD),
-  ),
-  FoodCategory(
-    name: 'مخبوزات',
-    emoji: '\u{1F956}',
-    color: Color(0xFFEAB308),
-    gradientEnd: Color(0xFFFDE68A),
-  ),
-  FoodCategory(
-    name: 'مشروبات',
-    emoji: '\u{1F964}',
-    color: Color(0xFF0F766E),
-    gradientEnd: Color(0xFF6EE7B7),
-  ),
-  FoodCategory(
-    name: 'حلويات',
-    emoji: '\u{1F36A}',
-    color: Color(0xFFEC4899),
-    gradientEnd: Color(0xFFF9A8D4),
-  ),
-  FoodCategory(
-    name: 'مأكولات بحرية',
-    emoji: '\u{1F41F}',
-    color: Color(0xFF06B6D4),
-    gradientEnd: Color(0xFF67E8F9),
-  ),
-  FoodCategory(
-    name: 'عطارة',
-    emoji: '\u{1F33F}',
-    color: Color(0xFF8B5CF6),
-    gradientEnd: Color(0xFFC4B5FD),
-  ),
-  FoodCategory(
-    name: 'منظفات',
-    emoji: '\u{1F9FC}',
-    color: Color(0xFF64748B),
-    gradientEnd: Color(0xFFCBD5E1),
-  ),
-  FoodCategory(
-    name: 'مستلزمات المنزل',
-    emoji: '\u{1F3E0}',
-    color: Color(0xFFA8A29E),
-    gradientEnd: Color(0xFFD6D3D1),
-  ),
-  FoodCategory(
-    name: 'أطفال',
-    emoji: '\u{1F476}',
-    color: Color(0xFFF43F5E),
-    gradientEnd: Color(0xFFFDA4AF),
-  ),
-];
+Color _categoryGradientEnd(String name) {
+  switch (name) {
+    case 'خضروات':
+      return const Color(0xFF86EFAC);
+    case 'فواكه':
+      return const Color(0xFFFDBA74);
+    case 'لحوم':
+      return const Color(0xFFFCA5A5);
+    case 'ألبان':
+      return const Color(0xFF93C5FD);
+    case 'مخبوزات':
+      return const Color(0xFFFDE68A);
+    case 'مشروبات':
+      return const Color(0xFF6EE7B7);
+    case 'حلويات':
+      return const Color(0xFFF9A8D4);
+    case 'مأكولات بحرية':
+      return const Color(0xFF67E8F9);
+    case 'عطارة':
+      return const Color(0xFFC4B5FD);
+    case 'منظفات':
+      return const Color(0xFFCBD5E1);
+    case 'مستلزمات المنزل':
+      return const Color(0xFFD6D3D1);
+    case 'أطفال':
+      return const Color(0xFFFDA4AF);
+    default:
+      return const Color(0xFF6EE7B7);
+  }
+}
+
+String _categoryEmoji(String name) {
+  switch (name) {
+    case 'خضروات':
+      return '\u{1F955}';
+    case 'فواكه':
+      return '\u{1F34C}';
+    case 'لحوم':
+      return '\u{1F969}';
+    case 'ألبان':
+      return '\u{1F95A}';
+    case 'مخبوزات':
+      return '\u{1F956}';
+    case 'مشروبات':
+      return '\u{1F964}';
+    case 'حلويات':
+      return '\u{1F36A}';
+    case 'مأكولات بحرية':
+      return '\u{1F41F}';
+    case 'عطارة':
+      return '\u{1F33F}';
+    case 'منظفات':
+      return '\u{1F9FC}';
+    case 'مستلزمات المنزل':
+      return '\u{1F3E0}';
+    case 'أطفال':
+      return '\u{1F476}';
+    default:
+      return '\u{1F34E}';
+  }
+}
 
 // --- Main Screen ---
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -110,24 +115,20 @@ class CategoriesScreen extends ConsumerStatefulWidget {
 
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   final TextEditingController _searchController = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _simulateLoading();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(productProvider.notifier).getCategories();
+    });
   }
 
-  Future<void> _simulateLoading() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (mounted) setState(() => _isLoading = false);
-  }
-
-  List<FoodCategory> get _filteredCategories {
+  List<CategoryModel> get _filteredCategories {
+    final productState = ref.watch(productProvider);
     final query = _searchController.text.trim();
-    if (query.isEmpty) return foodCategories;
-    return foodCategories.where((c) => c.name.contains(query)).toList();
+    if (query.isEmpty) return productState.categories;
+    return productState.categories.where((c) => c.name.contains(query)).toList();
   }
 
   @override
@@ -138,12 +139,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: _isLoading
+          child: productState.isLoading && productState.categories.isEmpty
               ? _buildShimmerLoading()
               : Column(
                   children: [
@@ -230,6 +233,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   // ============ CATEGORY GRID ============
   Widget _buildGrid() {
     final categories = _filteredCategories;
+
     if (categories.isEmpty) {
       return Center(
         child: Column(
@@ -269,7 +273,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     );
   }
 
-  Widget _buildCategoryCard(FoodCategory category) {
+  Widget _buildCategoryCard(CategoryModel category) {
+    final color = _categoryColor(category.name);
+    final gradientEnd = _categoryGradientEnd(category.name);
+    final emoji = _categoryEmoji(category.name);
+
     return GestureDetector(
       onTap: () => context.push('/products', extra: category.name),
       child: Container(
@@ -278,7 +286,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -293,21 +301,21 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               height: 56,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [category.color, category.gradientEnd],
+                  colors: [color, gradientEnd],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: category.color.withOpacity(0.3),
+                    color: color.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
                 ],
               ),
               child: Center(
-                child: Text(category.emoji, style: const TextStyle(fontSize: 26)),
+                child: Text(emoji, style: const TextStyle(fontSize: 26)),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -367,7 +375,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       mainAxisSpacing: 12,
                     ),
                     itemCount: 9,
-                    itemBuilder: (_, __) => Container(
+                    itemBuilder: (_, _) => Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),

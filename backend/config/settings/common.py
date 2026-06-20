@@ -4,12 +4,13 @@ Django settings for Shoubra Express - Common Settings
 from pathlib import Path
 from decouple import config
 from datetime import timedelta
+from config.sentry import init_sentry
 
 # Build paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security
-SECRET_KEY = config('SECRET_KEY', default='dev-secret-key-change-in-production')
+SECRET_KEY = config('DJANGO_SECRET_KEY', default=config('SECRET_KEY', default='dev-secret-key-change-in-production'))
 DEBUG = config('DEBUG', default=True, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
@@ -48,6 +49,9 @@ LOCAL_APPS = [
     'apps.settings_app',
     'apps.audit',
     'apps.cms',
+    'apps.dashboard',
+    'apps.subscriptions',
+    'apps.saved_lists',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -70,7 +74,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR.parent / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -94,6 +98,7 @@ DATABASES = {
         'PASSWORD': config('DB_PASSWORD', default='shoubra'),
         'HOST': config('DB_HOST', default='localhost'),
         'PORT': config('DB_PORT', default='5432'),
+        'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=600, cast=int),
     }
 }
 
@@ -117,6 +122,9 @@ USE_TZ = True
 # Static files
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [
+    BASE_DIR.parent / 'static',
+]
 
 # Media files
 MEDIA_URL = 'media/'
@@ -200,6 +208,13 @@ OTP_ISSUER_NAME = config('OTP_ISSUER_NAME', default='Shoubra Express')
 FIREBASE_PROJECT_ID = config('FIREBASE_PROJECT_ID', default='')
 FIREBASE_PRIVATE_KEY = config('FIREBASE_PRIVATE_KEY', default='')
 FIREBASE_CLIENT_EMAIL = config('FIREBASE_CLIENT_EMAIL', default='')
+FCM_CREDENTIALS_PATH = config('FCM_CREDENTIALS_PATH', default=None)
+
+# SMS Gateway
+SMS_PROVIDER = config('SMS_PROVIDER', default='console')
+TWILIO_ACCOUNT_SID = config('TWILIO_ACCOUNT_SID', default='')
+TWILIO_AUTH_TOKEN = config('TWILIO_AUTH_TOKEN', default='')
+TWILIO_FROM_NUMBER = config('TWILIO_FROM_NUMBER', default='')
 
 # Maps Settings
 MAPS_PROVIDER = config('MAPS_PROVIDER', default='openmaps')
@@ -218,3 +233,6 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }
+
+# Sentry Error Monitoring
+init_sentry(config('SENTRY_DSN', default=''), environment='production')

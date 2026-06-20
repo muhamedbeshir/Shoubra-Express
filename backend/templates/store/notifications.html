@@ -1,0 +1,120 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الإشعارات — شبرا إكسبرس{% endblock %}
+{% block page_title %}الإشعارات{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const NotificationsModule = {
+  allNotifications: [],
+
+  async init() {
+    await this.loadNotifications();
+  },
+
+  async loadNotifications() {
+    const container = document.getElementById('notifications-list');
+    if (!container) return;
+
+    try {
+      const data = await API.getNotifications();
+      this.allNotifications = data.results || data.data || data.notifications || data || [];
+      this.renderNotifications(this.allNotifications);
+    } catch (error) {
+      Utils.showError(container, error.message);
+    }
+  },
+
+  renderNotifications(notifications) {
+    const container = document.getElementById('notifications-list');
+    if (!container) return;
+
+    if (!Array.isArray(notifications) || notifications.length === 0) {
+      Utils.showEmpty(container, 'لا توجد إشعارات', '🔔');
+      return;
+    }
+
+    container.innerHTML = notifications.map(n => {
+      const typeText = Utils.getNotificationTypeText(n.type);
+      const iconMap = {
+        order: '🛒', payment: '💰', stock: '📦',
+        review: '⭐', support: '🎫', system: '🔔',
+      };
+      const icon = iconMap[n.type] || '🔔';
+      const isRead = n.is_read || n.read;
+
+      return `
+        <div class="form-card" style="cursor:pointer;${isRead ? '' : 'border-right:3px solid var(--primary);background:var(--primary-light)'}" onclick="NotificationsModule.markRead(${n.id})">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div style="font-size:24px;flex-shrink:0">${icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div>
+                  <strong style="font-size:15px">${Utils.escapeHtml(n.title || typeText)}</strong>
+                  <span style="font-size:11px;color:var(--primary);background:rgba(15,118,110,0.1);padding:2px 8px;border-radius:20px;margin-right:8px">${typeText}</span>
+                </div>
+                <small style="color:var(--text-secondary);white-space:nowrap">${Utils.timeAgo(n.created_at)}</small>
+              </div>
+              <p style="font-size:13px;color:var(--text-secondary);margin-top:6px">${Utils.escapeHtml(n.message || n.body || '')}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  filter(type, tabEl) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+
+    const filtered = type === 'all' ? this.allNotifications :
+      this.allNotifications.filter(n => n.type === type);
+    this.renderNotifications(filtered);
+  },
+
+  async markRead(id) {
+    try {
+      await API.markNotificationRead(id);
+      this.loadNotifications();
+    } catch {
+      // Silently handle
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  NotificationsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الإشعارات</h1>
+    <p class="page-subtitle">جميع إشعارات المتجر</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-secondary" onclick="Utils.showToast('تم تحديد الكل كمقروء')">تحديد الكل كمقروء</button>
+  </div>
+</div>
+
+<!-- Notification Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="NotificationsModule.filter('all', this)">الكل</div>
+  <div class="tab" onclick="NotificationsModule.filter('order', this)">الطلبات</div>
+  <div class="tab" onclick="NotificationsModule.filter('stock', this)">المخزون</div>
+  <div class="tab" onclick="NotificationsModule.filter('system', this)">النظام</div>
+</div>
+
+<!-- Notifications List -->
+<div id="notifications-list">
+  <div class="skeleton skeleton-text"></div>
+  <div class="skeleton skeleton-text"></div>
+  <div class="skeleton skeleton-text"></div>
+  <div class="skeleton skeleton-text"></div>
+  <div class="skeleton skeleton-text"></div>
+</div>
+{% endblock %}

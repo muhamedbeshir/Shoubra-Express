@@ -51,7 +51,7 @@ class _LoadingShimmerState extends State<LoadingShimmer>
               end: Alignment.centerRight,
               colors: [
                 AppColors.shimmer,
-                AppColors.shimmer.withOpacity(0.5),
+                AppColors.shimmer.withValues(alpha: 0.5),
                 AppColors.shimmer,
               ],
               stops: [
@@ -94,24 +94,24 @@ class ShimmerList extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const LoadingShimmer(width: 120, height: 14),
-                    const Spacer(),
-                    const LoadingShimmer(width: 60, height: 12),
+                    LoadingShimmer(width: 120, height: 14),
+                    Spacer(),
+                    LoadingShimmer(width: 60, height: 12),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const LoadingShimmer(width: 200, height: 12),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
+                LoadingShimmer(width: 200, height: 12),
+                SizedBox(height: 8),
                 Row(
                   children: [
-                    const LoadingShimmer(width: 80, height: 14),
-                    const Spacer(),
-                    const LoadingShimmer(width: 60, height: 14),
+                    LoadingShimmer(width: 80, height: 14),
+                    Spacer(),
+                    LoadingShimmer(width: 60, height: 14),
                   ],
                 ),
               ],
@@ -136,7 +136,7 @@ class ShimmerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),

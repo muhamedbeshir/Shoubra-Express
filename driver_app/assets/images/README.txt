@@ -1,0 +1,11 @@
+Place your app images here:
+- logo.png (192x192)
+- logo_white.png (192x192, white version for splash)
+- splash_bg.png (splash screen background)
+- onboarding_1.png, onboarding_2.png, onboarding_3.png (onboarding illustrations)
+- empty_cart.png, empty_orders.png, empty_favorites.png, empty_search.png (empty states)
+- delivery_boy.png (driver app)
+- store_placeholder.png (default store image)
+- product_placeholder.png (default product image)
+- error.png (error illustration)
+- logo.svg (vector logo)

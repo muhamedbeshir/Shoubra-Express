@@ -1,0 +1,169 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}السائقون — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة السائقين{% endblock %}
+
+{% block extra_head %}
+<style>
+  .drivers-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-16); border-radius: var(--radius-lg);
+    margin-bottom: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+    padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="drivers-header">
+  <div style="font-size:18px;font-weight:700;">السائقون</div>
+  <div style="display:flex;gap:var(--sp-8);">
+    <button class="btn btn-primary" onclick="UsersModule.openAddModal()">+ إضافة سائق</button>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>البحث</label>
+    <input type="text" id="searchInput" placeholder="الاسم، الهاتف..." style="min-width:200px;">
+  </div>
+  <div class="filter-group">
+    <label>الحالة</label>
+    <select id="statusFilter">
+      <option value="all">الكل</option>
+      <option value="available">متاح</option>
+      <option value="busy">مشغول</option>
+      <option value="offline">غير متصل</option>
+      <option value="suspended">موقوف</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>توثيق المستندات</label>
+    <select id="docsFilter">
+      <option value="all">الكل</option>
+      <option value="verified">موثق</option>
+      <option value="pending">قيد المراجعة</option>
+      <option value="missing">غير مكتمل</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:var(--sp-8);align-items:flex-end;padding-bottom:2px;">
+    <button class="btn btn-primary" onclick="UsersModule.applyFilters()">بحث</button>
+    <button class="btn btn-secondary" onclick="UsersModule.resetFilters()">إعادة</button>
+  </div>
+</div>
+
+<!-- Drivers Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="driversTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم</th>
+          <th>الهاتف</th>
+          <th>المستندات</th>
+          <th>التوصيلات</th>
+          <th>التقييم</th>
+          <th>الأرباح</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="9" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="driversPagination">
+    <span class="pagination-info" id="paginationInfo">عرض ١-١٠ من ٤٨</span>
+    <div class="pagination-controls" id="paginationControls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">٥</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Driver Modal -->
+<div class="modal-overlay" id="driverModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة سائق</span>
+      <button class="modal-close" onclick="UsersModule.closeModal()">✕</button>
+    </div>
+    <form id="driverForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="driverName" required>
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input type="tel" id="driverPhone" required>
+      </div>
+      <div class="form-group">
+        <label>رقم المركبة</label>
+        <input type="text" id="driverVehicle" placeholder="لوحة المركبة">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="UsersModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveDriverBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/users.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    UsersModule.init('drivers');
+  });
+</script>
+{% endblock %}

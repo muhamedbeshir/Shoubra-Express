@@ -1,0 +1,162 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}الإعدادات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}الإعدادات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .settings-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16);
+  }
+  .settings-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .settings-card h3 { font-size: 15px; font-weight: 700; margin-bottom: var(--sp-16); }
+  .settings-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--sp-10) 0; border-bottom: 1px solid var(--color-border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 13px; color: var(--color-text-primary); }
+  .settings-value { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; }
+  .toggle-switch {
+    width: 40px; height: 22px; border-radius: 11px; border: none; cursor: pointer;
+    position: relative; transition: background 0.2s ease;
+  }
+  .toggle-switch.on { background: var(--color-success); }
+  .toggle-switch.off { background: var(--color-border); }
+  .toggle-switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: white;
+    transition: transform 0.2s ease;
+  }
+  .toggle-switch.on::after { transform: translateX(18px); }
+  @media (max-width: 992px) { .settings-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-grid">
+  <!-- General Settings -->
+  <div class="settings-card">
+    <h3>الإعدادات العامة</h3>
+    <div class="settings-row">
+      <span class="settings-label">اسم المنصة</span>
+      <span class="settings-value">شبرا إكسبرس</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">البريد الإلكتروني</span>
+      <span class="settings-value">admin@shoubra.com</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">هاتف الدعم</span>
+      <span class="settings-value">١٩٩٩٩</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">لغة النظام</span>
+      <span class="settings-value">العربية</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">المنطقة الزمنية</span>
+      <span class="settings-value">Africa/Cairo</span>
+    </div>
+  </div>
+
+  <!-- Store Mode Settings -->
+  <div class="settings-card">
+    <h3>وضع المتاجر</h3>
+    <div class="settings-row">
+      <span class="settings-label">الوضع الحالي</span>
+      <span class="settings-value">متعدد المتاجر</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">الحد الأقصى للمتاجر</span>
+      <span class="settings-value">١٠٠</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">موافقة تلقائية</span>
+      <span class="settings-value"><button class="toggle-switch on" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">توثيق المتاجر</span>
+      <span class="settings-value"><button class="toggle-switch on" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+  </div>
+
+  <!-- Delivery Settings -->
+  <div class="settings-card">
+    <h3>إعدادات التوصيل</h3>
+    <div class="settings-row">
+      <span class="settings-label">التوصيل عبر المنصة</span>
+      <span class="settings-value"><button class="toggle-switch on" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">رسوم التوصيل</span>
+      <span class="settings-value">١٥ ج.م.</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">التوصيل المجاني</span>
+      <span class="settings-value">للطلبات فوق ١٠٠ ج.م.</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">نطاق التوصيل</span>
+      <span class="settings-value">١٥ كم</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">الحد الأدنى للطلب</span>
+      <span class="settings-value">٢٠ ج.م.</span>
+    </div>
+  </div>
+
+  <!-- Commission Settings -->
+  <div class="settings-card">
+    <h3>إعدادات العمولات</h3>
+    <div class="settings-row">
+      <span class="settings-label">العمولة الافتراضية</span>
+      <span class="settings-value">١٥٪</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">دورة الدفع</span>
+      <span class="settings-value">أسبوعي</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">الحد الأدنى للسحب</span>
+      <span class="settings-value">١٠٠ ج.م.</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">العمولة على التوصيل</span>
+      <span class="settings-value"><button class="toggle-switch on" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+  </div>
+
+  <!-- Maintenance Mode -->
+  <div class="settings-card">
+    <h3>وضع الصيانة</h3>
+    <div class="settings-row">
+      <span class="settings-label">تفعيل الصيانة</span>
+      <span class="settings-value"><button class="toggle-switch off" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">رسالة الصيانة</span>
+      <span class="settings-value">المنصة تحت الصيانة حالياً</span>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">السماح للمشرفين</span>
+      <span class="settings-value"><button class="toggle-switch on" onclick="SettingsModule.toggle(this)"></button></span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/settings.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    SettingsModule.init();
+  });
+</script>
+{% endblock %}

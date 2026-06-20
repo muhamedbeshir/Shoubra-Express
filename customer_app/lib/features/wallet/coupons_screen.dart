@@ -2,21 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
+import '../../core/constants/api_constants.dart';
+import '../../data/models/coupon_model.dart';
+import '../../data/repositories/api_providers.dart';
 
-class CouponData {
-  final String code;
-  final String description;
-  final String expiry;
-  final bool isActive;
+// ────────────────────────────────────────────────────────────────
+// Coupons Provider
+// ────────────────────────────────────────────────────────────────
+final couponsProvider = FutureProvider<List<CouponModel>>((ref) async {
+  final apiClient = ref.read(apiClientProvider);
+  try {
+    final response = await apiClient.get(ApiConstants.myCoupons);
+    final List<dynamic> jsonList;
+    if (response is List) {
+      jsonList = response;
+    } else if (response is Map<String, dynamic> && response['data'] is List) {
+      jsonList = response['data'] as List<dynamic>;
+    } else {
+      jsonList = [];
+    }
+    return jsonList
+        .map((e) => CouponModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    throw Exception('Failed to load coupons: $e');
+  }
+});
 
-  CouponData({
-    required this.code,
-    required this.description,
-    required this.expiry,
-    this.isActive = true,
-  });
-}
-
+// ────────────────────────────────────────────────────────────────
+// Coupons Screen
+// ────────────────────────────────────────────────────────────────
 class CouponsScreen extends ConsumerStatefulWidget {
   const CouponsScreen({super.key});
 
@@ -25,33 +40,6 @@ class CouponsScreen extends ConsumerStatefulWidget {
 }
 
 class _CouponsScreenState extends ConsumerState<CouponsScreen> {
-  final List<CouponData> _activeCoupons = [
-    CouponData(
-      code: 'SAVE20',
-      description: 'خصم 20% على أول طلب',
-      expiry: 'صالح حتى 30 يونيو',
-    ),
-    CouponData(
-      code: 'FREE10',
-      description: 'توصيل مجاني للطلبات فوق 100 ج.م',
-      expiry: 'صالح حتى 15 يوليو',
-    ),
-    CouponData(
-      code: 'WELCOME',
-      description: '50 ج.م خصم للمستخدمين الجدد',
-      expiry: 'صالح حتى 31 ديسمبر',
-    ),
-  ];
-
-  final List<CouponData> _expiredCoupons = [
-    CouponData(
-      code: 'OLD5',
-      description: '5% خصم على جميع المنتجات',
-      expiry: 'انتهي في ١ يونيو',
-      isActive: false,
-    ),
-  ];
-
   String? _copiedCode;
 
   void _copyCode(String code) {
@@ -69,6 +57,8 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final couponsAsync = ref.watch(couponsProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -92,40 +82,60 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
         textDirection: TextDirection.rtl,
         child: Stack(
           children: [
-            ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-              children: [
-                // Active Coupons
-                Text(
-                  'الكوبونات النشطة',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                ..._activeCoupons.map((coupon) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildCouponCard(context, coupon),
-                    )),
+            couponsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+              error: (error, _) => _buildError(context, error),
+              data: (coupons) {
+                final activeCoupons = coupons.where((c) => c.isValid && !c.isUsed).toList();
+                final expiredCoupons = coupons.where((c) => !c.isValid || c.isUsed).toList();
 
-                // Expired Coupons
-                if (_expiredCoupons.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'الكوبونات المنتهية',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w700,
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                  children: [
+                    // Active Coupons
+                    Text(
+                      'الكوبونات النشطة',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (activeCoupons.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          'لا توجد كوبونات نشطة',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textMuted,
+                              ),
                         ),
-                  ),
-                  const SizedBox(height: 12),
-                  ..._expiredCoupons.map((coupon) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _buildCouponCard(context, coupon),
-                      )),
-                ],
-              ],
+                      )
+                    else
+                      ...activeCoupons.map((coupon) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _buildCouponCard(context, coupon, true),
+                          )),
+
+                    // Expired Coupons
+                    if (expiredCoupons.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'الكوبونات المنتهية',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...expiredCoupons.map((coupon) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _buildCouponCard(context, coupon, false),
+                          )),
+                    ],
+                  ],
+                );
+              },
             ),
             // Copy toast
             if (_copiedCode != null)
@@ -157,8 +167,51 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     );
   }
 
-  Widget _buildCouponCard(BuildContext context, CouponData coupon) {
-    final isActive = coupon.isActive;
+  Widget _buildError(BuildContext context, Object error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+            const SizedBox(height: 16),
+            const Text(
+              'حدث خطأ في تحميل الكوبونات',
+              style: TextStyle(fontSize: 16, color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error.toString(),
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => ref.invalidate(couponsProvider),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('إعادة المحاولة'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCouponCard(BuildContext context, CouponModel coupon, bool isActive) {
+    final discountText = coupon.discountType == 'percentage'
+        ? 'خصم ${coupon.discountValue.toStringAsFixed(0)}%'
+        : 'خصم ${coupon.discountValue.toStringAsFixed(0)} ج.م';
+
+    final subtitle = coupon.description ?? discountText;
+    final expiryText = coupon.validUntil != null
+        ? 'صالح حتى ${coupon.validUntil!.day} ${_monthName(coupon.validUntil!.month)}'
+        : '';
 
     return Container(
       decoration: BoxDecoration(
@@ -213,18 +266,20 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    coupon.description,
+                    subtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: isActive ? AppColors.textSecondary : AppColors.textMuted,
                         ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    coupon.expiry,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: isActive ? AppColors.textMuted : AppColors.textMuted,
-                        ),
-                  ),
+                  if (expiryText.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      expiryText,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: isActive ? AppColors.textMuted : AppColors.textMuted,
+                          ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -272,5 +327,13 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
         ),
       ),
     );
+  }
+
+  String _monthName(int month) {
+    const months = [
+      '', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    return months[month];
   }
 }

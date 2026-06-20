@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
 
 /// Location permission screen.
 ///
-/// Shows a map placeholder, allows the user to:
+/// Shows a real Google Map, allows the user to:
 /// - Enable location services ("السماح بالموقع")
 /// - Use current location ("استخدام الموقع الحالي")
 /// - Manually enter an address via search bar
@@ -27,10 +29,15 @@ class _LocationPermissionScreenState
   bool _isLocationEnabled = false;
   bool _isSearching = false;
 
+  GoogleMapController? _mapController;
+  LatLng _selectedLocation = const LatLng(30.0795, 31.2400); // Shoubra default
+  LatLng? _currentLocation;
+
   @override
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _mapController?.dispose();
     super.dispose();
   }
 
@@ -38,10 +45,33 @@ class _LocationPermissionScreenState
     setState(() => _isLoading = true);
 
     try {
-      // TODO: Implement actual location permission request
-      await Future.delayed(const Duration(seconds: 2));
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        _showError('الموقع مطلوب لاستخدام التطبيق. يرجى السماح بالموقع من الإعدادات.');
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
 
       if (!mounted) return;
+
+      _currentLocation = LatLng(position.latitude, position.longitude);
+      _selectedLocation = _currentLocation!;
+
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(_currentLocation!, 15.0),
+      );
 
       setState(() => _isLocationEnabled = true);
       _showSuccess('تم تفعيل الموقع بنجاح');
@@ -60,12 +90,36 @@ class _LocationPermissionScreenState
     setState(() => _isLoading = true);
 
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        _showError('يرجى السماح بالموقع أولاً');
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
 
       if (!mounted) return;
 
+      _currentLocation = LatLng(position.latitude, position.longitude);
+      _selectedLocation = _currentLocation!;
+
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(_currentLocation!, 15.0),
+      );
+
+      setState(() => _isLocationEnabled = true);
       _showSuccess('تم تحديد موقعك الحالي');
-      context.go('/home');
     } catch (e) {
       if (!mounted) return;
       _showError('فشل في تحديد موقعك الحالي');
@@ -78,12 +132,25 @@ class _LocationPermissionScreenState
     _searchFocusNode.requestFocus();
   }
 
+  void _onMapTap(LatLng latLng) {
+    setState(() {
+      _selectedLocation = latLng;
+    });
+    _mapController?.animateCamera(
+      CameraUpdate.newLatLng(latLng),
+    );
+  }
+
   void _onSearch(String query) {
     if (query.trim().isEmpty) return;
     setState(() => _isSearching = true);
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) setState(() => _isSearching = false);
     });
+  }
+
+  void _onMapCreated(GoogleMapController controller) {
+    _mapController = controller;
   }
 
   void _showError(String message) {
@@ -190,65 +257,72 @@ class _LocationPermissionScreenState
             Expanded(
               child: Stack(
                 children: [
-                  // Map placeholder
-                  Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    color: AppColors.borderLight,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.map_outlined,
-                          size: 80,
-                          color: AppColors.textMuted.withValues(alpha: 0.5),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'خريطة الموقع',
-                          style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textMuted.withValues(alpha: 0.7),
-                          ),
-                        ),
-                        Text(
-                          'سيتم عرض الخريطة هنا',
-                          style: TextStyle(
-                            fontFamily: 'Tajawal',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textMuted.withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ],
+                  // Google Map
+                  GoogleMap(
+                    onMapCreated: _onMapCreated,
+                    initialCameraPosition: CameraPosition(
+                      target: _selectedLocation,
+                      zoom: 14.0,
                     ),
+                    onTap: _onMapTap,
+                    markers: {
+                      Marker(
+                        markerId: const MarkerId('selected_location'),
+                        position: _selectedLocation,
+                        draggable: true,
+                        onDragEnd: (latLng) {
+                          setState(() {
+                            _selectedLocation = latLng;
+                          });
+                        },
+                      ),
+                    },
+                    myLocationEnabled: _isLocationEnabled,
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    compassEnabled: false,
+                    mapToolbarEnabled: false,
+                    mapType: MapType.normal,
                   ),
-                  // Pin icon in center
-                  Positioned(
-                    top: size.height * 0.38,
-                    left: 0,
-                    right: 0,
-                    child: IgnorePointer(
-                      child: Column(
-                        children: [
-                          // Pin shadow
-                          Container(
-                            width: 24,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black.withValues(alpha: 0.15),
+                  // Pin icon overlay when location not yet selected via marker
+                  if (!_isLocationEnabled)
+                    Positioned(
+                      top: size.height * 0.38,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: Column(
+                          children: [
+                            // Pin shadow
+                            Container(
+                              width: 24,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.black.withValues(alpha: 0.15),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Icon(
-                            Icons.location_on_rounded,
-                            size: 48,
-                            color: AppColors.accent,
-                          ),
-                        ],
+                            const SizedBox(height: 4),
+                            const Icon(
+                              Icons.location_on_rounded,
+                              size: 48,
+                              color: AppColors.accent,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  // My Location button
+                  Positioned(
+                    bottom: 20,
+                    right: 16,
+                    child: FloatingActionButton.small(
+                      heroTag: 'my_location',
+                      backgroundColor: AppColors.surface,
+                      onPressed: _onUseCurrentLocation,
+                      child: const Icon(
+                        Icons.my_location_rounded,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),

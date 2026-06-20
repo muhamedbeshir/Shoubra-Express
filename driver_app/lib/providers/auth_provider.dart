@@ -64,7 +64,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (driver != null) {
         state = AuthState(status: AuthStatus.authenticated, driver: driver);
       } else {
-        state = AuthState(status: AuthStatus.authenticated);
+        state = const AuthState(status: AuthStatus.authenticated);
       }
     } else {
       state = const AuthState(status: AuthStatus.unauthenticated);

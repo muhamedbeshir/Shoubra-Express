@@ -20,7 +20,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: DriverAppBar(title: 'الإشعارات'),
+      appBar: const DriverAppBar(title: 'الإشعارات'),
       body: Column(
         children: [
           const SizedBox(height: 8),
@@ -55,8 +55,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               child: ElevatedButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('تم حفظ الإعدادات'),
+                    const SnackBar(
+                      content: Text('تم حفظ الإعدادات'),
                       backgroundColor: AppColors.success,
                     ),
                   );
@@ -113,8 +113,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primary,
-            activeTrackColor: AppColors.primary.withOpacity(0.4),
+            activeThumbColor: AppColors.primary,
+            activeTrackColor: AppColors.primary.withValues(alpha: 0.4),
           ),
         ],
       ),

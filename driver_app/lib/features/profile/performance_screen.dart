@@ -10,7 +10,7 @@ class PerformanceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: DriverAppBar(title: 'أدائي'),
+      appBar: const DriverAppBar(title: 'أدائي'),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -18,8 +18,8 @@ class PerformanceScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Stats grid
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
                   Expanded(
@@ -29,14 +29,14 @@ class PerformanceScreen extends StatelessWidget {
                       valueColor: AppColors.accent,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: StatCard(
                       value: '125',
                       label: 'طلبات مكتملة',
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: StatCard(
                       value: '92%',
@@ -44,7 +44,7 @@ class PerformanceScreen extends StatelessWidget {
                       valueColor: AppColors.success,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: StatCard(
                       value: '٤٥ث',
@@ -67,7 +67,7 @@ class PerformanceScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -129,7 +129,7 @@ class PerformanceScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),

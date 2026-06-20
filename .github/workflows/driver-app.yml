@@ -1,0 +1,44 @@
+name: Driver App CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'driver_app/**'
+      - '.github/workflows/driver-app.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'driver_app/**'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          
+      - name: Install dependencies
+        run: |
+          cd driver_app
+          flutter pub get
+          
+      - name: Analyze
+        run: |
+          cd driver_app
+          flutter analyze
+          
+      - name: Run tests
+        run: |
+          cd driver_app
+          flutter test
+          
+      - name: Build APK (debug)
+        run: |
+          cd driver_app
+          flutter build apk --debug

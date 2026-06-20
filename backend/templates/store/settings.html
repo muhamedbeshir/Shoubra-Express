@@ -1,0 +1,186 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الإعدادات — شبرا إكسبرس{% endblock %}
+{% block page_title %}الإعدادات{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const SettingsModule = {
+  async init() {
+    await this.loadSettings();
+  },
+
+  async loadSettings() {
+    try {
+      const data = await API.getSettings();
+      if (!data) return;
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) {
+          if (el.type === 'checkbox') el.checked = !!val;
+          else el.value = val;
+        }
+      };
+
+      setVal('setting-store-name', data.name || data.store_name);
+      setVal('setting-store-phone', data.phone);
+      setVal('setting-store-address', data.address);
+      setVal('setting-opening-time', data.opening_time);
+      setVal('setting-closing-time', data.closing_time);
+      setVal('setting-friday-off', data.friday_off);
+      setVal('setting-delivery-fee', data.delivery_fee);
+      setVal('setting-min-order', data.min_order_amount);
+      setVal('setting-delivery-time', data.delivery_time);
+      setVal('setting-delivery-zone', data.delivery_zone);
+      setVal('setting-notif-orders', data.notify_new_orders);
+      setVal('setting-notif-stock', data.notify_low_stock);
+      setVal('setting-notif-reviews', data.notify_reviews);
+    } catch (error) {
+      // Use defaults
+    }
+  },
+
+  async save() {
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return undefined;
+      if (el.type === 'checkbox') return el.checked;
+      if (el.type === 'number') return parseFloat(el.value) || 0;
+      return el.value;
+    };
+
+    const data = {
+      name: getVal('setting-store-name'),
+      phone: getVal('setting-store-phone'),
+      address: getVal('setting-store-address'),
+      opening_time: getVal('setting-opening-time'),
+      closing_time: getVal('setting-closing-time'),
+      friday_off: getVal('setting-friday-off'),
+      delivery_fee: getVal('setting-delivery-fee'),
+      min_order_amount: getVal('setting-min-order'),
+      delivery_time: getVal('setting-delivery-time'),
+      delivery_zone: getVal('setting-delivery-zone'),
+      notify_new_orders: getVal('setting-notif-orders'),
+      notify_low_stock: getVal('setting-notif-stock'),
+      notify_reviews: getVal('setting-notif-reviews'),
+    };
+
+    try {
+      await API.updateSettings(data);
+      Utils.showToast('تم حفظ الإعدادات بنجاح');
+    } catch (error) {
+      Utils.showToast(error.message, 'error');
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  SettingsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الإعدادات</h1>
+    <p class="page-subtitle">إعدادات المتجر</p>
+  </div>
+</div>
+
+<!-- Store Info -->
+<div class="form-card">
+  <div class="form-card-title">معلومات المتجر</div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">اسم المتجر</label>
+      <input type="text" id="setting-store-name" placeholder="اسم المتجر">
+    </div>
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input type="tel" id="setting-store-phone" placeholder="رقم هاتف المتجر">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">عنوان المتجر</label>
+    <textarea id="setting-store-address" rows="2" placeholder="عنوان المتجر"></textarea>
+  </div>
+</div>
+
+<!-- Working Hours -->
+<div class="form-card">
+  <div class="form-card-title">مواعيد العمل</div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">وقت الفتح</label>
+      <input type="time" id="setting-opening-time" value="08:00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">وقت الإغلاق</label>
+      <input type="time" id="setting-closing-time" value="22:00">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="toggle-switch" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="setting-friday-off" checked>
+      <span class="toggle-slider"></span>
+      <span style="font-size:14px;font-weight:600">الجمعة إجازة</span>
+    </label>
+  </div>
+</div>
+
+<!-- Delivery Settings -->
+<div class="form-card">
+  <div class="form-card-title">إعدادات التوصيل</div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">رسوم التوصيل</label>
+      <input type="number" id="setting-delivery-fee" min="0" step="0.01" value="15">
+    </div>
+    <div class="form-group">
+      <label class="form-label">الحد الأدنى للطلب</label>
+      <input type="number" id="setting-min-order" min="0" step="0.01" value="30">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">وقت التوصيل المتوقع (بالدقائق)</label>
+      <input type="number" id="setting-delivery-time" min="1" value="45">
+    </div>
+    <div class="form-group">
+      <label class="form-label">منطقة التوصيل</label>
+      <input type="text" id="setting-delivery-zone" placeholder="مثال: شبرا، روض الفرج">
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Settings -->
+<div class="form-card">
+  <div class="form-card-title">إعدادات الإشعارات</div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <label class="toggle-switch" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="setting-notif-orders" checked>
+      <span class="toggle-slider"></span>
+      <span style="font-size:14px;font-weight:600">إشعارات الطلبات الجديدة</span>
+    </label>
+    <label class="toggle-switch" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="setting-notif-stock" checked>
+      <span class="toggle-slider"></span>
+      <span style="font-size:14px;font-weight:600">تنبيهات المخزون المنخفض</span>
+    </label>
+    <label class="toggle-switch" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="setting-notif-reviews">
+      <span class="toggle-slider"></span>
+      <span style="font-size:14px;font-weight:600">إشعارات التقييمات</span>
+    </label>
+  </div>
+</div>
+
+<!-- Save -->
+<div class="form-actions">
+  <button class="btn btn-primary btn-lg" onclick="SettingsModule.save()">حفظ الإعدادات</button>
+</div>
+{% endblock %}

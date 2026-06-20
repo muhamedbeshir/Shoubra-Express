@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/constants/color_constants.dart';
+import '../../providers/auth_provider.dart';
 
 class ReferralScreen extends ConsumerStatefulWidget {
   const ReferralScreen({super.key});
@@ -11,12 +13,22 @@ class ReferralScreen extends ConsumerStatefulWidget {
 }
 
 class _ReferralScreenState extends ConsumerState<ReferralScreen> {
-  static const String referralCode = 'SHUBRA20';
+  static const String _defaultReferralCode = 'SHUBRA20';
   String? _copiedFeedback;
 
+  String get _referralCode {
+    final user = ref.read(authProvider).user;
+    if (user != null) {
+      // Use a combination of user ID and a prefix to create a unique code
+      return 'SHUBRA${user.id}';
+    }
+    return _defaultReferralCode;
+  }
+
   void _copyCode() {
+    final code = _referralCode;
     setState(() {
-      _copiedFeedback = 'تم نسخ الكود $referralCode';
+      _copiedFeedback = 'تم نسخ الكود $code';
     });
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -27,8 +39,18 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
     });
   }
 
+  void _shareReferral() {
+    final code = _referralCode;
+    final message =
+        'مرحباً! استخدم كود الدعوة الخاص بي $code للحصول على خصم على طلبك الأول. حمل التطبيق الآن!';
+    Share.share(message);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+    final code = _referralCode;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -75,7 +97,9 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                 const SizedBox(height: 24),
                 Center(
                   child: Text(
-                    'ادعُ صديقاً واربح 20 ج.م!',
+                    authState.user != null
+                        ? 'ادعُ أصدقاءك واربح 20 ج.م!'
+                        : 'ادعُ صديقاً واربح 20 ج.م!',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -127,7 +151,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          referralCode,
+                          code,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: AppColors.primary,
@@ -157,7 +181,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                         label: 'واتساب',
                         color: const Color(0xFF25D366),
                         icon: Icons.chat_bubble_outline,
-                        onTap: () {},
+                        onTap: _shareReferral,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -167,7 +191,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                         label: 'فيسبوك',
                         color: const Color(0xFF1877F2),
                         icon: Icons.facebook,
-                        onTap: () {},
+                        onTap: _shareReferral,
                       ),
                     ),
                     const SizedBox(width: 10),

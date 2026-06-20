@@ -10,7 +10,9 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && addgroup --system celery \
+    && adduser --system --ingroup celery celery
 
 # Install Python dependencies
 COPY requirements/ requirements/
@@ -19,6 +21,16 @@ RUN pip install --upgrade pip && \
 
 # Copy application code
 COPY . .
+
+# Set permissions
+RUN chown -R celery:celery /app
+
+# Switch to non-root user
+USER celery
+
+# Health check (Celery ping)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD celery -A config inspect ping || exit 1
 
 # Run Celery worker
 CMD ["celery", "-A", "config", "worker", "-l", "info"]

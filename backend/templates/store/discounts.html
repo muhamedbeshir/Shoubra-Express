@@ -1,0 +1,172 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الخصومات — شبرا إكسبرس{% endblock %}
+{% block page_title %}الخصومات{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const DiscountsModule = {
+  async init() {
+    await this.loadDiscounts();
+  },
+
+  async loadDiscounts() {
+    const tbody = document.getElementById('discounts-body');
+    if (!tbody) return;
+
+    try {
+      const data = await API.getDiscounts();
+      const discounts = data.results || data.data || data.discounts || data || [];
+
+      if (!Array.isArray(discounts) || discounts.length === 0) {
+        Utils.showEmpty(tbody, 'لا توجد خصومات', '🏷️');
+        return;
+      }
+
+      tbody.innerHTML = discounts.map(d => {
+        const pct = d.original_price ? Math.round((1 - d.discount_price / d.original_price) * 100) : 0;
+        const now = new Date();
+        const end = d.end_date ? new Date(d.end_date) : null;
+        const isActive = d.is_active && (!end || end > now);
+        return `
+          <tr>
+            <td class="order-id">${Utils.escapeHtml(d.product_name || d.name || '—')}</td>
+            <td style="text-decoration:line-through;color:var(--text-secondary)">${Utils.formatCurrency(d.original_price || d.price)}</td>
+            <td style="font-weight:700;color:var(--error)">${Utils.formatCurrency(d.discount_price || d.sale_price)}</td>
+            <td><span class="status-pill" style="background:rgba(239,68,68,0.12);color:#991B1B">-${pct}%</span></td>
+            <td>${Utils.formatDate(d.start_date)}</td>
+            <td>${Utils.formatDate(d.end_date)}</td>
+            <td><span class="status-pill ${isActive ? 'active' : 'inactive'}">${isActive ? 'نشط' : 'منتهي'}</span></td>
+            <td>
+              <div class="td-actions">
+                <button class="btn-delete" title="حذف" onclick="DiscountsModule.deleteDiscount(${d.id})">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (error) {
+      Utils.showError(tbody, error.message);
+    }
+  },
+
+  showAddModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay open';
+    modal.innerHTML = `
+      <div class="modal">
+        <div class="modal-header">
+          <h3>إضافة خصم</h3>
+          <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="discount-form">
+            <div class="form-group">
+              <label class="form-label">معرف المنتج</label>
+              <input type="number" id="discount-product-id" placeholder="أدخل معرف المنتج">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">السعر الأصلي</label>
+                <input type="number" id="discount-original-price" min="0" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">سعر الخصم</label>
+                <input type="number" id="discount-price" min="0" step="0.01">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">تاريخ البدء</label>
+                <input type="date" id="discount-start">
+              </div>
+              <div class="form-group">
+                <label class="form-label">تاريخ الانتهاء</label>
+                <input type="date" id="discount-end">
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">إلغاء</button>
+          <button class="btn btn-primary" id="save-discount-btn">حفظ</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('save-discount-btn').addEventListener('click', async () => {
+      const data = {
+        product: document.getElementById('discount-product-id').value,
+        original_price: document.getElementById('discount-original-price').value,
+        discount_price: document.getElementById('discount-price').value,
+        start_date: document.getElementById('discount-start').value,
+        end_date: document.getElementById('discount-end').value,
+      };
+      try {
+        await API.createDiscount(data);
+        Utils.showToast('تم إضافة الخصم');
+        modal.remove();
+        this.loadDiscounts();
+      } catch (error) {
+        Utils.showToast(error.message, 'error');
+      }
+    });
+  },
+
+  async deleteDiscount(id) {
+    Utils.confirm('هل أنت متأكد من حذف هذا الخصم؟', async () => {
+      try {
+        await API.deleteDiscount(id);
+        Utils.showToast('تم حذف الخصم');
+        this.loadDiscounts();
+      } catch (error) {
+        Utils.showToast(error.message, 'error');
+      }
+    });
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  DiscountsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الخصومات</h1>
+    <p class="page-subtitle">إدارة عروض الخصم على المنتجات</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-primary" onclick="DiscountsModule.showAddModal()">+ إضافة خصم</button>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table id="discounts-table">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>السعر الأصلي</th>
+          <th>سعر الخصم</th>
+          <th>نسبة الخصم</th>
+          <th>تاريخ البدء</th>
+          <th>تاريخ الانتهاء</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="discounts-body">
+        <tr><td colspan="8"><div class="skeleton skeleton-table"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

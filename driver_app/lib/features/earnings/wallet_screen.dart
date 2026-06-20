@@ -12,7 +12,7 @@ class WalletScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Mock data for demonstration
-    final balance = 1250.0;
+    const balance = 1250.0;
     final transactions = <TransactionModel>[
       TransactionModel(
         id: 1,
@@ -53,7 +53,7 @@ class WalletScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: DriverAppBar(title: 'المحفظة'),
+      appBar: const DriverAppBar(title: 'المحفظة'),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -74,7 +74,7 @@ class WalletScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -193,8 +193,8 @@ class WalletScreen extends ConsumerWidget {
             height: 36,
             decoration: BoxDecoration(
               color: isDeposit
-                  ? AppColors.success.withOpacity(0.1)
-                  : AppColors.error.withOpacity(0.1),
+                  ? AppColors.success.withValues(alpha: 0.1)
+                  : AppColors.error.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Icon(

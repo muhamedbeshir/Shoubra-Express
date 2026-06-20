@@ -43,7 +43,7 @@ class OrderCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: isPulsing ? 8 : 4,
               offset: const Offset(0, 2),
             ),
@@ -94,7 +94,7 @@ class OrderCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Icon(
+                  const Icon(
                     Icons.location_on_outlined,
                     size: 14,
                     color: AppColors.textSecondary,

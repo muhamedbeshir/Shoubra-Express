@@ -10,6 +10,9 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 urlpatterns = [
     path('admin/', admin.site.urls),
     
+    # Dashboard (Admin & Store Panels)
+    path('dashboard/', include('apps.dashboard.urls')),
+    
     # API v1
     path('api/v1/auth/', include('apps.accounts.api.urls')),
     path('api/v1/stores/', include('apps.stores.api.urls')),
@@ -25,6 +28,8 @@ urlpatterns = [
     path('api/v1/settings/', include('apps.settings_app.api.urls')),
     path('api/v1/audit/', include('apps.audit.api.urls')),
     path('api/v1/cms/', include('apps.cms.api.urls')),
+    path('api/v1/subscriptions/', include('apps.subscriptions.api.urls')),
+    path('api/v1/saved-lists/', include('apps.saved_lists.api.urls')),
     
     # Health check
     path('api/v1/health/', include('core.health_urls')),

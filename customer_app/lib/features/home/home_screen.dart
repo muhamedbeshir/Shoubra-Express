@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
+import '../../data/models/product_model.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/store_provider.dart';
 
-// --- Data Models ---
+// --- Static UI Models ---
 class PromoBanner {
   final String emoji;
   final String title;
@@ -31,24 +33,6 @@ class CategoryChip {
   const CategoryChip({required this.emoji, required this.name});
 }
 
-class DealProduct {
-  final String name;
-  final String weight;
-  final double price;
-  final double? oldPrice;
-  final int discountPercent;
-  final String imageUrl;
-
-  const DealProduct({
-    required this.name,
-    required this.weight,
-    required this.price,
-    this.oldPrice,
-    required this.discountPercent,
-    this.imageUrl = '',
-  });
-}
-
 class CategoryCard {
   final String emoji;
   final String name;
@@ -63,7 +47,7 @@ class CategoryCard {
   });
 }
 
-// --- Mock Data ---
+// --- Static Mock Data (UI-only) ---
 const List<PromoBanner> promoBanners = [
   PromoBanner(
     emoji: '\u{1F69A}',
@@ -95,49 +79,6 @@ const List<CategoryChip> quickCategories = [
   CategoryChip(emoji: '\u{1F9FC}', name: 'منظفات'),
 ];
 
-const List<DealProduct> dealProducts = [
-  DealProduct(
-    name: 'طماطم',
-    weight: '١ كجم',
-    price: 15.0,
-    oldPrice: 20.0,
-    discountPercent: 25,
-  ),
-  DealProduct(
-    name: 'تفاح أحمر',
-    weight: '١ كجم',
-    price: 35.0,
-    oldPrice: 45.0,
-    discountPercent: 22,
-  ),
-  DealProduct(
-    name: 'جبن أبيض',
-    weight: '٥٠٠ جم',
-    price: 28.0,
-    oldPrice: 35.0,
-    discountPercent: 20,
-  ),
-  DealProduct(
-    name: 'لبن كامل الدسم',
-    weight: '١ لتر',
-    price: 22.0,
-    discountPercent: 0,
-  ),
-  DealProduct(
-    name: 'فرخة كاملة',
-    weight: '١.٢ كجم',
-    price: 85.0,
-    oldPrice: 100.0,
-    discountPercent: 15,
-  ),
-  DealProduct(
-    name: 'عيش فينو',
-    weight: 'كيس',
-    price: 7.5,
-    discountPercent: 0,
-  ),
-];
-
 const List<CategoryCard> shopCategories = [
   CategoryCard(emoji: '\u{1F955}', name: 'خضروات', color1: Color(0xFF22C55E), color2: Color(0xFF4ADE80)),
   CategoryCard(emoji: '\u{1F34C}', name: 'فواكه', color1: Color(0xFFF97316), color2: Color(0xFFFB923C)),
@@ -158,29 +99,32 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentCarouselIndex = 0;
   final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _simulateLoading();
-  }
-
-  Future<void> _simulateLoading() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 1500));
-    if (mounted) setState(() => _isLoading = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(productProvider.notifier).getProducts();
+      ref.read(storeProvider.notifier).getStores();
+    });
   }
 
   Future<void> _onRefresh() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await ref.read(productProvider.notifier).getProducts(refresh: true);
+    await ref.read(storeProvider.notifier).getStores(refresh: true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productProvider);
+    final storeState = ref.watch(storeProvider);
+    final isLoading = productState.isLoading || storeState.isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: _isLoading ? _buildShimmerLoading() : _buildBody(),
+      body: (productState.products.isEmpty && storeState.stores.isEmpty && isLoading)
+          ? _buildShimmerLoading()
+          : _buildBody(),
     );
   }
 
@@ -217,7 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: 6,
-                  itemBuilder: (_, __) => const Padding(
+                  itemBuilder: (_, _) => const Padding(
                     padding: EdgeInsets.only(left: 12),
                     child: Column(
                       children: [
@@ -239,7 +183,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: 4,
-                  itemBuilder: (_, __) => Container(
+                  itemBuilder: (_, _) => Container(
                     width: 150,
                     margin: const EdgeInsets.only(left: 12),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
@@ -324,7 +268,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             Text(
                               'توصيل إلى',
-                              style: AppTextStyles.caption.copyWith(color: AppColors.white.withOpacity(0.8)),
+                              style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.8)),
                             ),
                             Text(
                               'شبرا الخيمة، المطرية',
@@ -385,7 +329,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withValues(alpha: 0.06),
                 blurRadius: 15,
                 offset: const Offset(0, 4),
               ),
@@ -403,7 +347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Row(
@@ -450,7 +394,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: _currentCarouselIndex == entry.key ? 24 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color: _currentCarouselIndex == entry.key ? AppColors.primary : AppColors.primary.withOpacity(0.3),
+                color: _currentCarouselIndex == entry.key ? AppColors.primary : AppColors.primary.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(4),
               ),
             );
@@ -481,7 +425,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
                 shape: BoxShape.circle,
               ),
             ),
@@ -493,7 +437,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
                 shape: BoxShape.circle,
               ),
             ),
@@ -523,7 +467,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: TextStyle(
                           fontFamily: 'Cairo',
                           fontSize: 14,
-                          color: AppColors.white.withOpacity(0.9),
+                          color: AppColors.white.withValues(alpha: 0.9),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -578,7 +522,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             itemCount: quickCategories.length,
-            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {
               final cat = quickCategories[index];
               return GestureDetector(
@@ -590,7 +534,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -611,6 +555,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // ============ DEALS SECTION ============
   Widget _buildDealsSection() {
+    final productState = ref.watch(productProvider);
+    final dealProducts = productState.products
+        .where((p) => p.oldPrice != null && p.oldPrice! > p.price)
+        .take(10)
+        .toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -634,122 +584,130 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 220,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
+        if (dealProducts.isEmpty)
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            itemCount: dealProducts.length,
-            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-            itemBuilder: (context, index) => _buildDealCard(dealProducts[index]),
+            child: Text(
+              'لا توجد عروض حالياً',
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+            ),
+          )
+        else
+          SizedBox(
+            height: 220,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              itemCount: dealProducts.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (context, index) => _buildDealCard(dealProducts[index]),
+            ),
           ),
-        ),
       ],
     );
   }
 
-  Widget _buildDealCard(DealProduct product) {
-    return Container(
-      width: 155,
-      decoration: AppDecoration.card,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Image with discount badge
-          Stack(
-            children: [
-              Container(
-                height: 120,
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                ),
-                child: Center(
-                  child: Text(
-                    _getProductEmoji(product.name),
-                    style: const TextStyle(fontSize: 42),
-                  ),
-                ),
-              ),
-              if (product.discountPercent > 0)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.discountRed,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '%-${product.discountPercent}',
-                      style: const TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          // Details
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildDealCard(ProductModel product) {
+    final discountPercent = product.discountPercentage ?? 0;
+
+    return GestureDetector(
+      onTap: () => context.push('/product/${product.id}'),
+      child: Container(
+        width: 155,
+        decoration: AppDecoration.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image with discount badge
+            Stack(
               children: [
-                Text(
-                  product.name,
-                  style: AppTextStyles.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(product.weight, style: AppTextStyles.caption),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      '${product.price.toStringAsFixed(0)} ج.م',
-                      style: AppTextStyles.priceMedium,
+                Container(
+                  height: 120,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                  ),
+                  child: Center(
+                    child: Text(
+                      _getProductEmoji(product.name),
+                      style: const TextStyle(fontSize: 42),
                     ),
-                    if (product.oldPrice != null) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        '${product.oldPrice!.toStringAsFixed(0)} ج.م',
-                        style: AppTextStyles.priceOld,
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
+                if (discountPercent > 0)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.discountRed,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '%-$discountPercent',
+                        style: const TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
-          ),
-        ],
+            // Details
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    style: AppTextStyles.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(product.unit, style: AppTextStyles.caption),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        '${product.price.toStringAsFixed(0)} ج.م',
+                        style: AppTextStyles.priceMedium,
+                      ),
+                      if (product.oldPrice != null) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '${product.oldPrice!.toStringAsFixed(0)} ج.م',
+                          style: AppTextStyles.priceOld,
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   String _getProductEmoji(String name) {
-    switch (name) {
-      case 'طماطم':
-        return '\u{1F345}';
-      case 'تفاح أحمر':
-        return '\u{1F34E}';
-      case 'جبن أبيض':
-        return '\u{1F9C0}';
-      case 'لبن كامل الدسم':
-        return '\u{1F95B}';
-      case 'فرخة كاملة':
-        return '\u{1F414}';
-      case 'عيش فينو':
-        return '\u{1F956}';
-      default:
-        return '\u{1F4E6}';
-    }
+    if (name.contains('طماطم')) return '\u{1F345}';
+    if (name.contains('تفاح')) return '\u{1F34E}';
+    if (name.contains('جبن')) return '\u{1F9C0}';
+    if (name.contains('لبن')) return '\u{1F95B}';
+    if (name.contains('فرخ') || name.contains('دجاج')) return '\u{1F414}';
+    if (name.contains('عيش')) return '\u{1F956}';
+    if (name.contains('خيار')) return '\u{1F952}';
+    if (name.contains('بطاطس')) return '\u{1F954}';
+    if (name.contains('بصل')) return '\u{1F9C5}';
+    return '\u{1F4E6}';
   }
 
   // ============ SHOP BY CATEGORY ============
@@ -836,5 +794,4 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-
 }

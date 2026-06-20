@@ -6,27 +6,11 @@ import 'package:shimmer/shimmer.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
+import '../../data/models/product_model.dart';
+import '../../data/models/category_model.dart';
+import '../../providers/product_provider.dart';
 
-// --- Data Models ---
-class GridProduct {
-  final String name;
-  final String weight;
-  final double price;
-  final double? oldPrice;
-  final String imageUrl;
-  int quantity;
-
-  GridProduct({
-    required this.name,
-    required this.weight,
-    required this.price,
-    this.oldPrice,
-    this.imageUrl = '',
-    this.quantity = 0,
-  });
-}
-
-// --- Mock Data ---
+// --- Filter Chips (keep as constants for UI) ---
 const List<String> subcategoryFilters = [
   'الكل',
   'طماطم',
@@ -37,25 +21,6 @@ const List<String> subcategoryFilters = [
   'فلفل',
   'كوسة',
   'باذنجان',
-];
-
-List<GridProduct> mockProducts = [
-  GridProduct(name: 'طماطم', weight: '١ كجم', price: 15.0, oldPrice: 20.0),
-  GridProduct(name: 'خيار', weight: '١ كجم', price: 12.0),
-  GridProduct(name: 'بطاطس', weight: '١ كجم', price: 10.0, oldPrice: 14.0),
-  GridProduct(name: 'بصل أحمر', weight: '١ كجم', price: 8.0),
-  GridProduct(name: 'جزر', weight: '٥٠٠ جم', price: 7.0),
-  GridProduct(name: 'فلفل أخضر', weight: '٢٥٠ جم', price: 5.0),
-  GridProduct(name: 'كوسة', weight: '١ كجم', price: 11.0),
-  GridProduct(name: 'باذنجان', weight: '١ كجم', price: 9.0),
-  GridProduct(name: 'ليمون', weight: '٥٠٠ جم', price: 6.0),
-  GridProduct(name: 'ثوم', weight: '٢٥٠ جم', price: 8.0),
-  GridProduct(name: 'بصل أخضر', weight: 'حزمة', price: 3.0),
-  GridProduct(name: 'نعناع', weight: 'حزمة', price: 2.5),
-  GridProduct(name: 'كزبرة', weight: 'حزمة', price: 2.5),
-  GridProduct(name: 'سبانخ', weight: '٢٥٠ جم', price: 5.0),
-  GridProduct(name: 'ملوخية', weight: '٢٥٠ جم', price: 4.0),
-  GridProduct(name: 'فاصوليا', weight: '٥٠٠ جم', price: 9.0),
 ];
 
 enum SortOption { bestSelling, priceLow, priceHigh, newest }
@@ -93,32 +58,55 @@ class ProductsGridScreen extends ConsumerStatefulWidget {
 class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
   String _selectedSubcategory = 'الكل';
   SortOption _sortOption = SortOption.bestSelling;
-  bool _isLoading = false;
   bool _showSortMenu = false;
   late String _categoryTitle;
+  bool _categoriesLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _categoryTitle = ProductsGridScreen.titleFromContext(context);
-    _simulateLoading();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadData();
+    });
   }
 
-  Future<void> _simulateLoading() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 1000));
-    if (mounted) setState(() => _isLoading = false);
+  Future<void> _loadData() async {
+    // First fetch categories to find the matching category ID
+    await ref.read(productProvider.notifier).getCategories();
+    final categories = ref.read(productProvider).categories;
+    final matchedCategory = categories.cast<CategoryModel?>().firstWhere(
+      (c) => c!.name == _categoryTitle,
+      orElse: () => null,
+    );
+    if (matchedCategory != null) {
+      await ref.read(productProvider.notifier).getProducts(categoryId: matchedCategory.id);
+    } else {
+      // Fallback: load all products if no category matched
+      await ref.read(productProvider.notifier).getProducts();
+    }
+    _categoriesLoaded = true;
   }
 
   Future<void> _onRefresh() async {
-    await Future.delayed(const Duration(seconds: 1));
+    final categories = ref.read(productProvider).categories;
+    final matchedCategory = categories.cast<CategoryModel?>().firstWhere(
+      (c) => c!.name == _categoryTitle,
+      orElse: () => null,
+    );
+    if (matchedCategory != null) {
+      await ref.read(productProvider.notifier).getProducts(categoryId: matchedCategory.id, refresh: true);
+    } else {
+      await ref.read(productProvider.notifier).getProducts(refresh: true);
+    }
   }
 
-  List<GridProduct> get _filteredAndSortedProducts {
+  List<ProductModel> get _filteredAndSortedProducts {
+    final productState = ref.watch(productProvider);
     // Filter
     var products = _selectedSubcategory == 'الكل'
-        ? mockProducts
-        : mockProducts.where((p) => p.name.contains(_selectedSubcategory)).toList();
+        ? productState.products
+        : productState.products.where((p) => p.name.contains(_selectedSubcategory)).toList();
 
     // Sort
     switch (_sortOption) {
@@ -139,9 +127,11 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: _isLoading
+      body: productState.isLoading && !_categoriesLoaded
           ? _buildShimmerLoading()
           : Directionality(
               textDirection: TextDirection.rtl,
@@ -194,7 +184,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
         itemCount: subcategoryFilters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = subcategoryFilters[index];
           final isSelected = _selectedSubcategory == filter;
@@ -308,9 +298,9 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
     );
   }
 
-  Widget _buildProductCard(GridProduct product) {
+  Widget _buildProductCard(ProductModel product) {
     return GestureDetector(
-      onTap: () => context.push('/product/${Uri.encodeComponent(product.name)}'),
+      onTap: () => context.push('/product/${product.id}'),
       child: Container(
         decoration: AppDecoration.card,
         child: Column(
@@ -342,7 +332,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(product.weight, style: AppTextStyles.caption),
+                  Text(product.unit, style: AppTextStyles.caption),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -358,8 +348,32 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                         ),
                       ],
                       const Spacer(),
-                      // Quantity stepper
-                      _buildQuantityStepper(product),
+                      // Add button
+                      GestureDetector(
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'تمت إضافة ${product.name} إلى السلة',
+                                textAlign: TextAlign.right,
+                              ),
+                              backgroundColor: AppColors.primary,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.add_rounded, color: AppColors.white, size: 20),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -367,69 +381,6 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildQuantityStepper(GridProduct product) {
-    if (product.quantity == 0) {
-      return GestureDetector(
-        onTap: () => setState(() => product.quantity = 1),
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(Icons.add_rounded, color: AppColors.white, size: 20),
-        ),
-      );
-    }
-
-    return Container(
-      height: 32,
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onTap: () => setState(() {
-              if (product.quantity > 0) product.quantity--;
-            }),
-            child: Container(
-              width: 30,
-              height: 32,
-              alignment: Alignment.center,
-              child: const Icon(Icons.remove_rounded, color: AppColors.white, size: 18),
-            ),
-          ),
-          Container(
-            constraints: const BoxConstraints(minWidth: 28),
-            alignment: Alignment.center,
-            child: Text(
-              '${product.quantity}',
-              style: const TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
-              ),
-            ),
-          ),
-          GestureDetector(
-            onTap: () => setState(() => product.quantity++),
-            child: Container(
-              width: 30,
-              height: 32,
-              alignment: Alignment.center,
-              child: const Icon(Icons.add_rounded, color: AppColors.white, size: 18),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -457,7 +408,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 20,
                     offset: const Offset(0, 4),
                   ),
@@ -477,7 +428,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.primary.withOpacity(0.08) : Colors.transparent,
+                        color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : Colors.transparent,
                         borderRadius: option == SortOption.values.first
                             ? const BorderRadius.vertical(top: Radius.circular(12))
                             : option == SortOption.values.last
@@ -557,7 +508,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   itemCount: 5,
-                  itemBuilder: (_, __) => Container(
+                  itemBuilder: (_, _) => Container(
                     width: 70,
                     height: 34,
                     margin: const EdgeInsets.only(left: 8),
@@ -588,7 +539,7 @@ class _ProductsGridScreenState extends ConsumerState<ProductsGridScreen> {
                       mainAxisSpacing: 12,
                     ),
                     itemCount: 6,
-                    itemBuilder: (_, __) => Container(
+                    itemBuilder: (_, _) => Container(
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
                     ),
                   ),

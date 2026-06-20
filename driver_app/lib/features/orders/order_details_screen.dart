@@ -75,11 +75,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                       ),
 
                       // Order items
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
                         child: Text(
                           'المنتجات',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             fontFamily: 'Tajawal',
@@ -113,7 +113,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),
@@ -264,7 +264,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),

@@ -82,7 +82,7 @@ class EarningCard extends StatelessWidget {
               const SizedBox(width: 24),
               _StatItem(
                 icon: Icons.route_outlined,
-                value: '${distanceKm.toStringAsFixed(0)}',
+                value: distanceKm.toStringAsFixed(0),
                 label: 'كم',
               ),
               const SizedBox(width: 24),

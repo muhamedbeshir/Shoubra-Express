@@ -1,0 +1,55 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الموظفون — شبرا إكسبرس{% endblock %}
+{% block page_title %}الموظفون{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/employees.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  EmployeesModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الموظفون</h1>
+    <p class="page-subtitle">إدارة موظفي المتجر</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-primary add-employee-btn">+ إضافة موظف</button>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-employees" placeholder="بحث عن موظف...">
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table id="employees-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>البريد</th>
+          <th>رقم الهاتف</th>
+          <th>الدور</th>
+          <th>الحالة</th>
+          <th>تاريخ الانضمام</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination" id="employees-pagination"></div>
+{% endblock %}

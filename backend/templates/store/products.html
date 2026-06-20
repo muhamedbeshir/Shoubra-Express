@@ -1,0 +1,58 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}المنتجات — شبرا إكسبرس{% endblock %}
+{% block page_title %}المنتجات{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/products.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  ProductsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>المنتجات</h1>
+    <p class="page-subtitle">إدارة منتجات المتجر</p>
+  </div>
+  <div class="phr-actions">
+    <div class="td-actions" style="gap:4px">
+      <button class="btn btn-ghost btn-sm view-grid active" title="شبكة">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm view-list" title="قائمة">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-primary" onclick="window.location.href='{% url 'dashboard:store-add-product' %}'">+ إضافة منتج</button>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-products" placeholder="بحث عن منتج...">
+  </div>
+  <select id="filter-category">
+    <option value="">كل التصنيفات</option>
+  </select>
+  <select id="filter-status">
+    <option value="">كل الحالات</option>
+    <option value="active">متوفر</option>
+    <option value="inactive">غير متوفر</option>
+  </select>
+</div>
+
+<!-- Products Grid -->
+<div class="product-container grid-view" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">
+  <!-- Loaded by JS -->
+</div>
+
+<div class="pagination" id="products-pagination"></div>
+{% endblock %}

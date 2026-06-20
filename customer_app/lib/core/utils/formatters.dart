@@ -217,9 +217,9 @@ class Formatters {
     final hours = minutes ~/ 60;
     final remainingMinutes = minutes % 60;
     if (hours > 0) {
-      return '${hours}س $remainingMinutesد';
+      return '$hoursس $remainingMinutesد';
     }
-    return '${minutes}د';
+    return '$minutesد';
   }
 
   /// Format distance

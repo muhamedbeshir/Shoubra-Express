@@ -6,94 +6,79 @@ import 'package:shimmer/shimmer.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
-
-// --- Data Models ---
-class SimilarProduct {
-  final String name;
-  final String weight;
-  final double price;
-  final String imageUrl;
-
-  const SimilarProduct({
-    required this.name,
-    required this.weight,
-    required this.price,
-    this.imageUrl = '',
-  });
-}
-
-// --- Mock Data ---
-const List<SimilarProduct> similarProducts = [
-  SimilarProduct(name: 'خيار', weight: '١ كجم', price: 12.0),
-  SimilarProduct(name: 'بطاطس', weight: '١ كجم', price: 10.0),
-  SimilarProduct(name: 'بصل أحمر', weight: '١ كجم', price: 8.0),
-  SimilarProduct(name: 'جزر', weight: '٥٠٠ جم', price: 7.0),
-  SimilarProduct(name: 'فلفل أخضر', weight: '٢٥٠ جم', price: 5.0),
-  SimilarProduct(name: 'كوسة', weight: '١ كجم', price: 11.0),
-];
+import '../../data/models/product_model.dart';
+import '../../providers/product_provider.dart';
 
 // --- Main Screen ---
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final String productId;
 
-  const ProductDetailsScreen({super.key, this.productId = 'طماطم'});
+  const ProductDetailsScreen({super.key, this.productId = '1'});
 
   @override
   ConsumerState<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
 }
 
 class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
-  int _currentImageIndex = 0;
+  final int _currentImageIndex = 0;
   int _quantity = 1;
   String _selectedSize = '١ كجم';
   bool _isExpanded = false;
-  bool _isLoading = false;
 
   final List<String> _sizeOptions = ['١ كجم', '٢ كجم', '٥ كجم'];
 
   @override
   void initState() {
     super.initState();
-    _simulateLoading();
-  }
-
-  Future<void> _simulateLoading() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (mounted) setState(() => _isLoading = false);
+    final productId = int.tryParse(widget.productId);
+    if (productId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(productProvider.notifier).getProduct(productId);
+        // Also fetch related products from the same category
+        ref.read(productProvider.notifier).getProducts();
+      });
+    }
   }
 
   double get _currentPrice {
+    final product = ref.watch(productProvider).selectedProduct;
+    if (product == null) return 0.0;
     switch (_selectedSize) {
       case '١ كجم':
-        return 15.0;
+        return product.price;
       case '٢ كجم':
-        return 27.0;
+        return product.price * 1.8;
       case '٥ كجم':
-        return 60.0;
+        return product.price * 4;
       default:
-        return 15.0;
+        return product.price;
     }
   }
 
   double get _oldPrice {
+    final product = ref.watch(productProvider).selectedProduct;
+    if (product?.oldPrice == null) return 0.0;
     switch (_selectedSize) {
       case '١ كجم':
-        return 20.0;
+        return product!.oldPrice!;
       case '٢ كجم':
-        return 38.0;
+        return product!.oldPrice! * 1.8;
       case '٥ كجم':
-        return 85.0;
+        return product!.oldPrice! * 4;
       default:
-        return 20.0;
+        return product!.oldPrice!;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productProvider);
+    final product = productState.selectedProduct;
+    final isLoading = productState.isLoading && product == null;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: _isLoading
+      body: isLoading
           ? _buildShimmerLoading()
           : Directionality(
               textDirection: TextDirection.rtl,
@@ -104,21 +89,21 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildImageGallery(),
+                          _buildImageGallery(product),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildProductInfo(),
+                                _buildProductInfo(product),
                                 const SizedBox(height: AppSpacing.lg),
                                 _buildSizeSelector(),
                                 const SizedBox(height: AppSpacing.xl),
                                 _buildQuantitySelector(),
                                 const SizedBox(height: AppSpacing.xl),
-                                _buildDescription(),
+                                _buildDescription(product),
                                 const SizedBox(height: AppSpacing.xxl),
-                                _buildSimilarProducts(),
+                                _buildSimilarProducts(productState.products, product),
                                 const SizedBox(height: AppSpacing.xxxl),
                               ],
                             ),
@@ -127,7 +112,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       ),
                     ),
                   ),
-                  _buildBottomBar(),
+                  _buildBottomBar(product),
                 ],
               ),
             ),
@@ -135,12 +120,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   // ============ IMAGE GALLERY ============
-  Widget _buildImageGallery() {
-    final imageUrls = [
-      _getProductEmoji(widget.productId),
-      _getProductEmoji(widget.productId),
-      _getProductEmoji(widget.productId),
-    ];
+  Widget _buildImageGallery(ProductModel? product) {
+    final productName = product?.name ?? widget.productId;
+    final emoji = _getProductEmoji(productName);
+    final imageUrls = [emoji, emoji, emoji];
 
     return Stack(
       children: [
@@ -173,7 +156,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 width: _currentImageIndex == index ? 24 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: _currentImageIndex == index ? AppColors.primary : AppColors.primary.withOpacity(0.3),
+                  color: _currentImageIndex == index ? AppColors.primary : AppColors.primary.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(4),
                 ),
               );
@@ -219,21 +202,28 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   // ============ PRODUCT INFO ============
-  Widget _buildProductInfo() {
+  Widget _buildProductInfo(ProductModel? product) {
+    final productName = product?.name ?? widget.productId;
+    final price = _currentPrice;
+    final oldPrice = _oldPrice;
+    final hasDiscount = oldPrice > 0 && oldPrice > price;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AppSpacing.xl),
         // Product name
         Text(
-          widget.productId,
+          productName,
           style: AppTextStyles.headlineLarge,
         ),
         const SizedBox(height: AppSpacing.sm),
         // Subtitle
         Text(
-          'خضروات طازجة - منتج محلي',
+          product?.description.isNotEmpty == true ? product!.description : 'منتج طازج - جودة عالية',
           style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: AppSpacing.md),
         // Rating row
@@ -242,12 +232,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             const Icon(Icons.star_rounded, color: AppColors.starGold, size: 22),
             const SizedBox(width: 4),
             Text(
-              '٤.٨',
+              (product?.rating ?? 0.0).toStringAsFixed(1),
               style: AppTextStyles.titleSmall,
             ),
             const SizedBox(width: 4),
             Text(
-              '(٢٥٠ تقييم)',
+              '(${(product?.ratingsCount ?? 0).toString()} تقييم)',
               style: AppTextStyles.bodySmall,
             ),
           ],
@@ -258,14 +248,16 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '${_currentPrice.toStringAsFixed(0)} ج.م',
+              '${price.toStringAsFixed(0)} ج.م',
               style: AppTextStyles.priceLarge,
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '${_oldPrice.toStringAsFixed(0)} ج.م',
-              style: AppTextStyles.priceOld.copyWith(fontSize: 16),
-            ),
+            if (hasDiscount) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '${oldPrice.toStringAsFixed(0)} ج.م',
+                style: AppTextStyles.priceOld.copyWith(fontSize: 16),
+              ),
+            ],
             const SizedBox(width: AppSpacing.sm),
             Text(
               '/ $_selectedSize',
@@ -273,24 +265,26 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        // Savings badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.secondary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            'وفر ${(_oldPrice - _currentPrice).toStringAsFixed(0)} ج.م',
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: AppColors.secondary,
+        if (hasDiscount) ...[
+          const SizedBox(height: AppSpacing.sm),
+          // Savings badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.secondary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'وفر ${(oldPrice - price).toStringAsFixed(0)} ج.م',
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.secondary,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -321,7 +315,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     width: 1.5,
                   ),
                   boxShadow: isSelected
-                      ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))]
+                      ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))]
                       : [],
                 ),
                 child: Text(
@@ -403,7 +397,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   // ============ DESCRIPTION ============
-  Widget _buildDescription() {
+  Widget _buildDescription(ProductModel? product) {
+    final description = product?.description ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -427,9 +422,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         AnimatedCrossFade(
           firstChild: const SizedBox.shrink(),
           secondChild: Text(
-            'طماطم طازجة وممتازة، تم قطفها حديثًا من أجود المحاصيل المحلية. '
-            'تتميز باللون الأحمر الزاهي والطعم اللذيذ، مثالية للسلطات والطبخ. '
-            'غنية بالفيتامينات والمعادن الضرورية لصحة الجسم.',
+            description.isNotEmpty
+                ? description
+                : 'منتج طازج وممتاز، تم اختياره بعناية من أفضل المصادر. يتميز بالجودة العالية والطعم اللذيذ.',
             style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted, height: 1.6),
           ),
           crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
@@ -440,7 +435,17 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   // ============ SIMILAR PRODUCTS ============
-  Widget _buildSimilarProducts() {
+  Widget _buildSimilarProducts(List<ProductModel> allProducts, ProductModel? currentProduct) {
+    // Filter out current product to show similar ones
+    final similar = allProducts
+        .where((p) => currentProduct == null || p.id != currentProduct.id)
+        .take(6)
+        .toList();
+
+    if (similar.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -453,47 +458,50 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           height: 180,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: similarProducts.length,
-            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+            itemCount: similar.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {
-              final product = similarProducts[index];
-              return Container(
-                width: 130,
-                decoration: AppDecoration.card,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Image
-                    Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                        ),
-                        child: Center(
-                          child: Text(_getProductEmoji(product.name), style: const TextStyle(fontSize: 36)),
-                        ),
-                      ),
-                    ),
-                    // Details
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(product.name, style: AppTextStyles.titleSmall.copyWith(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 2),
-                          Text(product.weight, style: AppTextStyles.caption),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${product.price.toStringAsFixed(0)} ج.م',
-                            style: AppTextStyles.priceMedium.copyWith(fontSize: 14),
+              final product = similar[index];
+              return GestureDetector(
+                onTap: () => context.push('/product/${product.id}'),
+                child: Container(
+                  width: 130,
+                  decoration: AppDecoration.card,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Image
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                           ),
-                        ],
+                          child: Center(
+                            child: Text(_getProductEmoji(product.name), style: const TextStyle(fontSize: 36)),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                      // Details
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(product.name, style: AppTextStyles.titleSmall.copyWith(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 2),
+                            Text(product.unit, style: AppTextStyles.caption),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${product.price.toStringAsFixed(0)} ج.م',
+                              style: AppTextStyles.priceMedium.copyWith(fontSize: 14),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -518,14 +526,14 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   // ============ BOTTOM BAR ============
-  Widget _buildBottomBar() {
+  Widget _buildBottomBar(ProductModel? product) {
     final total = _currentPrice * _quantity;
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -560,7 +568,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'تمت إضافة $_quantity ${widget.productId} إلى السلة',
+                          'تمت إضافة $_quantity ${product?.name ?? widget.productId} إلى السلة',
                           textAlign: TextAlign.right,
                         ),
                         backgroundColor: AppColors.primary,
@@ -577,7 +585,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accent.withOpacity(0.3),
+                          color: AppColors.accent.withValues(alpha: 0.3),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),

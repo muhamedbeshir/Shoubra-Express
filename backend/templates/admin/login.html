@@ -1,0 +1,105 @@
+{% load static %}<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — شبرا إكسبرس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/css/style.css' %}">
+  <style>
+    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0F766E 0%, #0B5E57 100%); padding: 20px; }
+    .login-card { background: #fff; border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+    .login-logo { text-align: center; margin-bottom: 32px; }
+    .login-logo .logo-icon { width: 56px; height: 56px; background: #0F766E; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; margin: 0 auto 12px; }
+    .login-logo h1 { font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .login-logo p { font-size: 14px; color: #6B7280; }
+    .login-form .form-group { margin-bottom: 20px; }
+    .login-form .form-group label { font-size: 13px; font-weight: 700; color: #111827; display: block; margin-bottom: 4px; }
+    .login-form .form-group input { width: 100%; padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-family: 'Tajawal', sans-serif; font-size: 14px; color: #111827; background: #fff; }
+    .login-form .form-group input:focus { outline: none; border-color: #0F766E; box-shadow: 0 0 0 3px rgba(15,118,110,0.15); }
+    .login-btn { width: 100%; padding: 12px; background: #0F766E; color: white; border: none; border-radius: 8px; font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s ease; }
+    .login-btn:hover { background: #0B5E57; }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-error { display: none; background: #FEF2F2; color: #DC2626; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 16px; text-align: center; }
+    .login-error.show { display: block; }
+    .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: #9CA3AF; }
+    .login-demo-info { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 12px; font-size: 12px; color: #166534; margin-bottom: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">ش</div>
+        <h1>شبرا إكسبرس</h1>
+        <p>لوحة تحكم المشرفين</p>
+      </div>
+      <div class="login-demo-info">
+        بيانات الدخول التجريبية: admin@shoubra.com / admin123
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <form class="login-form" id="loginForm" autocomplete="off">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" placeholder="admin@shoubra.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" name="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">تسجيل الدخول</button>
+      </form>
+      <div class="login-footer">
+        © 2026 شبرا إكسبرس. جميع الحقوق محفوظة.
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'admin/js/api.js' %}"></script>
+  <script src="{% static 'admin/js/auth.js' %}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Redirect if already authenticated
+      if (Auth.isAuthenticated()) {
+        window.location.href = "{% url 'dashboard:admin-dashboard' %}";
+        return;
+      }
+
+      const form = document.getElementById('loginForm');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const loginBtn = document.getElementById('loginBtn');
+      const loginError = document.getElementById('loginError');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.classList.remove('show');
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'جاري تسجيل الدخول...';
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        try {
+          const result = await Auth.login(email, password);
+          if (result.success) {
+            window.location.href = "{% url 'dashboard:admin-dashboard' %}";
+          } else {
+            loginError.textContent = result.message || 'فشل تسجيل الدخول. تحقق من بيانات الدخول.';
+            loginError.classList.add('show');
+          }
+        } catch (error) {
+          loginError.textContent = 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+          loginError.classList.add('show');
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'تسجيل الدخول';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

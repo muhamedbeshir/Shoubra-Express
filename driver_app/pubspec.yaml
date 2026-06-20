@@ -30,6 +30,12 @@ dependencies:
   flutter_background_service: ^5.0.3
   flutter_local_notifications: ^17.0.0
 
+  # Fonts
+  google_fonts: ^6.1.0
+
+  # Error Monitoring
+  sentry_flutter: ^7.14.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -40,3 +46,31 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  # --- Fonts ---
+  # Download Tajawal & Noto Sans Arabic from Google Fonts, place .ttf files in assets/fonts/,
+  # then uncomment below for production builds.
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/tajawal/Tajawal-Light.ttf
+          weight: 300
+        - asset: assets/fonts/tajawal/Tajawal-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/tajawal/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/tajawal/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/tajawal/Tajawal-ExtraBold.ttf
+          weight: 800
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/noto-sans-arabic/NotoSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/noto-sans-arabic/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/noto-sans-arabic/NotoSansArabic-Bold.ttf
+          weight: 700

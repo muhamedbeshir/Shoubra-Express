@@ -3,32 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
+import '../../data/models/product_model.dart';
+import '../../providers/product_provider.dart';
 
-// --- Data Models ---
-class SearchProduct {
-  final String name;
-  final String weight;
-  final double price;
-  final double? oldPrice;
-  final String imageUrl;
-  int quantity;
-
-  SearchProduct({
-    required this.name,
-    required this.weight,
-    required this.price,
-    this.oldPrice,
-    this.imageUrl = '',
-    this.quantity = 0,
-  });
-}
-
-// --- Mock Data ---
+// --- Recent Searches (keep as constants) ---
 const List<String> recentSearches = [
   'طماطم',
   'تفاح',
@@ -36,21 +18,6 @@ const List<String> recentSearches = [
   'جبن أبيض',
   'فراخ',
   'عيش',
-];
-
-List<SearchProduct> allSearchProducts = [
-  SearchProduct(name: 'طماطم', weight: '١ كجم', price: 15.0, oldPrice: 20.0),
-  SearchProduct(name: 'تفاح أحمر', weight: '١ كجم', price: 35.0),
-  SearchProduct(name: 'لبن كامل الدسم', weight: '١ لتر', price: 22.0),
-  SearchProduct(name: 'جبن أبيض', weight: '٥٠٠ جم', price: 28.0, oldPrice: 35.0),
-  SearchProduct(name: 'فرخة كاملة', weight: '١.٢ كجم', price: 85.0),
-  SearchProduct(name: 'عيش فينو', weight: 'كيس', price: 7.5),
-  SearchProduct(name: 'خيار', weight: '١ كجم', price: 12.0),
-  SearchProduct(name: 'بطاطس', weight: '١ كجم', price: 10.0),
-  SearchProduct(name: 'بصل أحمر', weight: '١ كجم', price: 8.0),
-  SearchProduct(name: 'موز', weight: '١ كجم', price: 18.0),
-  SearchProduct(name: 'برتقال', weight: '١ كجم', price: 12.0),
-  SearchProduct(name: 'عنب', weight: '٥٠٠ جم', price: 25.0),
 ];
 
 // --- Main Screen ---
@@ -65,7 +32,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   Timer? _debounceTimer;
-  bool _isSearching = false;
 
   @override
   void initState() {
@@ -88,19 +54,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 400), () {
       if (mounted) {
-        setState(() {
-          _isSearching = query.trim().isNotEmpty;
-        });
+        ref.read(productProvider.notifier).searchProducts(query);
       }
     });
-  }
-
-  List<SearchProduct> get _searchResults {
-    final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return [];
-    return allSearchProducts.where((product) {
-      return product.name.contains(query);
-    }).toList();
   }
 
   void _onRecentSearchTap(String search) {
@@ -108,11 +64,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _searchController.selection = TextSelection.fromPosition(
       TextPosition(offset: search.length),
     );
-    setState(() => _isSearching = true);
+    ref.read(productProvider.notifier).searchProducts(search);
   }
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productProvider);
+    final isSearching = _searchController.text.trim().isNotEmpty;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -124,7 +83,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               _buildSearchBar(),
               const SizedBox(height: AppSpacing.md),
               Expanded(
-                child: _isSearching ? _buildResults() : _buildInitialState(),
+                child: isSearching ? _buildResults(productState) : _buildInitialState(),
               ),
             ],
           ),
@@ -174,7 +133,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 20),
                   onPressed: () {
                     _searchController.clear();
-                    setState(() => _isSearching = false);
+                    ref.read(productProvider.notifier).clearSearch();
                     _searchFocus.requestFocus();
                   },
                 )
@@ -199,7 +158,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
         onChanged: _onSearchChanged,
-        onSubmitted: (_) => setState(() => _isSearching = true),
+        onSubmitted: (query) => ref.read(productProvider.notifier).searchProducts(query),
       ),
     );
   }
@@ -220,7 +179,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.search_rounded, size: 40, color: AppColors.primary),
@@ -280,8 +239,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   // ============ SEARCH RESULTS ============
-  Widget _buildResults() {
-    final results = _searchResults;
+  Widget _buildResults(ProductState productState) {
+    final results = productState.searchResults;
+    final isSearching = productState.isSearching;
+
+    if (isSearching) {
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    }
 
     if (results.isEmpty) {
       return Center(
@@ -350,9 +314,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildProductCard(SearchProduct product) {
+  Widget _buildProductCard(ProductModel product) {
     return GestureDetector(
-      onTap: () => context.push('/product/${Uri.encodeComponent(product.name)}'),
+      onTap: () => context.push('/product/${product.id}'),
       child: Container(
         decoration: AppDecoration.card,
         child: Column(
@@ -384,7 +348,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(product.weight, style: AppTextStyles.caption),
+                  Text(product.unit, style: AppTextStyles.caption),
                   const SizedBox(height: 6),
                   Row(
                     children: [

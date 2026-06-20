@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.conf import settings
 from .models import User, OTP
 from .constants import OTP_LENGTH, OTP_EXPIRY_MINUTES
+from .sms import send_otp_sms
 from .exceptions import InvalidOTPError, PhoneAlreadyVerifiedError, UserNotActiveError
 
 def generate_otp(user: User, otp_type: str, phone: str) -> OTP:
@@ -27,9 +28,8 @@ def generate_otp(user: User, otp_type: str, phone: str) -> OTP:
         expires_at=expires_at
     )
     
-    # TODO: Send OTP via SMS provider
-    # For now, log it
-    print(f"OTP for {user.email}: {code}")
+    # Send OTP via SMS provider
+    send_otp_sms(phone, code)
     
     return otp
 

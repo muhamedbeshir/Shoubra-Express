@@ -13,10 +13,10 @@ class AppTheme {
       colorScheme: ColorScheme.light(
         primary: AppColors.primary,
         onPrimary: AppColors.textOnPrimary,
-        primaryContainer: AppColors.primaryLight.withOpacity(0.2),
+        primaryContainer: AppColors.primaryLight.withValues(alpha: 0.2),
         secondary: AppColors.secondary,
         onSecondary: AppColors.textOnPrimary,
-        secondaryContainer: AppColors.secondaryLight.withOpacity(0.2),
+        secondaryContainer: AppColors.secondaryLight.withValues(alpha: 0.2),
         tertiary: AppColors.accent,
         error: AppColors.error,
         surface: AppColors.surface,
@@ -41,7 +41,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 2,
-        shadowColor: Colors.black.withOpacity(0.05),
+        shadowColor: Colors.black.withValues(alpha: 0.05),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
         ),
@@ -125,7 +125,7 @@ class AppTheme {
       ),
 
       // Bottom Sheet
-      bottomSheetTheme: BottomSheetThemeData(
+      bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
@@ -146,7 +146,7 @@ class AppTheme {
       ),
 
       // Divider
-      dividerTheme: DividerThemeData(
+      dividerTheme: const DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,
@@ -165,7 +165,7 @@ class AppTheme {
       // Navigation Bar
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.primary.withOpacity(0.1),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.1),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return AppTextTheme.rtlTextTheme.labelSmall?.copyWith(

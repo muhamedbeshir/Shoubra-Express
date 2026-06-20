@@ -1,0 +1,175 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}المستخدمون — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة المستخدمين{% endblock %}
+
+{% block extra_head %}
+<style>
+  .users-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-16); border-radius: var(--radius-lg);
+    margin-bottom: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+    padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="users-header">
+  <div class="page-title" style="font-size:18px;font-weight:700;">المستخدمون</div>
+  <div style="display:flex;gap:var(--sp-8);">
+    <button class="btn btn-primary" onclick="UsersModule.openAddModal()">+ إضافة مستخدم</button>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>البحث</label>
+    <input type="text" id="searchInput" placeholder="الاسم، البريد الإلكتروني..." style="min-width:200px;">
+  </div>
+  <div class="filter-group">
+    <label>الدور</label>
+    <select id="roleFilter">
+      <option value="all">جميع الأدوار</option>
+      <option value="admin">مشرف</option>
+      <option value="manager">مدير</option>
+      <option value="support">دعم</option>
+      <option value="viewer">مشاهد</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>الحالة</label>
+    <select id="statusFilter">
+      <option value="all">الكل</option>
+      <option value="active">نشط</option>
+      <option value="inactive">غير نشط</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:var(--sp-8);align-items:flex-end;padding-bottom:2px;">
+    <button class="btn btn-primary" onclick="UsersModule.applyFilters()">بحث</button>
+    <button class="btn btn-secondary" onclick="UsersModule.resetFilters()">إعادة</button>
+  </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="usersTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم</th>
+          <th>البريد الإلكتروني</th>
+          <th>الدور</th>
+          <th>آخر دخول</th>
+          <th>الحالة</th>
+          <th>تاريخ التسجيل</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="8" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="usersPagination">
+    <span class="pagination-info" id="paginationInfo">عرض ١-١٠ من ٢٤</span>
+    <div class="pagination-controls" id="paginationControls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة مستخدم</span>
+      <button class="modal-close" onclick="UsersModule.closeModal()">✕</button>
+    </div>
+    <form id="userForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="userName" required>
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="userEmail" required>
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="userPassword" placeholder="اتركه فارغاً إذا لم ترد التغيير">
+      </div>
+      <div class="form-group">
+        <label>الدور</label>
+        <select id="userRole" required>
+          <option value="">اختر الدور</option>
+          <option value="admin">مشرف</option>
+          <option value="manager">مدير</option>
+          <option value="support">دعم</option>
+          <option value="viewer">مشاهد</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="UsersModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveUserBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/users.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    UsersModule.init();
+  });
+</script>
+{% endblock %}

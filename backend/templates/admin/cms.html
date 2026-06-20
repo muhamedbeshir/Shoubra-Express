@@ -1,0 +1,208 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}إدارة المحتوى — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة المحتوى{% endblock %}
+
+{% block extra_head %}
+<style>
+  .cms-tabs {
+    display: flex; gap: 0; border-bottom: 2px solid var(--color-border);
+    margin-bottom: var(--sp-20); overflow-x: auto;
+  }
+  .cms-tab {
+    padding: var(--sp-12) var(--sp-20); cursor: pointer; font-weight: 600;
+    font-size: 14px; color: var(--color-text-secondary); white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all 0.12s ease;
+  }
+  .cms-tab:hover { color: var(--color-text-primary); }
+  .cms-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .cms-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-16);
+  }
+  .table-wrapper { overflow-x: auto; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+
+  .faq-item {
+    padding: var(--sp-12); border-bottom: 1px solid var(--color-border); cursor: pointer;
+  }
+  .faq-item:hover { background: var(--color-surface-variant); }
+  .faq-question { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+  .faq-answer { font-size: 13px; color: var(--color-text-secondary); margin-top: var(--sp-4); display: none; }
+  .faq-answer.open { display: block; }
+
+  .announcement-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-16); box-shadow: var(--elevation-1); margin-bottom: var(--sp-12);
+  }
+  .announcement-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .announcement-title { font-weight: 700; font-size: 14px; }
+  .announcement-date { font-size: 12px; color: var(--color-text-secondary); }
+  .announcement-body { font-size: 13px; color: var(--color-text-primary); margin-top: var(--sp-8); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- CMS Tabs -->
+<div class="cms-tabs" id="cmsTabs">
+  <div class="cms-tab active" data-tab="banners">البانرات</div>
+  <div class="cms-tab" data-tab="pages">الصفحات</div>
+  <div class="cms-tab" data-tab="faq">الأسئلة الشائعة</div>
+  <div class="cms-tab" data-tab="announcements">الإعلانات</div>
+</div>
+
+<!-- Banners Tab -->
+<div class="tab-content active" id="tab-banners">
+  <div class="cms-header">
+    <div style="font-weight:700;">البانرات</div>
+    <button class="btn btn-primary" onclick="CMSModule.openAddModal('banner')">+ إضافة بانر</button>
+  </div>
+  <div class="card">
+    <div class="table-wrapper">
+      <table class="data-table" id="bannersTable">
+        <thead>
+          <tr><th>#</th><th>الصورة</th><th>العنوان</th><th>الرابط</th><th>الترتيب</th><th>الحالة</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="7" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Pages Tab -->
+<div class="tab-content" id="tab-pages">
+  <div class="cms-header">
+    <div style="font-weight:700;">الصفحات</div>
+    <button class="btn btn-primary" onclick="CMSModule.openAddModal('page')">+ إضافة صفحة</button>
+  </div>
+  <div class="card">
+    <div class="table-wrapper">
+      <table class="data-table" id="pagesTable">
+        <thead>
+          <tr><th>#</th><th>العنوان</th><th>الرابط</th><th>آخر تحديث</th><th>الحالة</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="6" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ Tab -->
+<div class="tab-content" id="tab-faq">
+  <div class="cms-header">
+    <div style="font-weight:700;">الأسئلة الشائعة</div>
+    <button class="btn btn-primary" onclick="CMSModule.openAddModal('faq')">+ إضافة سؤال</button>
+  </div>
+  <div class="card" id="faqContainer">
+    <div class="faq-item">
+      <div class="faq-question">كيف يمكنني إضافة متجر جديد؟</div>
+      <div class="faq-answer">يمكنك إضافة متجر جديد من خلال قسم المتاجر ثم الضغط على زر "إضافة متجر" وملء البيانات المطلوبة.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">ما هي نسبة العمولة على المبيعات؟</div>
+      <div class="faq-answer">تختلف نسبة العمولة حسب الفئة، تتراوح بين ٨٪ إلى ١٥٪.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">كيف يتم تسوية المدفوعات؟</div>
+      <div class="faq-answer">تتم التسوية أسبوعياً، ويتم تحويل المبالغ المستحقة إلى الحسابات البنكية المسجلة.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcements Tab -->
+<div class="tab-content" id="tab-announcements">
+  <div class="cms-header">
+    <div style="font-weight:700;">الإعلانات</div>
+    <button class="btn btn-primary" onclick="CMSModule.openAddModal('announcement')">+ إضافة إعلان</button>
+  </div>
+  <div id="announcementsContainer">
+    <div class="announcement-card">
+      <div class="announcement-header">
+        <span class="announcement-title">تحديث نظام العمولات</span>
+        <span class="announcement-date">١٥ يونيو ٢٠٢٦</span>
+      </div>
+      <div class="announcement-body">تم تحديث نسب العمولات للفئات المختلفة، يرجى مراجعة قسم العمولات للاطلاع على التغييرات.</div>
+    </div>
+    <div class="announcement-card">
+      <div class="announcement-header">
+        <span class="announcement-title">إضافة ميزة التوصيل الفوري</span>
+        <span class="announcement-date">١٠ يونيو ٢٠٢٦</span>
+      </div>
+      <div class="announcement-body">تم إضافة خيار التوصيل الفوري للطلبات التي تقل عن ٣٠ دقيقة.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CMS Modal -->
+<div class="modal-overlay" id="cmsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة</span>
+      <button class="modal-close" onclick="CMSModule.closeModal()">✕</button>
+    </div>
+    <form id="cmsForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label id="cmsFieldLabel">العنوان</label>
+        <input type="text" id="cmsField1" required>
+      </div>
+      <div class="form-group" id="cmsField2Group">
+        <label>الوصف</label>
+        <input type="text" id="cmsField2">
+      </div>
+      <div class="form-group" id="cmsField3Group">
+        <label>المحتوى</label>
+        <textarea id="cmsField3"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="CMSModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveCMSBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/cms.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    CMSModule.init();
+  });
+</script>
+{% endblock %}

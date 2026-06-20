@@ -98,6 +98,36 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # PgBouncer Connection Pooling
+  pgbouncer:
+    image: bitnami/pgbouncer:latest
+    container_name: shoubra_pgbouncer
+    restart: unless-stopped
+    environment:
+      PGBOUNCER_DATABASE: postgresql://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@postgres:5432/shoubra_express
+      PGBOUNCER_PORT: 5432
+      PGBOUNCER_POOL_MODE: transaction
+      PGBOUNCER_MAX_CLIENT_CONN: 100
+      PGBOUNCER_DEFAULT_POOL_SIZE: 20
+      PGBOUNCER_MIN_POOL_SIZE: 5
+      PGBOUNCER_RESERVE_POOL_SIZE: 5
+      PGBOUNCER_SERVER_IDLE_TIMEOUT: 600
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shoubra_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   # Django Backend API (Gunicorn)
   backend:
     build:
@@ -109,7 +139,9 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
-      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@postgres:5432/shoubra_express
+      DATABASE_HOST: pgbouncer
+      DATABASE_PORT: 5432
+      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@pgbouncer:5432/shoubra_express
       REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/1
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-}@redis:6379/2
@@ -117,14 +149,25 @@ services:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-minioadmin}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
       AWS_STORAGE_BUCKET_NAME: ${AWS_STORAGE_BUCKET_NAME:-shoubra-express}
+      DB_HOST: pgbouncer
+      DB_USER: ${DB_USER:-shoubra}
+      DB_PASSWORD: ${DB_PASSWORD:-shoubra_secret}
+      DB_PORT: 5432
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-4}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
       - backend_static:/app/staticfiles
       - backend_media:/app/media
+      - ./docker/scripts:/app/scripts:ro
     ports:
       - "8000:8000"
+    command: ["/bin/bash", "/app/scripts/entrypoint.sh"]
     depends_on:
       postgres:
         condition: service_healthy
+      pgbouncer:
+        condition: service_started
       redis:
         condition: service_healthy
       minio:
@@ -136,7 +179,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
     deploy:
       resources:
         limits:
@@ -160,13 +203,11 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
-      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@postgres:5432/shoubra_express
+      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@pgbouncer:5432/shoubra_express
       REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/1
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-}@redis:6379/2
       AWS_S3_ENDPOINT_URL: http://minio:9000
-    volumes:
-      - ./backend:/app
     depends_on:
       postgres:
         condition: service_healthy
@@ -199,12 +240,10 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
-      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@postgres:5432/shoubra_express
+      DATABASE_URL: postgres://${DB_USER:-shoubra}:${DB_PASSWORD:-shoubra_secret}@pgbouncer:5432/shoubra_express
       REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/1
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-}@redis:6379/2
-    volumes:
-      - ./backend:/app
     depends_on:
       postgres:
         condition: service_healthy
@@ -254,6 +293,46 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Database Backup Service (runs daily)
+  db_backup:
+    image: postgres:16-alpine
+    container_name: shoubra_db_backup
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: shoubra_express
+      DB_USER: ${DB_USER:-shoubra}
+      DB_PASSWORD: ${DB_PASSWORD:-shoubra_secret}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: 30
+    volumes:
+      - ./docker/scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - db_backups:/backups
+    entrypoint: |
+      sh -c "
+      chmod +x /usr/local/bin/backup.sh
+      echo '0 2 * * * root /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1' > /etc/cron.d/db_backup
+      crond -f
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shoubra_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   postgres_data:
     driver: local
@@ -264,6 +343,8 @@ volumes:
   backend_static:
     driver: local
   backend_media:
+    driver: local
+  db_backups:
     driver: local
 
 networks:

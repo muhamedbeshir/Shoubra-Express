@@ -1,0 +1,528 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}لوحة التحكم — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}لوحة التحكم{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Page-specific overrides ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--sp-16);
+    margin-bottom: var(--sp-24);
+  }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-16);
+    margin-bottom: var(--sp-24);
+  }
+  .chart-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-20);
+    box-shadow: var(--elevation-1);
+    transition: box-shadow 0.2s ease;
+  }
+  .chart-card:hover { box-shadow: var(--elevation-2); }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--sp-16);
+  }
+  .chart-title { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+  .chart-period { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+  .chart-body { position: relative; }
+  .chart-canvas-wrapper { width: 100%; height: 220px; position: relative; }
+  .chart-canvas-wrapper canvas { width: 100% !important; height: 100% !important; }
+
+  /* Bar chart via divs */
+  .bar-chart { display: flex; flex-direction: column; gap: var(--sp-12); }
+  .bar-row { display: flex; align-items: center; gap: var(--sp-12); }
+  .bar-label {
+    width: 130px; font-size: 12px; font-weight: 500;
+    color: var(--color-text-primary); text-align: left;
+    flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .bar-track {
+    flex: 1; height: 24px; background: var(--color-surface-variant);
+    border-radius: var(--radius-sm); position: relative; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--color-secondary), var(--color-primary));
+    transition: width 0.6s ease; position: relative;
+  }
+  .bar-fill::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
+    background: rgba(255,255,255,0.2); border-radius: 0 2px 2px 0;
+  }
+  .bar-value {
+    width: 90px; font-size: 12px; font-weight: 700;
+    color: var(--color-text-secondary); text-align: right;
+    flex-shrink: 0; direction: ltr;
+  }
+
+  /* Donut */
+  .donut-container { display: flex; align-items: center; gap: var(--sp-24); }
+  .donut-legend { display: flex; flex-direction: column; gap: var(--sp-8); flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: var(--sp-8); font-size: 12px; color: var(--color-text-primary); font-weight: 500; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-value { margin-right: auto; font-weight: 700; color: var(--color-text-secondary); direction: ltr; font-size: 11px; }
+
+  /* Pending actions */
+  .pending-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16); margin-bottom: var(--sp-24);
+  }
+  .pending-card {
+    border-radius: var(--radius-lg); padding: var(--sp-20);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: box-shadow 0.2s ease, transform 0.2s ease; cursor: pointer;
+  }
+  .pending-card:hover { transform: translateY(-1px); }
+  .pending-card.amber { background: var(--color-warning-light); border: 1px solid #FDE68A; }
+  .pending-card.blue { background: var(--color-blue-light); border: 1px solid #BFDBFE; }
+  .pending-info { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .pending-count { font-size: 28px; font-weight: 800; line-height: 1; }
+  .pending-card.amber .pending-count { color: #92400E; }
+  .pending-card.blue .pending-count { color: #1E40AF; }
+  .pending-desc { font-size: 14px; font-weight: 500; }
+  .pending-card.amber .pending-desc { color: #92400E; }
+  .pending-card.blue .pending-desc { color: #1E40AF; }
+  .pending-btn {
+    padding: 8px var(--sp-20); border-radius: var(--radius-md); border: none;
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .pending-card.amber .pending-btn { background: #D97706; color: white; }
+  .pending-card.amber .pending-btn:hover { background: #B45309; }
+  .pending-card.blue .pending-btn { background: var(--color-blue); color: white; }
+  .pending-card.blue .pending-btn:hover { background: #2563EB; }
+
+  /* Activity feed */
+  .activity-section {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1); margin-bottom: var(--sp-24);
+    transition: box-shadow 0.2s ease;
+  }
+  .activity-section:hover { box-shadow: var(--elevation-2); }
+  .activity-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-16); }
+  .activity-title { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+  .activity-view-all { font-size: 12px; color: var(--color-primary); font-weight: 700; cursor: pointer; text-decoration: none; }
+  .activity-view-all:hover { text-decoration: underline; }
+  .activity-list { display: flex; flex-direction: column; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: var(--sp-12);
+    padding: var(--sp-12) var(--sp-8); border-bottom: 1px solid var(--color-border);
+    transition: background 0.1s ease; border-radius: var(--radius-sm);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: var(--color-surface-variant); }
+  .activity-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+  }
+  .activity-icon.store { background: var(--color-primary-light); }
+  .activity-icon.driver { background: #D1FAE5; }
+  .activity-icon.order { background: var(--color-blue-light); }
+  .activity-icon.payment { background: var(--color-accent-light); }
+  .activity-icon.warning { background: var(--color-error-light); }
+  .activity-icon.milestone { background: #F3E8FF; }
+  .activity-content { flex: 1; min-width: 0; }
+  .activity-text { font-size: 13px; color: var(--color-text-primary); font-weight: 500; line-height: 1.4; }
+  .activity-text strong { font-weight: 700; }
+  .activity-time { font-size: 11px; color: var(--color-text-disabled); font-weight: 500; margin-top: 2px; }
+
+  /* Orders table */
+  .store-section {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1); margin-bottom: var(--sp-32);
+    transition: box-shadow 0.2s ease;
+  }
+  .store-section:hover { box-shadow: var(--elevation-2); }
+  .store-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-16); }
+  .store-title { font-size: 18px; font-weight: 700; color: var(--color-text-primary); }
+  .store-view-all { font-size: 13px; color: var(--color-primary); font-weight: 700; cursor: pointer; text-decoration: none; }
+  .store-view-all:hover { text-decoration: underline; }
+  .table-wrapper { overflow-x: auto; }
+
+  /* Status pills */
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 10px; border-radius: var(--radius-full);
+    font-size: 11px; font-weight: 700; line-height: 1.4;
+  }
+  .status-pill.active { background: var(--color-success-light); color: #16A34A; }
+  .status-pill.pending { background: var(--color-warning-light); color: #92400E; }
+  .status-pill.suspended { background: var(--color-error-light); color: #DC2626; }
+  .status-delivered { background: var(--color-success-light); color: #16A34A; }
+  .status-processing { background: var(--color-blue-light); color: #1E40AF; }
+  .status-cancelled { background: var(--color-error-light); color: #DC2626; }
+  .td-actions { text-align: center; }
+  .view-btn {
+    background: none; border: none; cursor: pointer; font-size: 16px;
+    padding: 4px; border-radius: var(--radius-sm); transition: background 0.12s ease;
+  }
+  .view-btn:hover { background: var(--color-surface-variant); }
+  .action-btn {
+    padding: 4px var(--sp-12); border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border); background: transparent;
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--color-text-secondary); cursor: pointer; transition: all 0.12s ease;
+  }
+  .action-btn:hover { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+  .action-btn.review { border-color: var(--color-warning); color: #92400E; background: var(--color-warning-light); }
+  .action-btn.review:hover { background: #D97706; border-color: #D97706; color: white; }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; bottom: var(--sp-24); left: var(--sp-24);
+    z-index: 1000; display: flex; flex-direction: column; gap: var(--sp-8);
+  }
+  .toast {
+    padding: var(--sp-12) var(--sp-20); border-radius: var(--radius-md);
+    font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 500;
+    box-shadow: var(--elevation-4); animation: slideIn 0.3s ease;
+  }
+  .toast-success { background: var(--color-success); color: white; }
+  .toast-error { background: var(--color-error); color: white; }
+  .toast-warning { background: var(--color-warning); color: white; }
+  .toast-info { background: var(--color-blue); color: white; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Responsive overrides */
+  @media (max-width: 1400px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1200px) { .charts-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 992px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .pending-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .content { padding: var(--sp-16); }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .bar-label { width: 80px; font-size: 11px; }
+    .bar-value { width: 70px; font-size: 11px; }
+    .donut-container { flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mode Badge -->
+<div class="mode-badge">
+  <span>الوضع الحالي: متعدد المتاجر</span>
+  <button class="mode-change-btn" onclick="Utils.showToast('تم تغيير وضع النظام', 'info')">تغيير الوضع</button>
+</div>
+
+<!-- KPI Cards Grid -->
+<div class="kpi-grid" id="kpiGrid">
+  <div class="skeleton skeleton-card" style="height:130px;border-radius:var(--radius-lg);"></div>
+  <div class="skeleton skeleton-card" style="height:130px;border-radius:var(--radius-lg);"></div>
+  <div class="skeleton skeleton-card" style="height:130px;border-radius:var(--radius-lg);"></div>
+  <div class="skeleton skeleton-card" style="height:130px;border-radius:var(--radius-lg);"></div>
+  <div class="skeleton skeleton-card" style="height:130px;border-radius:var(--radius-lg);"></div>
+</div>
+
+<!-- Charts Grid (2x2) -->
+<div class="charts-grid">
+  <!-- Revenue Chart (Line) -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <span class="chart-title">اتجاه الإيرادات</span>
+      <span class="chart-period">آخر ٣٠ يوماً</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Stores Chart (Bar) -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <span class="chart-title">الإيرادات حسب المتجر</span>
+      <span class="chart-period">أفضل ٥ متاجر</span>
+    </div>
+    <div class="chart-body">
+      <div class="bar-chart" id="topStoresChart">
+        <div class="bar-row"><span class="bar-label">سوبر ماركت السلام</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">١٥٠٬٠٠٠ ج.م.</span></div>
+        <div class="bar-row"><span class="bar-label">مخبز الرحمة</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span class="bar-value">١٢٠٬٠٠٠ ج.م.</span></div>
+        <div class="bar-row"><span class="bar-label">محل الخضار المركزي</span><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span class="bar-value">٩٨٬٠٠٠ ج.م.</span></div>
+        <div class="bar-row"><span class="bar-label">بقالة المصري</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="bar-value">٧٥٬٠٠٠ ج.م.</span></div>
+        <div class="bar-row"><span class="bar-label">ألبان فارم</span><div class="bar-track"><div class="bar-fill" style="width:37%"></div></div><span class="bar-value">٥٥٬٠٠٠ ج.م.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Status Chart (Doughnut) -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <span class="chart-title">توزيع حالة الطلبات</span>
+      <span class="chart-period">اليوم</span>
+    </div>
+    <div class="chart-body">
+      <div class="donut-container">
+        <div style="width:160px;height:160px;flex-shrink:0;">
+          <canvas id="orderStatusChart" style="width:100%;height:100%;"></canvas>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--color-success)"></span>تم التوصيل<span class="legend-value">٣٥٪</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--color-accent)"></span>قيد التوصيل<span class="legend-value">٢٥٪</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--color-primary)"></span>قيد التحضير<span class="legend-value">٢٠٪</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--color-warning)"></span>معلق<span class="legend-value">١٥٪</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--color-error)"></span>ملغي<span class="legend-value">٥٪</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Growth Chart (Area) -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <span class="chart-title">نمو العملاء</span>
+      <span class="chart-period">شهري</span>
+    </div>
+    <div class="chart-body">
+      <div class="chart-canvas-wrapper">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Actions -->
+<div class="pending-grid">
+  <div class="pending-card amber">
+    <div class="pending-info">
+      <span class="pending-count">٢٣</span>
+      <span class="pending-desc">متجر بانتظار الموافقة</span>
+    </div>
+    <button class="pending-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-stores' %}&quot;">مراجعة</button>
+  </div>
+  <div class="pending-card blue">
+    <div class="pending-info">
+      <span class="pending-count">١٥</span>
+      <span class="pending-desc">سائق بانتظار توثيق المستندات</span>
+    </div>
+    <button class="pending-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-drivers' %}&quot;">مراجعة</button>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="activity-section">
+  <div class="activity-header">
+    <span class="activity-title">آخر النشاطات</span>
+    <a class="activity-view-all" onclick="window.location.href=&quot;{% url 'dashboard:admin-audit-logs' %}&quot;">عرض الكل ←</a>
+  </div>
+  <div class="activity-list">
+    <div class="activity-item">
+      <div class="activity-icon store">🏪</div>
+      <div class="activity-content">
+        <div class="activity-text">انضم متجر جديد: <strong>سوبر ماركت النور</strong></div>
+        <div class="activity-time">منذ ٥ د</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon driver">🏍️</div>
+      <div class="activity-content">
+        <div class="activity-text">وثق السائق <strong>أحمد السيد</strong> مستنداته</div>
+        <div class="activity-time">منذ ١٥ د</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon order">📦</div>
+      <div class="activity-content">
+        <div class="activity-text">طلب جديد رقم <strong>#SE-54321</strong> بقيمة ٢٣٠ ج.م.</div>
+        <div class="activity-time">منذ ٢٥ د</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon payment">💰</div>
+      <div class="activity-content">
+        <div class="activity-text">تم دفع عمولة لمتجر السلام — <strong>١٢٬٠٠٠ ج.م.</strong></div>
+        <div class="activity-time">منذ ١ س</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon store">🏪</div>
+      <div class="activity-content">
+        <div class="activity-text">تم الموافقة على متجر <strong>مخبز الحجاز</strong></div>
+        <div class="activity-time">منذ ٢ س</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon warning">⚠️</div>
+      <div class="activity-content">
+        <div class="activity-text">تم الإبلاغ عن مشكلة توصيل من عميل</div>
+        <div class="activity-time">منذ ٣ س</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon milestone">🏆</div>
+      <div class="activity-content">
+        <div class="activity-text">السائق <strong>محمود علي</strong> أنهى ٥٠ توصيلة</div>
+        <div class="activity-time">منذ ٤ س</div>
+      </div>
+    </div>
+    <div class="activity-item">
+      <div class="activity-icon payment">💳</div>
+      <div class="activity-content">
+        <div class="activity-text">تم إيداع أرباح السائقين — <strong>٤٥٬٠٠٠ ج.م.</strong></div>
+        <div class="activity-time">منذ ٥ س</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="store-section">
+  <div class="store-header">
+    <span class="store-title">آخر الطلبات</span>
+    <a class="store-view-all" onclick="window.location.href=&quot;{% url 'dashboard:admin-orders' %}&quot;">عرض الكل ←</a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table" id="recentOrdersTable">
+      <thead>
+        <tr>
+          <th>الطلب</th>
+          <th>العميل</th>
+          <th>المتجر</th>
+          <th>العدد</th>
+          <th>الإجمالي</th>
+          <th>الحالة</th>
+          <th>التاريخ</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="8" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="ordersPagination">
+    <span class="pagination-info">عرض ١-١٠ من ١٢٤</span>
+    <div class="pagination-controls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">٥</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Store Management Table -->
+<div class="store-section">
+  <div class="store-header">
+    <span class="store-title">إدارة المتاجر</span>
+    <a class="store-view-all" onclick="window.location.href=&quot;{% url 'dashboard:admin-stores' %}&quot;">عرض الكل ←</a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table" id="storesTable">
+      <thead>
+        <tr>
+          <th>المتجر</th>
+          <th>المالك</th>
+          <th>الفئة</th>
+          <th>الحالة</th>
+          <th>الطلبات</th>
+          <th>الإيرادات</th>
+          <th>التقييم</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>سوبر ماركت السلام</strong></td>
+          <td>محمد السلام</td>
+          <td>بقالة</td>
+          <td><span class="status-pill active">🟢 نشط</span></td>
+          <td>٢٣٤</td>
+          <td>١٥٦٬٠٠٠ ج.م.</td>
+          <td><span style="direction:ltr;display:inline-block;">⭐ ٤٫٨</span></td>
+          <td><button class="action-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-store-details' %}&quot;">إدارة</button></td>
+        </tr>
+        <tr>
+          <td><strong>مخبز الرحمة</strong></td>
+          <td>أحمد رحمة</td>
+          <td>مخبوزات</td>
+          <td><span class="status-pill active">🟢 نشط</span></td>
+          <td>١٨٩</td>
+          <td>٩٨٬٠٠٠ ج.م.</td>
+          <td><span style="direction:ltr;display:inline-block;">⭐ ٤٫٦</span></td>
+          <td><button class="action-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-store-details' %}&quot;">إدارة</button></td>
+        </tr>
+        <tr>
+          <td><strong>محل الخضار</strong></td>
+          <td>علي محمود</td>
+          <td>خضروات</td>
+          <td><span class="status-pill active">🟢 نشط</span></td>
+          <td>١٥٦</td>
+          <td>٧٥٬٠٠٠ ج.م.</td>
+          <td><span style="direction:ltr;display:inline-block;">⭐ ٤٫٥</span></td>
+          <td><button class="action-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-store-details' %}&quot;">إدارة</button></td>
+        </tr>
+        <tr>
+          <td><strong>بقالة المصري</strong></td>
+          <td>مصطفى المصري</td>
+          <td>بقالة</td>
+          <td><span class="status-pill pending">🟡 معلق</span></td>
+          <td>٠</td>
+          <td>٠ ج.م.</td>
+          <td><span style="color:var(--color-text-disabled)">—</span></td>
+          <td><button class="action-btn review" onclick="Utils.showToast('مراجعة المتجر', 'info')">مراجعة</button></td>
+        </tr>
+        <tr>
+          <td><strong>ألبان فارم</strong></td>
+          <td>كريم فاروق</td>
+          <td>ألبان</td>
+          <td><span class="status-pill active">🟢 نشط</span></td>
+          <td>٩٨</td>
+          <td>٤٢٬٠٠٠ ج.م.</td>
+          <td><span style="direction:ltr;display:inline-block;">⭐ ٤٫٣</span></td>
+          <td><button class="action-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-store-details' %}&quot;">إدارة</button></td>
+        </tr>
+        <tr>
+          <td><strong>العطير للعطارة</strong></td>
+          <td>حسن عطير</td>
+          <td>عطارة</td>
+          <td><span class="status-pill suspended">🔴 موقوف</span></td>
+          <td>٢٣</td>
+          <td>١٢٬٠٠٠ ج.م.</td>
+          <td><span style="direction:ltr;display:inline-block;">⭐ ٣٫٩</span></td>
+          <td><button class="action-btn" onclick="window.location.href=&quot;{% url 'dashboard:admin-store-details' %}&quot;">إدارة</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span class="pagination-info">عرض ١-٦ من ٤٢</span>
+    <div class="pagination-controls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/dashboard.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    Auth.protect();
+    Router.init();
+    DashboardModule.loadDashboard();
+  });
+</script>
+{% endblock %}

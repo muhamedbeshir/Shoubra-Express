@@ -1,0 +1,104 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}الأدوار — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة الأدوار{% endblock %}
+
+{% block extra_head %}
+<style>
+  .roles-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 480px; padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="roles-header">
+  <div style="font-size:18px;font-weight:700;">الأدوار والصلاحيات</div>
+  <div style="display:flex;gap:var(--sp-8);">
+    <button class="btn btn-primary" onclick="RolesModule.openAddModal()">+ إضافة دور</button>
+  </div>
+</div>
+
+<!-- Roles Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="rolesTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>اسم الدور</th>
+          <th>الوصف</th>
+          <th>عدد المستخدمين</th>
+          <th>تاريخ الإنشاء</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="6" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add/Edit Role Modal -->
+<div class="modal-overlay" id="roleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة دور</span>
+      <button class="modal-close" onclick="RolesModule.closeModal()">✕</button>
+    </div>
+    <form id="roleForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>اسم الدور</label>
+        <input type="text" id="roleName" required>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="roleDescription"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="RolesModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveRoleBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/roles.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    RolesModule.init();
+  });
+</script>
+{% endblock %}

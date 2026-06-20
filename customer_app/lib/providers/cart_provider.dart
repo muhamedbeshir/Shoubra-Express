@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/api_exception.dart';
-import '../data/models/cart_model.dart';
 import '../data/models/cart_item_model.dart';
 import '../data/repositories/cart_repository.dart';
 

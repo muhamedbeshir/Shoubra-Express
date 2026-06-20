@@ -2,80 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
+import '../../data/models/payment_transaction_model.dart';
+import '../../providers/payment_provider.dart';
 
-class WalletTransaction {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBgColor;
-  final String title;
-  final String date;
-  final String amount;
-  final bool isCredit;
-
-  WalletTransaction({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBgColor,
-    required this.title,
-    required this.date,
-    required this.amount,
-    required this.isCredit,
-  });
-}
-
-class WalletScreen extends ConsumerWidget {
+class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
 
-  static final List<WalletTransaction> _transactions = [
-    WalletTransaction(
-      icon: Icons.arrow_upward,
-      iconColor: AppColors.success,
-      iconBgColor: AppColors.successContainer,
-      title: 'إيداع',
-      date: '١٥ يونيو ٢٠٢٦',
-      amount: '+200 ج.م',
-      isCredit: true,
-    ),
-    WalletTransaction(
-      icon: Icons.arrow_downward,
-      iconColor: AppColors.error,
-      iconBgColor: AppColors.errorContainer,
-      title: 'طلب #28580',
-      date: '١٤ يونيو ٢٠٢٦',
-      amount: '-25 ج.م',
-      isCredit: false,
-    ),
-    WalletTransaction(
-      icon: Icons.arrow_upward,
-      iconColor: AppColors.success,
-      iconBgColor: AppColors.successContainer,
-      title: 'استرداد',
-      date: '١٢ يونيو ٢٠٢٦',
-      amount: '+15 ج.م',
-      isCredit: true,
-    ),
-    WalletTransaction(
-      icon: Icons.arrow_downward,
-      iconColor: AppColors.error,
-      iconBgColor: AppColors.errorContainer,
-      title: 'طلب #28570',
-      date: '١٠ يونيو ٢٠٢٦',
-      amount: '-52 ج.م',
-      isCredit: false,
-    ),
-    WalletTransaction(
-      icon: Icons.arrow_upward,
-      iconColor: AppColors.success,
-      iconBgColor: AppColors.successContainer,
-      title: 'مكافأة دعوة',
-      date: '٨ يونيو ٢٠٢٦',
-      amount: '+20 ج.م',
-      isCredit: true,
-    ),
-  ];
+  @override
+  ConsumerState<WalletScreen> createState() => _WalletScreenState();
+}
+
+class _WalletScreenState extends ConsumerState<WalletScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(paymentProvider.notifier).getWallet();
+      ref.read(paymentProvider.notifier).getTransactions();
+    });
+  }
+
+  IconData _transactionIcon(PaymentTransactionModel tx) {
+    if (tx.isCredit) return Icons.arrow_upward;
+    return Icons.arrow_downward;
+  }
+
+  Color _transactionIconColor(PaymentTransactionModel tx) {
+    return tx.isCredit ? AppColors.success : AppColors.error;
+  }
+
+  Color _transactionIconBgColor(PaymentTransactionModel tx) {
+    return tx.isCredit ? AppColors.successContainer : AppColors.errorContainer;
+  }
+
+  String _transactionDate(DateTime date) {
+    final months = [
+      '', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    return '${date.day} ${months[date.month]} ${date.year}';
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final paymentState = ref.watch(paymentProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -100,18 +71,18 @@ class WalletScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildBalanceCard(context),
+            _buildBalanceCard(context, paymentState),
             const SizedBox(height: 20),
             _buildActionButtons(context),
             const SizedBox(height: 28),
-            _buildTransactionsSection(context),
+            _buildTransactionsSection(context, paymentState),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBalanceCard(BuildContext context) {
+  Widget _buildBalanceCard(BuildContext context, PaymentState paymentState) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 28),
@@ -130,26 +101,30 @@ class WalletScreen extends ConsumerWidget {
           ),
         ],
       ),
-      child: Column(
-        children: [
-          Text(
-            'الرصيد الحالي',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontWeight: FontWeight.w500,
+      child: paymentState.isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            )
+          : Column(
+              children: [
+                Text(
+                  'الرصيد الحالي',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '250 ج.م',
-            style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 40,
+                const SizedBox(height: 8),
+                Text(
+                  '${paymentState.wallet.toStringAsFixed(2)} ج.م',
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 40,
+                      ),
                 ),
-          ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 
@@ -160,7 +135,9 @@ class WalletScreen extends ConsumerWidget {
           child: SizedBox(
             height: 50,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                // TODO: Navigate to deposit screen
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -184,7 +161,9 @@ class WalletScreen extends ConsumerWidget {
           child: SizedBox(
             height: 50,
             child: OutlinedButton(
-              onPressed: () {},
+              onPressed: () {
+                // TODO: Navigate to withdraw screen
+              },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primary, width: 1.5),
@@ -206,7 +185,9 @@ class WalletScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTransactionsSection(BuildContext context) {
+  Widget _buildTransactionsSection(BuildContext context, PaymentState paymentState) {
+    final transactions = paymentState.transactions;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -218,18 +199,33 @@ class WalletScreen extends ConsumerWidget {
               ),
         ),
         const SizedBox(height: 12),
-        ...List.generate(_transactions.length, (index) {
-          final tx = _transactions[index];
-          return Padding(
-            padding: EdgeInsets.only(bottom: index < _transactions.length - 1 ? 8 : 0),
-            child: _buildTransactionItem(context, tx),
-          );
-        }),
+        if (paymentState.isLoadingTransactions && transactions.isEmpty)
+          const Center(child: CircularProgressIndicator(color: AppColors.primary))
+        else if (transactions.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'لا توجد حركات بعد',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+              ),
+            ),
+          )
+        else
+          ...List.generate(transactions.length, (index) {
+            final tx = transactions[index];
+            return Padding(
+              padding: EdgeInsets.only(bottom: index < transactions.length - 1 ? 8 : 0),
+              child: _buildTransactionItem(context, tx),
+            );
+          }),
       ],
     );
   }
 
-  Widget _buildTransactionItem(BuildContext context, WalletTransaction tx) {
+  Widget _buildTransactionItem(BuildContext context, PaymentTransactionModel tx) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -248,26 +244,26 @@ class WalletScreen extends ConsumerWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: tx.iconBgColor,
+            color: _transactionIconBgColor(tx),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(tx.icon, color: tx.iconColor, size: 22),
+          child: Icon(_transactionIcon(tx), color: _transactionIconColor(tx), size: 22),
         ),
         title: Text(
-          tx.title,
+          tx.description ?? tx.typeLabel,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
         ),
         subtitle: Text(
-          tx.date,
+          tx.reference != null ? '${_transactionDate(tx.createdAt)} - ${tx.reference}' : _transactionDate(tx.createdAt),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.textMuted,
               ),
         ),
         trailing: Text(
-          tx.amount,
+          '${tx.isCredit ? '+' : '-'}${tx.amount.toStringAsFixed(2)} ج.م',
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: tx.isCredit ? AppColors.success : AppColors.error,
                 fontWeight: FontWeight.w700,

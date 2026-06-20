@@ -70,6 +70,7 @@ void main() {
       ApiClient.init();
       final client = ApiClient();
 
+      // ignore: unused_local_variable
       final dioException = DioException(
         requestOptions: RequestOptions(path: '/test'),
         message: 'Connection failed',

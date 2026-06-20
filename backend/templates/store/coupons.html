@@ -1,0 +1,55 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الكوبونات — شبرا إكسبرس{% endblock %}
+{% block page_title %}الكوبونات{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'store/js/modules/coupons.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  CouponsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الكوبونات</h1>
+    <p class="page-subtitle">إدارة كوبونات الخصم والعروض</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-primary add-coupon-btn">+ إضافة كوبون</button>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-coupons" placeholder="بحث عن كوبون...">
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table id="coupons-table">
+      <thead>
+        <tr>
+          <th>الكود</th>
+          <th>الوصف</th>
+          <th>قيمة الخصم</th>
+          <th>الاستخدام</th>
+          <th>تاريخ الانتهاء</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination" id="coupons-pagination"></div>
+{% endblock %}

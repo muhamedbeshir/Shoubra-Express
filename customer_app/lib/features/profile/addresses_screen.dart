@@ -2,22 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
-
-class UserAddress {
-  final String label;
-  final IconData labelIcon;
-  final Color labelColor;
-  final String fullAddress;
-  final bool isDefault;
-
-  UserAddress({
-    required this.label,
-    required this.labelIcon,
-    required this.labelColor,
-    required this.fullAddress,
-    this.isDefault = false,
-  });
-}
+import '../../data/models/address_model.dart';
+import '../../providers/address_provider.dart';
 
 class AddressesScreen extends ConsumerStatefulWidget {
   const AddressesScreen({super.key});
@@ -27,36 +13,69 @@ class AddressesScreen extends ConsumerStatefulWidget {
 }
 
 class _AddressesScreenState extends ConsumerState<AddressesScreen> {
-  final List<UserAddress> _addresses = [
-    UserAddress(
-      label: 'المنزل',
-      labelIcon: Icons.home_outlined,
-      labelColor: AppColors.primary,
-      fullAddress: '١٥ شارع شبرا، تقاطع مع شارع مصر والسودان، شبرا، القاهرة',
-      isDefault: true,
-    ),
-    UserAddress(
-      label: 'العمل',
-      labelIcon: Icons.business_outlined,
-      labelColor: AppColors.accent,
-      fullAddress: '٣٢ شارع رمسيس، العباسية، القاهرة',
-    ),
-  ];
-
-  int? _selectedIndex;
-
-  void _editAddress(int index) {
-    context.push('/add-address');
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(addressProvider.notifier).getAddresses();
+    });
   }
 
-  void _deleteAddress(int index) {
-    setState(() {
-      _addresses.removeAt(index);
-    });
+  IconData _labelIcon(String label) {
+    final lower = label.toLowerCase();
+    if (lower.contains('منزل') || lower.contains('home')) {
+      return Icons.home_outlined;
+    }
+    if (lower.contains('عمل') || lower.contains('work')) {
+      return Icons.business_outlined;
+    }
+    return Icons.location_on_outlined;
+  }
+
+  Color _labelColor(String label) {
+    final lower = label.toLowerCase();
+    if (lower.contains('منزل') || lower.contains('home')) {
+      return AppColors.primary;
+    }
+    if (lower.contains('عمل') || lower.contains('work')) {
+      return AppColors.accent;
+    }
+    return AppColors.tertiary;
+  }
+
+  void _editAddress(AddressModel address) {
+    context.push('/add-address', extra: address);
+  }
+
+  void _deleteAddress(AddressModel address) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف العنوان'),
+        content: Text('هل أنت متأكد من حذف "${address.label}"؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              ref.read(addressProvider.notifier).deleteAddress(address.id);
+            },
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final addressState = ref.watch(addressProvider);
+    final addresses = addressState.addresses;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -76,34 +95,109 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: Directionality(
-        textDirection: TextDirection.rtl,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+      body: addressState.isLoading && addresses.isEmpty
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : addressState.error != null && addresses.isEmpty
+              ? _buildError(context, addressState.error!)
+              : Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      ...List.generate(addresses.length, (index) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _buildAddressCard(context, addresses[index]),
+                        );
+                      }),
+                      if (addresses.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 32),
+                          child: Center(
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 72,
+                                  height: 72,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceVariant,
+                                    borderRadius: BorderRadius.circular(36),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_off_outlined,
+                                    size: 36,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'لا توجد عناوين محفوظة',
+                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                        color: AppColors.textMuted,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 4),
+                      _buildAddButton(context),
+                    ],
+                  ),
+                ),
+    );
+  }
+
+  Widget _buildError(BuildContext context, String errorMessage) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ...List.generate(_addresses.length, (index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildAddressCard(context, index),
-              );
-            }),
-            const SizedBox(height: 4),
-            _buildAddButton(context),
+            const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+            const SizedBox(height: 16),
+            Text(
+              'حدث خطأ في تحميل العناوين',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              errorMessage,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => ref.read(addressProvider.notifier).getAddresses(),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('إعادة المحاولة'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAddressCard(BuildContext context, int index) {
-    final address = _addresses[index];
-    final isSelected = _selectedIndex == index;
+  Widget _buildAddressCard(BuildContext context, AddressModel address) {
+    final selectedAddress = ref.watch(addressProvider).selectedAddress;
+    final isSelected = selectedAddress?.id == address.id;
+    final icon = _labelIcon(address.label);
+    final iconColor = _labelColor(address.label);
 
     return GestureDetector(
       onTap: () {
-        setState(() {
-          _selectedIndex = index;
-        });
+        ref.read(addressProvider.notifier).selectAddress(address);
       },
       child: Container(
         decoration: BoxDecoration(
@@ -133,10 +227,10 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: address.labelColor.withValues(alpha: 0.1),
+                      color: iconColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(address.labelIcon, color: address.labelColor, size: 22),
+                    child: Icon(icon, color: iconColor, size: 22),
                   ),
                   const SizedBox(width: 12),
                   // Label & Default badge
@@ -184,7 +278,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   InkWell(
-                    onTap: () => _editAddress(index),
+                    onTap: () => _editAddress(address),
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -206,7 +300,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                   ),
                   const SizedBox(width: 16),
                   InkWell(
-                    onTap: () => _deleteAddress(index),
+                    onTap: () => _deleteAddress(address),
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

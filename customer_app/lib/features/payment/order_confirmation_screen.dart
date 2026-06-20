@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 // Design System Tokens
 // ────────────────────────────────────────────────────────────────
 const Color _primary = Color(0xFF0F766E);
-const Color _secondary = Color(0xFF10B981);
 const Color _accent = Color(0xFFF97316);
 const Color _background = Color(0xFFF8FAFC);
 const Color _surface = Color(0xFFFFFFFF);

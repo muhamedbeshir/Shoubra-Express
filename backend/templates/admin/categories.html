@@ -1,0 +1,174 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}الفئات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة الفئات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .categories-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .categories-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-16);
+  }
+  .category-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1);
+    display: flex; align-items: center; gap: var(--sp-16);
+    transition: box-shadow 0.2s ease; cursor: pointer;
+  }
+  .category-card:hover { box-shadow: var(--elevation-2); }
+  .category-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .category-icon.grocery { background: var(--color-primary-light); }
+  .category-icon.bakery { background: #FEF3C7; }
+  .category-icon.vegetables { background: #D1FAE5; }
+  .category-icon.dairy { background: #F3E8FF; }
+  .category-icon.herbs { background: var(--color-accent-light); }
+  .category-info { flex: 1; }
+  .category-name { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+  .category-count { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+  .category-actions { display: flex; gap: var(--sp-4); }
+  .category-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 14px; padding: 4px 8px; border-radius: var(--radius-sm);
+    transition: background 0.12s ease; color: var(--color-text-secondary);
+  }
+  .category-btn:hover { background: var(--color-surface-variant); color: var(--color-text-primary); }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 480px; padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+
+  @media (max-width: 992px) { .categories-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .categories-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="categories-header">
+  <div style="font-size:18px;font-weight:700;">الفئات</div>
+  <div style="display:flex;gap:var(--sp-8);">
+    <button class="btn btn-primary" onclick="CategoriesModule.openAddModal()">+ إضافة فئة</button>
+  </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="categories-grid" id="categoriesGrid">
+  <div class="category-card" onclick="CategoriesModule.editCategory('grocery')">
+    <div class="category-icon grocery">🛒</div>
+    <div class="category-info">
+      <div class="category-name">بقالة</div>
+      <div class="category-count">٣٢ منتجاً</div>
+    </div>
+    <div class="category-actions">
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.editCategory('grocery')">✏️</button>
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.deleteCategory('grocery')">🗑️</button>
+    </div>
+  </div>
+  <div class="category-card" onclick="CategoriesModule.editCategory('bakery')">
+    <div class="category-icon bakery">🥖</div>
+    <div class="category-info">
+      <div class="category-name">مخبوزات</div>
+      <div class="category-count">١٨ منتجاً</div>
+    </div>
+    <div class="category-actions">
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.editCategory('bakery')">✏️</button>
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.deleteCategory('bakery')">🗑️</button>
+    </div>
+  </div>
+  <div class="category-card" onclick="CategoriesModule.editCategory('vegetables')">
+    <div class="category-icon vegetables">🥦</div>
+    <div class="category-info">
+      <div class="category-name">خضروات</div>
+      <div class="category-count">٢٥ منتجاً</div>
+    </div>
+    <div class="category-actions">
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.editCategory('vegetables')">✏️</button>
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.deleteCategory('vegetables')">🗑️</button>
+    </div>
+  </div>
+  <div class="category-card" onclick="CategoriesModule.editCategory('dairy')">
+    <div class="category-icon dairy">🧀</div>
+    <div class="category-info">
+      <div class="category-name">ألبان</div>
+      <div class="category-count">١٥ منتجاً</div>
+    </div>
+    <div class="category-actions">
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.editCategory('dairy')">✏️</button>
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.deleteCategory('dairy')">🗑️</button>
+    </div>
+  </div>
+  <div class="category-card" onclick="CategoriesModule.editCategory('herbs')">
+    <div class="category-icon herbs">🌿</div>
+    <div class="category-info">
+      <div class="category-name">عطارة</div>
+      <div class="category-count">٢٠ منتجاً</div>
+    </div>
+    <div class="category-actions">
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.editCategory('herbs')">✏️</button>
+      <button class="category-btn" onclick="event.stopPropagation();CategoriesModule.deleteCategory('herbs')">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Category Modal -->
+<div class="modal-overlay" id="categoryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة فئة</span>
+      <button class="modal-close" onclick="CategoriesModule.closeModal()">✕</button>
+    </div>
+    <form id="categoryForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>اسم الفئة</label>
+        <input type="text" id="categoryName" required>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <input type="text" id="categoryDescription">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="CategoriesModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveCategoryBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/categories.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    CategoriesModule.init();
+  });
+</script>
+{% endblock %}

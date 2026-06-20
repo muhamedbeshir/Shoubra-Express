@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/payment_method_model.dart';
+import '../../providers/payment_provider.dart';
+import '../../providers/cart_provider.dart';
 
 // ────────────────────────────────────────────────────────────────
 // Design System Tokens
 // ────────────────────────────────────────────────────────────────
 const Color _primary = Color(0xFF0F766E);
-const Color _secondary = Color(0xFF10B981);
-const Color _accent = Color(0xFFF97316);
 const Color _background = Color(0xFFF8FAFC);
 const Color _surface = Color(0xFFFFFFFF);
 const Color _textPrimary = Color(0xFF111827);
@@ -15,55 +16,9 @@ const Color _textMuted = Color(0xFF6B7280);
 const Color _borderColor = Color(0xFFE5E7EB);
 
 // ────────────────────────────────────────────────────────────────
-// Models
+// Selected payment method provider
 // ────────────────────────────────────────────────────────────────
-class _PaymentMethod {
-  final String id;
-  final String name;
-  final String subtitle;
-  final IconData icon;
-  final bool enabled;
-
-  const _PaymentMethod({
-    required this.id,
-    required this.name,
-    required this.subtitle,
-    required this.icon,
-    this.enabled = true,
-  });
-}
-
-const _paymentMethods = [
-  _PaymentMethod(
-    id: 'card',
-    name: 'بطاقة ائتمان',
-    subtitle: 'فيزا / ماستركارد',
-    icon: Icons.credit_card_outlined,
-  ),
-  _PaymentMethod(
-    id: 'wallet',
-    name: 'المحفظة',
-    subtitle: 'الرصيد المتوفر: 250 ج.م',
-    icon: Icons.account_balance_wallet_outlined,
-  ),
-  _PaymentMethod(
-    id: 'cod',
-    name: 'الدفع عند الاستلام',
-    subtitle: 'نقداً عند التوصيل',
-    icon: Icons.lock_outline,
-  ),
-  _PaymentMethod(
-    id: 'bank',
-    name: 'تحويل بنكي',
-    subtitle: 'InstaPay',
-    icon: Icons.account_balance_outlined,
-  ),
-];
-
-// ────────────────────────────────────────────────────────────────
-// Providers
-// ────────────────────────────────────────────────────────────────
-final selectedPaymentProvider = StateProvider<String>((_) => 'cod');
+final selectedPaymentTypeProvider = StateProvider<String>((_) => 'cash');
 
 // ────────────────────────────────────────────────────────────────
 // Payment Screen
@@ -78,6 +33,41 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   bool _isProcessing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(paymentProvider.notifier).getPaymentMethods();
+    });
+  }
+
+  IconData _methodIcon(String type) {
+    switch (type) {
+      case 'card':
+        return Icons.credit_card_outlined;
+      case 'wallet':
+        return Icons.account_balance_wallet_outlined;
+      case 'cash':
+        return Icons.lock_outline;
+      default:
+        return Icons.account_balance_outlined;
+    }
+  }
+
+  String _methodSubtitle(PaymentMethodModel method) {
+    if (method.lastFour != null) {
+      return '**** ${method.lastFour}';
+    }
+    if (method.type == 'wallet') {
+      final wallet = ref.read(paymentProvider).wallet;
+      return 'الرصيد المتوفر: $wallet ج.م';
+    }
+    if (method.type == 'cash') {
+      return 'نقداً عند التوصيل';
+    }
+    return method.details ?? '';
+  }
+
   Future<void> _confirmPayment() async {
     setState(() => _isProcessing = true);
     // Simulate payment processing
@@ -87,31 +77,20 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     context.push('/order-confirmation');
   }
 
-  void _showSnackbar(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, textAlign: TextAlign.right),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final selectedMethod = ref.watch(selectedPaymentProvider);
-    const total = 63.50; // Example total from cart
+    final paymentState = ref.watch(paymentProvider);
+    final cartState = ref.watch(cartProvider);
+    final selectedType = ref.watch(selectedPaymentTypeProvider);
+    final total = cartState.total;
 
     return Scaffold(
       backgroundColor: _background,
       appBar: _buildAppBar(),
       body: _isProcessing
           ? _buildProcessingOverlay()
-          : _buildBody(selectedMethod),
-      bottomNavigationBar: _buildBottomBar(total, selectedMethod),
+          : _buildBody(paymentState, selectedType),
+      bottomNavigationBar: _buildBottomBar(total, selectedType, paymentState),
     );
   }
 
@@ -172,7 +151,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     );
   }
 
-  Widget _buildBody(String selectedMethod) {
+  Widget _buildBody(PaymentState paymentState, String selectedType) {
+    final methods = paymentState.paymentMethods;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -192,11 +173,23 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
 
           // Payment method cards
-          ..._paymentMethods.map((method) => _PaymentMethodCard(
-            method: method,
-            isSelected: method.id == selectedMethod,
-            onTap: () => ref.read(selectedPaymentProvider.notifier).state = method.id,
-          )),
+          if (paymentState.isLoading && methods.isEmpty)
+            const Center(child: CircularProgressIndicator(color: _primary))
+          else if (methods.isEmpty)
+            _buildDefaultMethods(selectedType)
+          else
+            ...methods.map((method) {
+              final isSelected = method.type == selectedType;
+              return _PaymentMethodCard(
+                type: method.type,
+                selectedType: selectedType,
+                label: method.label,
+                subtitle: _methodSubtitle(method),
+                icon: _methodIcon(method.type),
+                isSelected: isSelected,
+                onTap: () => ref.read(selectedPaymentTypeProvider.notifier).state = method.type,
+              );
+            }),
 
           const SizedBox(height: 20),
 
@@ -207,8 +200,33 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     );
   }
 
+  Widget _buildDefaultMethods(String selectedType) {
+    // Fallback default methods when API hasn't loaded
+    const defaults = [
+      {'type': 'card', 'name': 'بطاقة ائتمان', 'subtitle': 'فيزا / ماستركارد', 'icon': Icons.credit_card_outlined},
+      {'type': 'wallet', 'name': 'المحفظة', 'subtitle': 'الرصيد المتوفر', 'icon': Icons.account_balance_wallet_outlined},
+      {'type': 'cash', 'name': 'الدفع عند الاستلام', 'subtitle': 'نقداً عند التوصيل', 'icon': Icons.lock_outline},
+    ];
+    return Column(
+      children: defaults.map((m) {
+        final isSelected = m['type'] == selectedType;
+        return _PaymentMethodCard(
+          type: m['type'] as String,
+          selectedType: selectedType,
+          label: m['name'] as String,
+          subtitle: m['type'] == 'wallet'
+              ? 'الرصيد المتوفر: ${ref.read(paymentProvider).wallet} ج.م'
+              : m['subtitle'] as String,
+          icon: m['icon'] as IconData,
+          isSelected: isSelected,
+          onTap: () => ref.read(selectedPaymentTypeProvider.notifier).state = m['type'] as String,
+        );
+      }).toList(),
+    );
+  }
+
   Widget _buildSummaryCard() {
-    const total = 63.50;
+    final total = ref.watch(cartProvider).total;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -253,8 +271,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     );
   }
 
-  Widget _buildBottomBar(double total, String selectedMethod) {
-    final method = _paymentMethods.firstWhere((m) => m.id == selectedMethod);
+  Widget _buildBottomBar(double total, String selectedType, PaymentState paymentState) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: const BoxDecoration(
@@ -281,10 +298,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(method.icon, size: 16, color: _primary),
+                      Icon(_methodIcon(selectedType), size: 16, color: _primary),
                       const SizedBox(width: 6),
                       Text(
-                        method.name,
+                        selectedType == 'card' ? 'بطاقة ائتمان' :
+                        selectedType == 'wallet' ? 'المحفظة' :
+                        selectedType == 'cash' ? 'الدفع عند الاستلام' : 'تحويل بنكي',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -361,12 +380,20 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 // Payment Method Card
 // ────────────────────────────────────────────────────────────────
 class _PaymentMethodCard extends StatelessWidget {
-  final _PaymentMethod method;
+  final String type;
+  final String selectedType;
+  final String label;
+  final String subtitle;
+  final IconData icon;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _PaymentMethodCard({
-    required this.method,
+    required this.type,
+    required this.selectedType,
+    required this.label,
+    required this.subtitle,
+    required this.icon,
     required this.isSelected,
     required this.onTap,
   });
@@ -376,7 +403,7 @@ class _PaymentMethodCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GestureDetector(
-        onTap: method.enabled ? onTap : null,
+        onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(16),
@@ -394,12 +421,14 @@ class _PaymentMethodCard extends StatelessWidget {
               children: [
                 // Radio button
                 Radio<String>(
-                  value: method.id,
-                  groupValue: isSelected ? method.id : null,
-                  onChanged: method.enabled ? (_) => onTap() : null,
+                  value: type,
+                  // ignore: deprecated_member_use
+                  groupValue: selectedType,
                   activeColor: _primary,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
+                  // ignore: deprecated_member_use
+                  onChanged: (_) => onTap(),
                 ),
                 const SizedBox(width: 4),
 
@@ -412,7 +441,7 @@ class _PaymentMethodCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    method.icon,
+                    icon,
                     color: isSelected ? _primary : _textMuted,
                     size: 22,
                   ),
@@ -425,7 +454,7 @@ class _PaymentMethodCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        method.name,
+                        label,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -434,7 +463,7 @@ class _PaymentMethodCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        method.subtitle,
+                        subtitle,
                         style: const TextStyle(
                           fontSize: 12,
                           color: _textMuted,

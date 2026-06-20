@@ -1,0 +1,3 @@
+"""
+Subscriptions app - Shoubra Pro
+"""

@@ -3,14 +3,17 @@ import 'package:flutter/foundation.dart';
 import '../constants/api_constants.dart';
 import 'api_interceptors.dart';
 import 'api_exception.dart';
+import 'connectivity_service.dart';
 
 class ApiClient {
+  static final ConnectivityService connectivityService = ConnectivityService();
+
   static ApiClient? _instance;
   late final Dio _dio;
-  final bool _isCacheEnabled;
 
-  ApiClient._({bool enableCache = false}) : _isCacheEnabled = enableCache {
+  ApiClient._() {
     _dio = _createDio();
+    connectivityService.initialize();
   }
 
   /// Returns the singleton instance.
@@ -26,7 +29,7 @@ class ApiClient {
   static ApiClient init({
     bool enableCache = false,
   }) {
-    _instance = ApiClient._(enableCache: enableCache);
+    _instance = ApiClient._();
     return _instance!;
   }
 
@@ -299,6 +302,7 @@ class ApiClient {
 
   /// Dispose
   void dispose() {
+    connectivityService.dispose();
     _dio.close();
     _instance = null;
   }

@@ -1,0 +1,106 @@
+# =============================================================================
+# Shoubra Express - .gitignore
+# =============================================================================
+
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+*.egg-info/
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# --- Environment ---
+.env
+.env.local
+.env.production
+.env.development
+*.env
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Django Static/Media ---
+staticfiles/
+media/
+static/
+
+# --- Flutter/Dart ---
+.dart_tool/
+.packages
+.pub/
+build/
+*.js_
+*.js.deps
+*.js.map
+*.js.tar.gz
+*.jni
+*.so
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.hprof
+.metadata
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+android/.gradle/
+android/app/build/
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Podfile.lock
+capture/
+
+# --- Firebase Credentials ---
+google-services.json
+GoogleService-Info.plist
+firebase-credentials.json
+*.p12
+*.p8
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Node (if used) ---
+node_modules/
+package-lock.json
+
+# --- Docker ---
+.docker/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+*.lnk

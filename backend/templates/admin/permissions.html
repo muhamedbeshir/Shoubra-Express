@@ -1,0 +1,94 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}الصلاحيات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة الصلاحيات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .permissions-grid {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1);
+    overflow-x: auto;
+  }
+  .permissions-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  .permissions-table th {
+    padding: var(--sp-12) var(--sp-8); font-size: 13px; font-weight: 700;
+    color: var(--color-text-primary); border-bottom: 2px solid var(--color-border);
+    text-align: center;
+  }
+  .permissions-table th:first-child { text-align: right; }
+  .permissions-table td {
+    padding: var(--sp-10) var(--sp-8); font-size: 13px;
+    border-bottom: 1px solid var(--color-border); vertical-align: middle;
+    text-align: center;
+  }
+  .permissions-table td:first-child { font-weight: 700; text-align: right; color: var(--color-text-primary); }
+  .permissions-table tr:hover { background: var(--color-surface-variant); }
+  .perm-toggle {
+    width: 36px; height: 20px; border-radius: 10px; border: none; cursor: pointer;
+    position: relative; transition: background 0.2s ease; display: inline-block;
+  }
+  .perm-toggle.on { background: var(--color-success); }
+  .perm-toggle.off { background: var(--color-border); }
+  .perm-toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: white;
+    transition: transform 0.2s ease;
+  }
+  .perm-toggle.on::after { transform: translateX(16px); }
+  .section-divider { background: var(--color-surface-variant); font-weight: 700; }
+  .section-divider td { padding: var(--sp-8) !important; font-size: 12px; color: var(--color-text-secondary); text-align: right !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="permissions-grid">
+  <table class="permissions-table">
+    <thead>
+      <tr>
+        <th>القسم / الصلاحية</th>
+        <th>مشرف</th>
+        <th>مدير</th>
+        <th>دعم</th>
+        <th>مشاهد</th>
+      </tr>
+    </thead>
+    <tbody id="permissionsBody">
+      <tr class="section-divider"><td colspan="5">المتاجر</td></tr>
+      <tr><td>عرض المتاجر</td><td><button class="perm-toggle on" data-perm="stores.view" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="stores.view" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="stores.view" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="stores.view" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>إنشاء متجر</td><td><button class="perm-toggle on" data-perm="stores.create" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="stores.create" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.create" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.create" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>تعديل متجر</td><td><button class="perm-toggle on" data-perm="stores.edit" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="stores.edit" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.edit" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.edit" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>حذف متجر</td><td><button class="perm-toggle on" data-perm="stores.delete" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.delete" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.delete" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="stores.delete" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+
+      <tr class="section-divider"><td colspan="5">الطلبات</td></tr>
+      <tr><td>عرض الطلبات</td><td><button class="perm-toggle on" data-perm="orders.view" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.view" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.view" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.view" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>تعديل الطلبات</td><td><button class="perm-toggle on" data-perm="orders.edit" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.edit" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.edit" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="orders.edit" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>إلغاء الطلبات</td><td><button class="perm-toggle on" data-perm="orders.cancel" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.cancel" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="orders.cancel" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="orders.cancel" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+
+      <tr class="section-divider"><td colspan="5">المستخدمون</td></tr>
+      <tr><td>عرض المستخدمين</td><td><button class="perm-toggle on" data-perm="users.view" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="users.view" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="users.view" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="users.view" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>إنشاء مستخدم</td><td><button class="perm-toggle on" data-perm="users.create" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="users.create" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="users.create" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="users.create" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+
+      <tr class="section-divider"><td colspan="5">المالية</td></tr>
+      <tr><td>عرض المدفوعات</td><td><button class="perm-toggle on" data-perm="payments.view" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="payments.view" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="payments.view" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="payments.view" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>إدارة العمولات</td><td><button class="perm-toggle on" data-perm="commissions.manage" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="commissions.manage" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="commissions.manage" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="commissions.manage" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+
+      <tr class="section-divider"><td colspan="5">الإعدادات</td></tr>
+      <tr><td>عرض الإعدادات</td><td><button class="perm-toggle on" data-perm="settings.view" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle on" data-perm="settings.view" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="settings.view" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="settings.view" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+      <tr><td>تعديل الإعدادات</td><td><button class="perm-toggle on" data-perm="settings.edit" data-role="admin" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="settings.edit" data-role="manager" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="settings.edit" data-role="support" onclick="PermissionsModule.toggle(this)"></button></td><td><button class="perm-toggle off" data-perm="settings.edit" data-role="viewer" onclick="PermissionsModule.toggle(this)"></button></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/permissions.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    PermissionsModule.init();
+  });
+</script>
+{% endblock %}

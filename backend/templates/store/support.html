@@ -1,0 +1,150 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الدعم — شبرا إكسبرس{% endblock %}
+{% block page_title %}الدعم{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const SupportModule = {
+  async init() {
+    await this.loadTickets();
+  },
+
+  async loadTickets() {
+    const tbody = document.getElementById('tickets-body');
+    if (!tbody) return;
+
+    try {
+      const data = await API.getTickets();
+      const tickets = data.results || data.data || data.tickets || data || [];
+
+      if (!Array.isArray(tickets) || tickets.length === 0) {
+        Utils.showEmpty(tbody, 'لا توجد تذاكر دعم', '🎫');
+        return;
+      }
+
+      tbody.innerHTML = tickets.map((t, i) => {
+        const statusText = Utils.getTicketStatusText(t.status);
+        const statusClass = t.status === 'resolved' || t.status === 'closed' ? 'active' : t.status === 'in_progress' ? 'pending' : 'inactive';
+        return `
+          <tr>
+            <td class="order-id">#${t.id || i + 1}</td>
+            <td>${Utils.escapeHtml(t.subject || t.title || '—')}</td>
+            <td>${Utils.escapeHtml(t.department || t.category || '—')}</td>
+            <td><span class="status-pill ${statusClass}">${statusText}</span></td>
+            <td>${Utils.timeAgo(t.updated_at || t.last_update)}</td>
+            <td>
+              <div class="td-actions">
+                <button class="btn-view" title="عرض">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (error) {
+      Utils.showError(tbody, error.message);
+    }
+  },
+
+  showNewTicketModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay open';
+    modal.innerHTML = `
+      <div class="modal">
+        <div class="modal-header">
+          <h3>تذكرة دعم جديدة</h3>
+          <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="ticket-form">
+            <div class="form-group">
+              <label class="form-label">الموضوع <span class="required">*</span></label>
+              <input type="text" id="ticket-subject" required placeholder="مثال: مشكلة في الدفع">
+            </div>
+            <div class="form-group">
+              <label class="form-label">القسم</label>
+              <select id="ticket-department">
+                <option value="technical">دعم فني</option>
+                <option value="billing">الفواتير</option>
+                <option value="orders">الطلبات</option>
+                <option value="other">أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الرسالة <span class="required">*</span></label>
+              <textarea id="ticket-message" rows="4" required placeholder="اشرح المشكلة بالتفصيل..."></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">إلغاء</button>
+          <button class="btn btn-primary" id="submit-ticket-btn">إرسال</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('submit-ticket-btn').addEventListener('click', async () => {
+      const data = {
+        subject: document.getElementById('ticket-subject').value,
+        department: document.getElementById('ticket-department').value,
+        message: document.getElementById('ticket-message').value,
+      };
+
+      try {
+        await API.createTicket(data);
+        Utils.showToast('تم إرسال التذكرة بنجاح');
+        modal.remove();
+        this.loadTickets();
+      } catch (error) {
+        Utils.showToast(error.message, 'error');
+      }
+    });
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  SupportModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الدعم الفني</h1>
+    <p class="page-subtitle">تواصل مع فريق الدعم</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-primary" onclick="SupportModule.showNewTicketModal()">+ تذكرة جديدة</button>
+  </div>
+</div>
+
+<!-- Tickets Table -->
+<div class="table-card">
+  <div class="table-header">
+    <h2>التذاكر</h2>
+  </div>
+  <div class="table-wrap">
+    <table id="tickets-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الموضوع</th>
+          <th>القسم</th>
+          <th>الحالة</th>
+          <th>آخر تحديث</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="tickets-body">
+        <tr><td colspan="6"><div class="skeleton skeleton-table"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

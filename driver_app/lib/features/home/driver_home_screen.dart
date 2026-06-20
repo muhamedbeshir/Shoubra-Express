@@ -67,7 +67,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                   if (orderState.incomingOrders.isNotEmpty)
                     GestureDetector(
                       onTap: () => context.push('/incoming-orders'),
-                      child: Text(
+                      child: const Text(
                         'عرض الكل',
                         style: TextStyle(
                           fontSize: 13,
@@ -133,7 +133,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: Colors.white.withOpacity(0.2),
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
             child: Text(
               initials,
               style: const TextStyle(
@@ -231,7 +231,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                 boxShadow: [
                   BoxShadow(
                     color: (isOnline ? AppColors.success : AppColors.textMuted)
-                        .withOpacity(0.3),
+                        .withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -279,7 +279,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
             isOnline
                 ? 'أنت متصل الآن — تستقبل طلبات التوصيل'
                 : 'عند إيقاف الاستقبال، لن تستقبل طلبات جديدة',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
             ),
@@ -317,7 +317,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
           Expanded(
             child: StatCard(
               value: earnings != null
-                  ? '${earnings.hours.toStringAsFixed(0)}'
+                  ? earnings.hours.toStringAsFixed(0)
                   : '٢٤',
               label: 'ساعة التشغيل',
             ),
@@ -328,7 +328,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -337,15 +337,15 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
             size: 48,
             color: AppColors.textMuted,
           ),
-          const SizedBox(height: 16),
-          const Text(
+          SizedBox(height: 16),
+          Text(
             'لا توجد طلبات جديدة',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             'عند وصول طلب جديد، سيظهر هنا',
             style: TextStyle(
@@ -365,7 +365,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

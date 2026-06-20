@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/address_model.dart';
+import '../../data/models/cart_item_model.dart';
+import '../../providers/cart_provider.dart';
+import '../../providers/address_provider.dart';
+import '../../providers/order_provider.dart';
 
 // ────────────────────────────────────────────────────────────────
 // Design System Tokens
@@ -13,74 +18,6 @@ const Color _surface = Color(0xFFFFFFFF);
 const Color _textPrimary = Color(0xFF111827);
 const Color _textMuted = Color(0xFF6B7280);
 const Color _borderColor = Color(0xFFE5E7EB);
-const Color _successBg = Color(0xFFD1FAE5);
-const Color _successText = Color(0xFF065F46);
-const Color _warningBg = Color(0xFFFEF3C7);
-const Color _warningText = Color(0xFF92400E);
-
-// ────────────────────────────────────────────────────────────────
-// Models
-// ────────────────────────────────────────────────────────────────
-class _Address {
-  final String id;
-  final String label;
-  final String tag;
-  final String fullAddress;
-  final IconData icon;
-
-  const _Address({
-    required this.id,
-    required this.label,
-    required this.tag,
-    required this.fullAddress,
-    required this.icon,
-  });
-}
-
-class _CheckoutItem {
-  final String id;
-  final String name;
-  final String unit;
-  final double price;
-  final int quantity;
-
-  const _CheckoutItem({
-    required this.id,
-    required this.name,
-    required this.unit,
-    required this.price,
-    required this.quantity,
-  });
-}
-
-// ────────────────────────────────────────────────────────────────
-// Providers
-// ────────────────────────────────────────────────────────────────
-final selectedAddressProvider = StateProvider<String>((_) => 'home');
-final deliveryNoteProvider = StateProvider<String>((_) => '');
-
-final _mockAddresses = [
-  const _Address(
-    id: 'home',
-    label: 'المنزل',
-    tag: 'المنزل',
-    fullAddress: '١٥ شارع شبرا، ميدان الحداد، قسم شبرا، القاهرة',
-    icon: Icons.home_outlined,
-  ),
-  const _Address(
-    id: 'work',
-    label: 'العمل',
-    tag: 'العمل',
-    fullAddress: '٣٢ شارع رمسيس، العباسية، القاهرة',
-    icon: Icons.business_outlined,
-  ),
-];
-
-const _checkoutItems = [
-  _CheckoutItem(id: '1', name: 'طماطم', unit: '1 كجم', price: 15.50, quantity: 2),
-  _CheckoutItem(id: '2', name: 'خيار', unit: '1 كجم', price: 10.00, quantity: 1),
-  _CheckoutItem(id: '3', name: 'بصل أحمر', unit: '500 جم', price: 8.75, quantity: 3),
-];
 
 // ────────────────────────────────────────────────────────────────
 // Checkout Screen
@@ -93,7 +30,22 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  final TextEditingController _noteController = TextEditingController();
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(addressProvider.notifier).getAddresses();
+    });
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
 
   void _showSnackbar(String message, {Color bg = _primary}) {
     if (!mounted) return;
@@ -110,30 +62,52 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Future<void> _confirmOrder() async {
+    final addressState = ref.read(addressProvider);
+    final selectedAddress = addressState.selectedAddress;
+
+    if (selectedAddress == null) {
+      _showSnackbar('يرجى اختيار عنوان التوصيل', bg: const Color(0xFFEF4444));
+      return;
+    }
+
     setState(() => _isSubmitting = true);
-    // Simulate API call
-    await Future.delayed(const Duration(milliseconds: 1200));
+
+    final order = await ref.read(orderProvider.notifier).createOrder(
+      addressId: selectedAddress.id,
+      paymentMethod: 'cod',
+      note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+    );
+
     if (!mounted) return;
     setState(() => _isSubmitting = false);
-    context.push('/payment');
+
+    if (order != null) {
+      // Clear cart after successful order
+      ref.read(cartProvider.notifier).clearCart();
+      context.push('/payment');
+    } else {
+      final error = ref.read(orderProvider).error;
+      _showSnackbar(error ?? 'حدث خطأ أثناء تأكيد الطلب', bg: const Color(0xFFEF4444));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedAddress = ref.watch(selectedAddressProvider);
-    final deliveryNote = ref.watch(deliveryNoteProvider);
-
-    final subtotal = _checkoutItems.fold<double>(0, (s, i) => s + i.price * i.quantity);
-    final deliveryFee = subtotal >= 200.0 ? 0.0 : 15.0;
-    const discount = 0.0;
-    final total = subtotal + deliveryFee - discount;
+    final addressState = ref.watch(addressProvider);
+    final cartState = ref.watch(cartProvider);
+    final deliveryNote = _noteController.text;
+    final items = cartState.items;
+    final subtotal = cartState.subtotal;
+    final deliveryFee = cartState.deliveryFee;
+    final discount = cartState.discount;
+    final total = cartState.total;
 
     return Scaffold(
       backgroundColor: _background,
       appBar: _buildAppBar(),
       body: _isSubmitting
           ? _buildLoadingOverlay()
-          : _buildBody(selectedAddress, deliveryNote, subtotal, deliveryFee, discount, total),
+          : _buildBody(addressState, items, subtotal, deliveryFee, discount, total, deliveryNote),
       bottomNavigationBar: _buildBottomBar(total),
     );
   }
@@ -184,12 +158,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildBody(
-    String selectedAddress,
-    String deliveryNote,
+    AddressState addressState,
+    List<CartItemModel> items,
     double subtotal,
     double deliveryFee,
     double discount,
     double total,
+    String deliveryNote,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -197,11 +172,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Address Section
-          _buildAddressSection(selectedAddress),
+          _buildAddressSection(addressState),
           const SizedBox(height: 16),
 
           // Cart Items Summary
-          _buildItemsSection(),
+          _buildItemsSection(items),
           const SizedBox(height: 16),
 
           // Order Summary
@@ -209,14 +184,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 16),
 
           // Delivery Note
-          _buildDeliveryNoteSection(deliveryNote),
+          _buildDeliveryNoteSection(),
           const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  Widget _buildAddressSection(String selectedAddress) {
+  Widget _buildAddressSection(AddressState addressState) {
+    final addresses = addressState.addresses;
+    final selectedAddress = addressState.selectedAddress;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -243,7 +221,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const Spacer(),
                 GestureDetector(
-                  onTap: () => _showAddressPicker(selectedAddress),
+                  onTap: () => _showAddressPicker(addresses, selectedAddress),
                   child: const Text(
                     'تغيير العنوان',
                     style: TextStyle(
@@ -257,102 +235,125 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Address cards
-            ..._mockAddresses.map((address) {
-              final isSelected = address.id == selectedAddress;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: GestureDetector(
-                  onTap: () => ref.read(selectedAddressProvider.notifier).state = address.id,
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? _primary.withValues(alpha: 0.04) : _background,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? _primary : _borderColor,
-                        width: isSelected ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Radio<String>(
-                          value: address.id,
-                          groupValue: selectedAddress,
-                          onChanged: (v) => ref.read(selectedAddressProvider.notifier).state = v!,
-                          activeColor: _primary,
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: isSelected ? _primary.withValues(alpha: 0.1) : _borderColor,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(address.icon, color: isSelected ? _primary : _textMuted, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    address.label,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: isSelected ? _primary : _textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: _primary.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      address.tag,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
-                                        color: _primary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                address.fullAddress,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: _textMuted,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+            if (addressState.isLoading && addresses.isEmpty)
+              const Center(child: CircularProgressIndicator(color: _primary))
+            else if (addresses.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: Text(
+                    'لا توجد عناوين. يرجى إضافة عنوان أولاً.',
+                    style: TextStyle(fontSize: 13, color: _textMuted),
                   ),
                 ),
-              );
-            }),
+              )
+            else
+              // Address cards
+              ...addresses.map((address) {
+                final isSelected = selectedAddress?.id == address.id;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: GestureDetector(
+                    onTap: () => ref.read(addressProvider.notifier).selectAddress(address),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isSelected ? _primary.withValues(alpha: 0.04) : _background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? _primary : _borderColor,
+                          width: isSelected ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Radio<int>(
+                            value: address.id,
+                            // ignore: deprecated_member_use
+                            groupValue: selectedAddress?.id,
+                            activeColor: _primary,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
+                            // ignore: deprecated_member_use
+                            onChanged: (_) => ref.read(addressProvider.notifier).selectAddress(address),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: isSelected ? _primary.withValues(alpha: 0.1) : _borderColor,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              address.label.contains('منزل') || address.label.contains('home')
+                                  ? Icons.home_outlined
+                                  : Icons.business_outlined,
+                              color: isSelected ? _primary : _textMuted,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      address.label,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: isSelected ? _primary : _textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    if (address.isDefault)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: _primary.withValues(alpha: 0.1),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: const Text(
+                                          'افتراضي',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w600,
+                                            color: _primary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  address.fullAddress,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: _textMuted,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
           ],
         ),
       ),
     );
   }
 
-  void _showAddressPicker(String current) {
+  void _showAddressPicker(List<AddressModel> addresses, AddressModel? selectedAddress) {
+    if (addresses.isEmpty) return;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -389,15 +390,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const SizedBox(height: 16),
               const Divider(color: _borderColor),
               const SizedBox(height: 8),
-              ..._mockAddresses.map((a) {
-                final isSel = a.id == current;
+              ...addresses.map((a) {
+                final isSel = selectedAddress?.id == a.id;
                 return ListTile(
-                  leading: Icon(a.icon, color: isSel ? _primary : _textMuted),
+                  leading: Icon(
+                    a.label.contains('منزل') || a.label.contains('home')
+                        ? Icons.home_outlined
+                        : Icons.business_outlined,
+                    color: isSel ? _primary : _textMuted,
+                  ),
                   title: Text(a.label, style: TextStyle(fontWeight: isSel ? FontWeight.w600 : FontWeight.normal)),
                   subtitle: Text(a.fullAddress, maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: isSel ? const Icon(Icons.check_circle, color: _primary) : null,
                   onTap: () {
-                    ref.read(selectedAddressProvider.notifier).state = a.id;
+                    ref.read(addressProvider.notifier).selectAddress(a);
                     Navigator.of(ctx).pop();
                   },
                 );
@@ -408,7 +414,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(ctx).pop();
-                    _showSnackbar('سيتم إضافة عنوان جديد قريباً');
+                    context.push('/add-address');
                   },
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('إضافة عنوان جديد'),
@@ -427,7 +433,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
-  Widget _buildItemsSection() {
+  Widget _buildItemsSection(List<CartItemModel> items) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -454,13 +460,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  '${_checkoutItems.length} أصناف',
+                  '${items.length} أصناف',
                   style: const TextStyle(fontSize: 13, color: _textMuted),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            ..._checkoutItems.map((item) => Padding(
+            ...items.map((item) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 children: [
@@ -480,7 +486,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.name,
+                          item.productName,
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _textPrimary),
                         ),
                         Text(
@@ -551,7 +557,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
-  Widget _buildDeliveryNoteSection(String deliveryNote) {
+  Widget _buildDeliveryNoteSection() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -576,7 +582,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
             const SizedBox(height: 12),
             TextField(
-              onChanged: (v) => ref.read(deliveryNoteProvider.notifier).state = v,
+              controller: _noteController,
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
               maxLines: 3,
@@ -599,11 +605,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 counterText: '',
               ),
             ),
-            if (deliveryNote.length > 0)
+            if (_noteController.text.isNotEmpty)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '${deliveryNote.length}/200',
+                  '${_noteController.text.length}/200',
                   style: const TextStyle(fontSize: 11, color: _textMuted),
                 ),
               ),

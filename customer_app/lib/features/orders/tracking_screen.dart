@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/order_model.dart';
+import '../../providers/order_provider.dart';
 
 // ────────────────────────────────────────────────────────────────
 // Design System Tokens
@@ -13,12 +15,13 @@ const Color _surface = Color(0xFFFFFFFF);
 const Color _textPrimary = Color(0xFF111827);
 const Color _textMuted = Color(0xFF6B7280);
 const Color _borderColor = Color(0xFFE5E7EB);
-const Color _successColor = Color(0xFF10B981);
 const Color _warningColor = Color(0xFFF59E0B);
 
 // ────────────────────────────────────────────────────────────────
-// Models
+// Helpers
 // ────────────────────────────────────────────────────────────────
+enum _StepStatus { completed, active, pending }
+
 class _TimelineStep {
   final String title;
   final String subtitle;
@@ -33,45 +36,132 @@ class _TimelineStep {
   });
 }
 
-enum _StepStatus { completed, active, pending }
+List<_TimelineStep> _buildTimelineSteps(OrderStatus orderStatus) {
+  final isCancelled = orderStatus == OrderStatus.cancelled || orderStatus == OrderStatus.refunded;
 
-const _timelineSteps = [
-  _TimelineStep(
-    title: 'تم تأكيد الطلب',
-    subtitle: 'تم استلام طلبك بنجاح',
-    time: '١٠:٣٠ ص',
-    status: _StepStatus.completed,
-  ),
-  _TimelineStep(
-    title: 'جاري تجهيز الطلب',
-    subtitle: 'يتم تحضير منتجاتك',
-    time: '١٠:٣٥ ص',
-    status: _StepStatus.completed,
-  ),
-  _TimelineStep(
-    title: 'جاري التوصيل',
-    subtitle: 'المندوب في طريقه إليك',
-    time: '١٠:٥٠ ص',
-    status: _StepStatus.active,
-  ),
-  _TimelineStep(
-    title: 'تم التوصيل',
-    subtitle: 'تم تسليم الطلب',
-    time: '--:--',
-    status: _StepStatus.pending,
-  ),
-];
+  if (isCancelled) {
+    return [
+      const _TimelineStep(
+        title: 'تم إلغاء الطلب',
+        subtitle: 'تم إلغاء الطلب',
+        time: '--:--',
+        status: _StepStatus.completed,
+      ),
+    ];
+  }
+
+  return [
+    _TimelineStep(
+      title: 'تم تأكيد الطلب',
+      subtitle: 'تم استلام طلبك بنجاح',
+      time: '--:--',
+      status: orderStatus.index >= OrderStatus.confirmed.index
+          ? _StepStatus.completed
+          : orderStatus == OrderStatus.pending
+              ? _StepStatus.active
+              : _StepStatus.pending,
+    ),
+    _TimelineStep(
+      title: 'جاري تجهيز الطلب',
+      subtitle: 'يتم تحضير منتجاتك',
+      time: '--:--',
+      status: orderStatus.index >= OrderStatus.preparing.index
+          ? _StepStatus.completed
+          : orderStatus == OrderStatus.preparing
+              ? _StepStatus.active
+              : OrderStatus.confirmed.index >= OrderStatus.confirmed.index && orderStatus != OrderStatus.pending
+                  ? _StepStatus.pending
+                  : _StepStatus.pending,
+    ),
+    _TimelineStep(
+      title: 'جاري التوصيل',
+      subtitle: 'المندوب في طريقه إليك',
+      time: '--:--',
+      status: orderStatus.index >= OrderStatus.outForDelivery.index
+          ? _StepStatus.completed
+          : orderStatus == OrderStatus.outForDelivery
+              ? _StepStatus.active
+              : _StepStatus.pending,
+    ),
+    _TimelineStep(
+      title: 'تم التوصيل',
+      subtitle: 'تم تسليم الطلب',
+      time: '--:--',
+      status: orderStatus == OrderStatus.delivered
+          ? _StepStatus.completed
+          : _StepStatus.pending,
+    ),
+  ];
+}
+
+String _statusLabel(OrderStatus status) {
+  switch (status) {
+    case OrderStatus.pending:
+      return 'قيد الانتظار';
+    case OrderStatus.confirmed:
+      return 'تم التأكيد';
+    case OrderStatus.preparing:
+      return 'جاري التحضير';
+    case OrderStatus.outForDelivery:
+      return 'جاري التوصيل';
+    case OrderStatus.delivered:
+      return 'تم التوصيل';
+    case OrderStatus.cancelled:
+      return 'ملغية';
+    case OrderStatus.refunded:
+      return 'مسترجع';
+  }
+}
 
 // ────────────────────────────────────────────────────────────────
 // Tracking Screen
 // ────────────────────────────────────────────────────────────────
-class TrackingScreen extends ConsumerWidget {
+class TrackingScreen extends ConsumerStatefulWidget {
   final String orderId;
 
   const TrackingScreen({super.key, required this.orderId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrackingScreen> createState() => _TrackingScreenState();
+}
+
+class _TrackingScreenState extends ConsumerState<TrackingScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(orderProvider.notifier).getOrder(int.parse(widget.orderId));
+    });
+  }
+
+  void _showSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, textAlign: TextAlign.right),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orderState = ref.watch(orderProvider);
+
+    if (orderState.isLoading && orderState.selectedOrder == null) {
+      return Scaffold(
+        backgroundColor: _background,
+        appBar: _buildAppBar(context),
+        body: const Center(child: CircularProgressIndicator(color: _primary)),
+      );
+    }
+
+    final order = orderState.selectedOrder;
+    final orderStatus = order?.status ?? OrderStatus.pending;
+    final timelineSteps = _buildTimelineSteps(orderStatus);
+
     return Scaffold(
       backgroundColor: _background,
       appBar: _buildAppBar(context),
@@ -79,11 +169,11 @@ class TrackingScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildOrderHeader(),
+            _buildOrderHeader(order, orderStatus),
             const SizedBox(height: 16),
             _buildMapPlaceholder(),
             const SizedBox(height: 16),
-            _buildTimelineSection(),
+            _buildTimelineSection(timelineSteps),
             const SizedBox(height: 16),
             _buildDriverCard(context),
             const SizedBox(height: 24),
@@ -118,7 +208,12 @@ class TrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildOrderHeader() {
+  Widget _buildOrderHeader(OrderModel? order, OrderStatus orderStatus) {
+    final displayId = order?.orderNumber.isNotEmpty == true
+        ? order!.orderNumber
+        : widget.orderId;
+    final storeName = order?.storeName ?? 'سوبر ماركت شبرا';
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -135,7 +230,7 @@ class TrackingScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'طلب #$orderId',
+                    'طلب #$displayId',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -143,9 +238,9 @@ class TrackingScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'سوبر ماركت شبرا',
-                    style: TextStyle(
+                  Text(
+                    storeName,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: _textMuted,
                     ),
@@ -154,9 +249,14 @@ class TrackingScreen extends ConsumerWidget {
               ),
             ),
             _StatusPill(
-              label: 'جاري التوصيل',
-              color: _primary,
-              backgroundColor: _primary.withValues(alpha: 0.1),
+              label: _statusLabel(orderStatus),
+              color: orderStatus == OrderStatus.cancelled
+                  ? const Color(0xFFEF4444)
+                  : _primary,
+              backgroundColor: (orderStatus == OrderStatus.cancelled
+                      ? const Color(0xFFEF4444)
+                      : _primary)
+                  .withValues(alpha: 0.1),
             ),
           ],
         ),
@@ -287,7 +387,7 @@ class TrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTimelineSection() {
+  Widget _buildTimelineSection(List<_TimelineStep> timelineSteps) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -310,10 +410,10 @@ class TrackingScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
 
-            ..._timelineSteps.asMap().entries.map((entry) {
+            ...timelineSteps.asMap().entries.map((entry) {
               final index = entry.key;
               final step = entry.value;
-              final isLast = index == _timelineSteps.length - 1;
+              final isLast = index == timelineSteps.length - 1;
               return _TimelineItem(
                 step: step,
                 isLast: isLast,
@@ -419,13 +519,13 @@ class TrackingScreen extends ConsumerWidget {
                 _CircleActionButton(
                   icon: Icons.phone_outlined,
                   color: _secondary,
-                  onTap: () => _showSnackbar(context, 'جاري الاتصال...'),
+                  onTap: () => _showSnackbar('جاري الاتصال...'),
                 ),
                 const SizedBox(width: 8),
                 _CircleActionButton(
                   icon: Icons.chat_outlined,
                   color: _primary,
-                  onTap: () => _showSnackbar(context, 'فتح المحادثة...'),
+                  onTap: () => _showSnackbar('فتح المحادثة...'),
                 ),
               ],
             ),
@@ -454,7 +554,7 @@ class TrackingScreen extends ConsumerWidget {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () => _showSnackbar(context, 'تم نسخ الرقم'),
+                    onTap: () => _showSnackbar('تم نسخ الرقم'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
@@ -483,18 +583,6 @@ class TrackingScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showSnackbar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, textAlign: TextAlign.right),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 2),
       ),
     );
   }

@@ -1,0 +1,28 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'docker-compose.prod.yml'
+      - 'Dockerfile*'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Build Docker images
+        run: |
+          docker compose -f docker-compose.prod.yml build
+          
+      - name: Deploy to server (placeholder)
+        run: |
+          echo "Add your deployment commands here"
+          echo "Example:"
+          echo "  rsync -avz --exclude='.git' ./ user@server:/app/"
+          echo "  ssh user@server 'cd /app && docker compose -f docker-compose.prod.yml up -d'"

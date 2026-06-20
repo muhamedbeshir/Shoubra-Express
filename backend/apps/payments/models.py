@@ -2,6 +2,7 @@
 Payment models
 """
 from django.db import models
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from core.models import BaseModel
 
@@ -74,3 +75,68 @@ class PaymentMethod(BaseModel):
     
     def __str__(self):
         return self.name
+
+
+class LoyaltyPoints(models.Model):
+    """User loyalty points"""
+    class Tier(models.TextChoices):
+        BRONZE = 'bronze', _('برونزي')
+        SILVER = 'silver', _('فضي')
+        GOLD = 'gold', _('ذهبي')
+        PLATINUM = 'platinum', _('بلاتيني')
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='loyalty',
+        verbose_name=_('user'),
+    )
+    points = models.PositiveIntegerField(_('points'), default=0)
+    lifetime_points = models.PositiveIntegerField(_('lifetime points'), default=0)
+    tier = models.CharField(
+        _('tier'), max_length=20, choices=Tier.choices, default=Tier.BRONZE
+    )
+    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
+
+    class Meta:
+        verbose_name = _('Loyalty Points')
+        verbose_name_plural = _('Loyalty Points')
+
+    def __str__(self):
+        return f"{self.user.phone if hasattr(self.user, 'phone') else self.user.id} - {self.points} pts ({self.tier})"
+
+
+class PointsTransaction(models.Model):
+    """Individual points transaction log"""
+    class TransactionType(models.TextChoices):
+        EARNED = 'earned', _('مكتسب')
+        SPENT = 'spent', _('مستخدم')
+        EXPIRED = 'expired', _('منتهي')
+        BONUS = 'bonus', _('مكافأة')
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='points_transactions',
+        verbose_name=_('user'),
+    )
+    points = models.IntegerField(_('points'))  # Positive for earned, negative for spent
+    transaction_type = models.CharField(
+        _('type'), max_length=20, choices=TransactionType.choices
+    )
+    reference = models.CharField(_('reference'), max_length=100, blank=True)
+    description = models.CharField(_('description'), max_length=255)
+    description_ar = models.CharField(_('description (Arabic)'), max_length=255, blank=True)
+    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = _('Points Transaction')
+        verbose_name_plural = _('Points Transactions')
+        indexes = [
+            models.Index(fields=['user', 'transaction_type']),
+            models.Index(fields=['created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.user.phone if hasattr(self.user, 'phone') else self.user.id} - {self.transaction_type}: {self.points}"

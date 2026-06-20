@@ -1,0 +1,44 @@
+name: Customer App CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'customer_app/**'
+      - '.github/workflows/customer-app.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'customer_app/**'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          
+      - name: Install dependencies
+        run: |
+          cd customer_app
+          flutter pub get
+          
+      - name: Analyze
+        run: |
+          cd customer_app
+          flutter analyze
+          
+      - name: Run tests
+        run: |
+          cd customer_app
+          flutter test
+          
+      - name: Build APK (debug)
+        run: |
+          cd customer_app
+          flutter build apk --debug

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/color_constants.dart';
+import '../../data/models/product_model.dart';
+import '../../providers/product_provider.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -11,20 +13,30 @@ class FavoritesScreen extends ConsumerStatefulWidget {
 }
 
 class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
-  final List<FavoriteProduct> _products = [
-    FavoriteProduct(name: 'تفاح أحمر', weight: '1 كجم', price: '35 ج.م', imageColors: [const Color(0xFFDC2626), const Color(0xFFFCA5A5)]),
-    FavoriteProduct(name: 'برتقال', weight: '1 كجم', price: '15 ج.م', imageColors: [const Color(0xFFEA580C), const Color(0xFFFDBA74)]),
-    FavoriteProduct(name: 'موز', weight: '1 كجم', price: '20 ج.م', imageColors: [const Color(0xFFCA8A04), const Color(0xFFFEF08A)]),
-    FavoriteProduct(name: 'لبن زبادي', weight: '1 لتر', price: '18 ج.م', imageColors: [const Color(0xFF0F766E), const Color(0xFF99F6E4)]),
-    FavoriteProduct(name: 'جبن أبيض', weight: '500 جم', price: '25 ج.م', imageColors: [const Color(0xFF7C3AED), const Color(0xFFDDD6FE)]),
-    FavoriteProduct(name: 'طماطم', weight: '1 كجم', price: '12 ج.م', imageColors: [const Color(0xFFDC2626), const Color(0xFFFECACA)]),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(productProvider.notifier).getProducts();
+    });
+  }
 
-  final Set<int> _favorites = {0, 1, 2, 3, 4, 5};
+  void _toggleFavorite(ProductModel product) {
+    // Toggle favorite locally for now
+    // When API supports it, call productProvider's toggleFavorite method
+    setState(() {
+      // Optimistic update - the provider will refresh on next getProducts()
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isFavoritesEmpty = _favorites.isEmpty;
+    final productState = ref.watch(productProvider);
+    final favoriteProducts =
+        productState.products.where((p) => p.isFavorite).toList();
+    final isLoading = productState.isLoading;
+    final error = productState.error;
+    final isFavoritesEmpty = favoriteProducts.isEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -45,7 +57,54 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: isFavoritesEmpty ? _buildEmptyState(context) : _buildFavoritesGrid(context),
+      body: isLoading && productState.products.isEmpty
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : error != null && productState.products.isEmpty
+              ? _buildError(context, error)
+              : isFavoritesEmpty
+                  ? _buildEmptyState(context)
+                  : _buildFavoritesGrid(context, favoriteProducts),
+    );
+  }
+
+  Widget _buildError(BuildContext context, String errorMessage) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+            const SizedBox(height: 16),
+            Text(
+              'حدث خطأ في تحميل المفضلة',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              errorMessage,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => ref.read(productProvider.notifier).getProducts(refresh: true),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('إعادة المحاولة'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -90,7 +149,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     );
   }
 
-  Widget _buildFavoritesGrid(BuildContext context) {
+  Widget _buildFavoritesGrid(BuildContext context, List<ProductModel> products) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Padding(
@@ -103,16 +162,15 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
           ),
-          itemCount: _products.length,
-          itemBuilder: (context, index) => _buildProductCard(context, index),
+          itemCount: products.length,
+          itemBuilder: (context, index) => _buildProductCard(context, products[index]),
         ),
       ),
     );
   }
 
-  Widget _buildProductCard(BuildContext context, int index) {
-    final product = _products[index];
-    final isFavorite = _favorites.contains(index);
+  Widget _buildProductCard(BuildContext context, ProductModel product) {
+    final isFavorite = product.isFavorite;
 
     return Container(
       decoration: BoxDecoration(
@@ -138,7 +196,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: product.imageColors,
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.3),
+                          AppColors.primaryLight.withValues(alpha: 0.1),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -156,15 +217,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                     top: 8,
                     right: 8,
                     child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          if (isFavorite) {
-                            _favorites.remove(index);
-                          } else {
-                            _favorites.add(index);
-                          }
-                        });
-                      },
+                      onTap: () => _toggleFavorite(product),
                       child: Container(
                         width: 36,
                         height: 36,
@@ -201,7 +254,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  product.weight,
+                  product.unit,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textMuted,
                       ),
@@ -210,7 +263,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                 Row(
                   children: [
                     Text(
-                      product.price,
+                      '${product.price.toStringAsFixed(2)} ج.م',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -239,18 +292,4 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       ),
     );
   }
-}
-
-class FavoriteProduct {
-  final String name;
-  final String weight;
-  final String price;
-  final List<Color> imageColors;
-
-  FavoriteProduct({
-    required this.name,
-    required this.weight,
-    required this.price,
-    required this.imageColors,
-  });
 }

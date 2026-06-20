@@ -17,7 +17,7 @@ class NavigationScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: DriverAppBar(
+      appBar: const DriverAppBar(
         title: 'التوصيل إلى',
       ),
       body: Column(
@@ -27,7 +27,7 @@ class NavigationScreen extends ConsumerWidget {
             width: double.infinity,
             height: 320,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.05),
+              color: AppColors.primary.withValues(alpha: 0.05),
             ),
             child: Stack(
               children: [
@@ -62,7 +62,7 @@ class NavigationScreen extends ConsumerWidget {
                         border: Border.all(color: Colors.white, width: 3),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.3),
+                            color: AppColors.primary.withValues(alpha: 0.3),
                             blurRadius: 8,
                           ),
                         ],
@@ -143,9 +143,9 @@ class NavigationScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       '📍 وجهة التوصيل',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
@@ -225,7 +225,7 @@ class NavigationScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 6,
               ),
             ],
@@ -276,7 +276,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.border.withOpacity(0.3)
+      ..color = AppColors.border.withValues(alpha: 0.3)
       ..strokeWidth = 0.5;
 
     for (double x = 0; x < size.width; x += 30) {

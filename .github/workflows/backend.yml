@@ -1,0 +1,79 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: shoubra_express
+          POSTGRES_USER: shoubra
+          POSTGRES_PASSWORD: shoubra_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements/dev.in
+          
+      - name: Run migrations
+        run: |
+          cd backend
+          python manage.py migrate --settings=config.settings.test
+          
+      - name: Run tests with coverage
+        run: |
+          cd backend
+          python -m pytest -v --cov=. --cov-report=xml --cov-report=term
+          
+      - name: Lint with ruff
+        run: |
+          cd backend
+          ruff check .
+          
+      - name: Check types with mypy
+        run: |
+          cd backend
+          mypy apps/ --ignore-missing-imports || true
+          
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./backend/coverage.xml
+          fail_ci_if_error: false

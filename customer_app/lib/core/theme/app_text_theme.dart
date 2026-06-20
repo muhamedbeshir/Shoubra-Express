@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../constants/color_constants.dart';
 
 class AppTextTheme {
   AppTextTheme._();
 
-  static const String _displayFont = 'Tajawal';
-  static const String _bodyFont = 'Noto Sans Arabic';
+  static final String _displayFont = GoogleFonts.tajawal().fontFamily!;
+  static final String _bodyFont = GoogleFonts.notoSansArabic().fontFamily!;
 
-  static TextTheme get textTheme => const TextTheme(
+  static TextTheme get textTheme => TextTheme(
         displayLarge: TextStyle(
           fontFamily: _displayFont,
           fontSize: 28,
@@ -92,106 +93,109 @@ class AppTextTheme {
 class AppTextStyles {
   AppTextStyles._();
 
+  static final String _displayFont = GoogleFonts.tajawal().fontFamily!;
+  static final String _bodyFont = GoogleFonts.notoSansArabic().fontFamily!;
+
   // Headlines
-  static const TextStyle headlineLarge = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get headlineLarge => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 22,
     fontWeight: FontWeight.w800,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle headlineMedium = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get headlineMedium => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 20,
     fontWeight: FontWeight.w800,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle headlineSmall = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get headlineSmall => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
   // Titles
-  static const TextStyle titleLarge = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get titleLarge => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 16,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle titleMedium = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get titleMedium => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 14,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle titleSmall = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get titleSmall => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 13,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
   // Body
-  static const TextStyle bodyLarge = TextStyle(
-    fontFamily: 'Noto Sans Arabic',
+  static TextStyle get bodyLarge => TextStyle(
+    fontFamily: _bodyFont,
     fontSize: 16,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle bodyMedium = TextStyle(
-    fontFamily: 'Noto Sans Arabic',
+  static TextStyle get bodyMedium => TextStyle(
+    fontFamily: _bodyFont,
     fontSize: 14,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
 
-  static const TextStyle bodySmall = TextStyle(
-    fontFamily: 'Noto Sans Arabic',
+  static TextStyle get bodySmall => TextStyle(
+    fontFamily: _bodyFont,
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
   // Caption
-  static const TextStyle caption = TextStyle(
-    fontFamily: 'Noto Sans Arabic',
+  static TextStyle get caption => TextStyle(
+    fontFamily: _bodyFont,
     fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
   // Prices
-  static const TextStyle priceMedium = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get priceMedium => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 16,
     fontWeight: FontWeight.w800,
     color: AppColors.primary,
   );
 
-  static const TextStyle priceOld = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get priceOld => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: AppColors.textMuted,
     decoration: TextDecoration.lineThrough,
   );
 
-  static const TextStyle priceLarge = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get priceLarge => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 22,
     fontWeight: FontWeight.w800,
     color: AppColors.primary,
   );
 
   // Button text
-  static const TextStyle button = TextStyle(
-    fontFamily: 'Tajawal',
+  static TextStyle get button => TextStyle(
+    fontFamily: _displayFont,
     fontSize: 16,
     fontWeight: FontWeight.w700,
     color: Colors.white,

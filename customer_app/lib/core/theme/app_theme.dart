@@ -5,6 +5,10 @@ import 'app_text_theme.dart';
 class AppTheme {
   AppTheme._();
 
+  // Font family constants (registered in pubspec.yaml)
+  static const String _tajawal = 'Tajawal';
+  static const String _notoSans = 'NotoSansArabic';
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -29,7 +33,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          fontFamily: 'Tajawal',
+          fontFamily: _tajawal,
           fontSize: 17,
           fontWeight: FontWeight.w700,
           color: Colors.white,
@@ -39,7 +43,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 2,
-        shadowColor: Colors.black.withOpacity(0.06),
+        shadowColor: Colors.black.withValues(alpha: 0.06),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
         ),
@@ -55,7 +59,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Tajawal',
+            fontFamily: _tajawal,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -70,7 +74,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Tajawal',
+            fontFamily: _tajawal,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -80,7 +84,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'Tajawal',
+            fontFamily: _tajawal,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -107,17 +111,17 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.error),
         ),
         labelStyle: const TextStyle(
-          fontFamily: 'Noto Sans Arabic',
+          fontFamily: _notoSans,
           fontSize: 14,
           color: AppColors.textSecondary,
         ),
         hintStyle: const TextStyle(
-          fontFamily: 'Noto Sans Arabic',
+          fontFamily: _notoSans,
           fontSize: 14,
           color: AppColors.textMuted,
         ),
         errorStyle: const TextStyle(
-          fontFamily: 'Noto Sans Arabic',
+          fontFamily: _notoSans,
           fontSize: 12,
           color: AppColors.error,
         ),
@@ -129,12 +133,12 @@ class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 8,
         selectedLabelStyle: TextStyle(
-          fontFamily: 'Tajawal',
+          fontFamily: _tajawal,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),
         unselectedLabelStyle: TextStyle(
-          fontFamily: 'Tajawal',
+          fontFamily: _tajawal,
           fontSize: 10,
           fontWeight: FontWeight.w500,
         ),
@@ -143,7 +147,7 @@ class AppTheme {
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.primary,
         labelStyle: const TextStyle(
-          fontFamily: 'Tajawal',
+          fontFamily: _tajawal,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),

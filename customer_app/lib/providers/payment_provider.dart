@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/api_exception.dart';
-import '../data/models/payment_model.dart';
+import '../core/services/payment_service.dart';
 import '../data/models/payment_transaction_model.dart';
 import '../data/models/payment_method_model.dart';
 import '../data/repositories/payment_repository.dart';
@@ -17,6 +17,8 @@ class PaymentState {
   final bool isLoading;
   final String? error;
   final bool isLoadingTransactions;
+  final bool isProcessing;
+  final String? lastTransaction;
 
   const PaymentState({
     this.wallet = 0.0,
@@ -25,6 +27,8 @@ class PaymentState {
     this.isLoading = false,
     this.error,
     this.isLoadingTransactions = false,
+    this.isProcessing = false,
+    this.lastTransaction,
   });
 
   const PaymentState.initial()
@@ -33,7 +37,9 @@ class PaymentState {
         paymentMethods = const [],
         isLoading = false,
         error = null,
-        isLoadingTransactions = false;
+        isLoadingTransactions = false,
+        isProcessing = false,
+        lastTransaction = null;
 
   PaymentState copyWith({
     double? wallet,
@@ -42,15 +48,20 @@ class PaymentState {
     bool? isLoading,
     String? error,
     bool? isLoadingTransactions,
+    bool? isProcessing,
+    String? lastTransaction,
+    bool clearError = false,
   }) {
     return PaymentState(
       wallet: wallet ?? this.wallet,
       transactions: transactions ?? this.transactions,
       paymentMethods: paymentMethods ?? this.paymentMethods,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: clearError ? null : (error ?? this.error),
       isLoadingTransactions:
           isLoadingTransactions ?? this.isLoadingTransactions,
+      isProcessing: isProcessing ?? this.isProcessing,
+      lastTransaction: lastTransaction ?? this.lastTransaction,
     );
   }
 
@@ -211,9 +222,66 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
     }
   }
 
+  /// Process payment for an order.
+  ///
+  /// Calls the appropriate [PaymentService] based on [methodType]:
+  /// - `vodafone_cash`: requires [phone] (Egypt format)
+  /// - `instapay`: requires [accountId]
+  /// - `cod`: cash on delivery, no additional fields
+  Future<void> processPayment({
+    required String methodType,
+    required double amount,
+    String? phone,
+    String? accountId,
+  }) async {
+    state = state.copyWith(isProcessing: true, error: null);
+    try {
+      bool success;
+      switch (methodType) {
+        case 'vodafone_cash':
+          success = await PaymentService.processVodafoneCash(
+            phone: phone ?? '',
+            amount: amount,
+          );
+          break;
+        case 'instapay':
+          success = await PaymentService.processInstapay(
+            accountId: accountId ?? '',
+            amount: amount,
+          );
+          break;
+        case 'cod':
+        default:
+          success = await PaymentService.processCashOnDelivery(
+            amount: amount,
+          );
+          break;
+      }
+
+      state = state.copyWith(
+        isProcessing: false,
+        lastTransaction: success ? 'completed' : 'failed',
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isProcessing: false,
+        error: e.toString(),
+      );
+    }
+  }
+
   /// Clear any error message.
   void clearError() {
-    state = state.copyWith(error: null);
+    state = state.copyWith(clearError: true);
+  }
+
+  /// Reset processing state.
+  void resetProcessing() {
+    state = state.copyWith(
+      isProcessing: false,
+      lastTransaction: null,
+      clearError: true,
+    );
   }
 }
 

@@ -1,0 +1,222 @@
+{% load static %}<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}شوبرا إكسبرس{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/css/style.css' %}">
+  <style>
+    /* ── Base admin layout ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Tajawal', system-ui, sans-serif; background: var(--color-background, #F3F4F6); color: var(--color-text-primary); overflow-x: hidden; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; min-height: 100vh; background: var(--color-surface); border-left: 1px solid var(--color-border); display: flex; flex-direction: column; position: fixed; right: 0; top: 0; z-index: 100; transition: width 0.25s ease, transform 0.25s ease; }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 16px; border-bottom: 1px solid var(--color-border); }
+    .sidebar-brand-icon { font-size: 28px; }
+    .sidebar-brand-text { display: flex; flex-direction: column; }
+    .sidebar-brand-name { font-size: 15px; font-weight: 800; color: var(--color-text-primary); }
+    .sidebar-brand-tag { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; }
+    .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+    .nav-section { padding: 12px 16px 6px; font-size: 11px; font-weight: 700; color: var(--color-text-disabled); text-transform: uppercase; letter-spacing: 0.5px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; text-decoration: none; color: var(--color-text-secondary); font-size: 13px; font-weight: 500; transition: all 0.15s ease; border-radius: 0; position: relative; }
+    .nav-item:hover { background: var(--color-surface-variant); color: var(--color-text-primary); }
+    .nav-item.active { background: var(--color-primary-light, rgba(15,118,110,0.08)); color: var(--color-primary); font-weight: 700; }
+    .nav-item.active::before { content: ''; position: absolute; right: 0; top: 4px; bottom: 4px; width: 3px; background: var(--color-primary); border-radius: 0 2px 2px 0; }
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-label { flex: 1; }
+    .sidebar-footer { display: flex; align-items: center; gap: 10px; padding: 16px; border-top: 1px solid var(--color-border); }
+    .admin-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--color-primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+    .admin-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .admin-name { font-size: 13px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-role { font-size: 11px; color: var(--color-text-secondary); }
+    .role-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--color-primary-light, rgba(15,118,110,0.12)); color: var(--color-primary); }
+    .main-area { flex: 1; margin-right: 240px; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 50; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .hamburger { background: none; border: none; cursor: pointer; padding: 4px; color: var(--color-text-secondary); display: none; }
+    .topbar-title { font-size: 18px; font-weight: 800; color: var(--color-text-primary); }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-btn { position: relative; background: none; border: none; cursor: pointer; padding: 6px; color: var(--color-text-secondary); border-radius: 8px; transition: background 0.15s; }
+    .topbar-btn:hover { background: var(--color-surface-variant); }
+    .notif-badge { position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: #DC2626; color: white; font-size: 9px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .topbar-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .content { flex: 1; padding: 24px; }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-right: 0; }
+      .hamburger { display: block; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🏪</div>
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-name">شبرا إكسبرس</span>
+        <span class="sidebar-brand-tag">لوحة الإدارة</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">الرئيسية</div>
+      <a class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:admin-dashboard' %}">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">لوحة التحكم</span>
+      </a>
+      <a class="nav-item {% if active_page == 'analytics' %}active{% endif %}" href="{% url 'dashboard:admin-analytics' %}">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">التحليلات</span>
+      </a>
+      <div class="nav-section">المتاجر</div>
+      <a class="nav-item {% if active_page == 'stores' %}active{% endif %}" href="{% url 'dashboard:admin-stores' %}">
+        <span class="nav-icon">🏪</span>
+        <span class="nav-label">المتاجر</span>
+      </a>
+      <a class="nav-item {% if active_page == 'store-details' %}active{% endif %}" href="{% url 'dashboard:admin-store-details' %}">
+        <span class="nav-icon">📍</span>
+        <span class="nav-label">تفاصيل المتجر</span>
+      </a>
+      <div class="nav-section">المستخدمون</div>
+      <a class="nav-item {% if active_page == 'users' %}active{% endif %}" href="{% url 'dashboard:admin-users' %}">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">المستخدمون</span>
+      </a>
+      <a class="nav-item {% if active_page == 'customers' %}active{% endif %}" href="{% url 'dashboard:admin-customers' %}">
+        <span class="nav-icon">🧑‍🤝‍🧑</span>
+        <span class="nav-label">العملاء</span>
+      </a>
+      <a class="nav-item {% if active_page == 'drivers' %}active{% endif %}" href="{% url 'dashboard:admin-drivers' %}">
+        <span class="nav-icon">🏍️</span>
+        <span class="nav-label">السائقون</span>
+      </a>
+      <div class="nav-section">المنتجات</div>
+      <a class="nav-item {% if active_page == 'products' %}active{% endif %}" href="{% url 'dashboard:admin-products' %}">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">المنتجات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'categories' %}active{% endif %}" href="{% url 'dashboard:admin-categories' %}">
+        <span class="nav-icon">🗂️</span>
+        <span class="nav-label">التصنيفات</span>
+      </a>
+      <div class="nav-section">المعاملات</div>
+      <a class="nav-item {% if active_page == 'orders' %}active{% endif %}" href="{% url 'dashboard:admin-orders' %}">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">الطلبات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'payments' %}active{% endif %}" href="{% url 'dashboard:admin-payments' %}">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">المدفوعات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'wallets' %}active{% endif %}" href="{% url 'dashboard:admin-wallets' %}">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">المحافظ</span>
+      </a>
+      <a class="nav-item {% if active_page == 'commissions' %}active{% endif %}" href="{% url 'dashboard:admin-commissions' %}">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">العمولات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'coupons' %}active{% endif %}" href="{% url 'dashboard:admin-coupons' %}">
+        <span class="nav-icon">🏷️</span>
+        <span class="nav-label">الكوبونات</span>
+      </a>
+      <div class="nav-section">النظام</div>
+      <a class="nav-item {% if active_page == 'cms' %}active{% endif %}" href="{% url 'dashboard:admin-cms' %}">
+        <span class="nav-icon">📄</span>
+        <span class="nav-label">إدارة المحتوى</span>
+      </a>
+      <a class="nav-item {% if active_page == 'notifications' %}active{% endif %}" href="{% url 'dashboard:admin-notifications' %}">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">الإشعارات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'audit-logs' %}active{% endif %}" href="{% url 'dashboard:admin-audit-logs' %}">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">سجل التدقيق</span>
+      </a>
+      <a class="nav-item {% if active_page == 'roles' %}active{% endif %}" href="{% url 'dashboard:admin-roles' %}">
+        <span class="nav-icon">🔐</span>
+        <span class="nav-label">الأدوار</span>
+      </a>
+      <a class="nav-item {% if active_page == 'permissions' %}active{% endif %}" href="{% url 'dashboard:admin-permissions' %}">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-label">الصلاحيات</span>
+      </a>
+      <div class="nav-section">الإعدادات</div>
+      <a class="nav-item {% if active_page == 'settings' %}active{% endif %}" href="{% url 'dashboard:admin-settings' %}">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">الإعدادات</span>
+      </a>
+      <a class="nav-item {% if active_page == 'feature-flags' %}active{% endif %}" href="{% url 'dashboard:admin-feature-flags' %}">
+        <span class="nav-icon">🚩</span>
+        <span class="nav-label">المميزات</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-avatar" id="adminAvatar">م</div>
+      <div class="admin-info">
+        <span class="admin-name" id="adminName">محمود عبدالعزيز</span>
+        <span class="admin-role" id="adminRole">مدير النظام</span>
+      </div>
+      <span class="role-badge" id="roleBadge">أدمن</span>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="hamburger" id="hamburgerBtn" aria-label="فتح القائمة">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2.5 10h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2.5 15h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <span class="topbar-title">{% block page_title %}لوحة التحكم{% endblock %}</span>
+      </div>
+      <div class="topbar-left">
+        <div class="search-wrapper" style="position:relative;display:flex;align-items:center;">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;right:10px;color:var(--color-text-disabled);pointer-events:none;">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="globalSearch" placeholder="بحث في النظام..." style="padding:8px 32px 8px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);font-family:'Tajawal',sans-serif;font-size:13px;background:var(--color-surface-variant);color:var(--color-text-primary);width:220px;outline:none;transition:border-color 0.15s;">
+        </div>
+        <button class="topbar-btn" aria-label="الإشعارات" onclick="window.location.href='{% url 'dashboard:admin-notifications' %}'">
+          <svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 0C6.7 0 4 2.7 4 6v3.2c0 1-.4 2-1 2.7L1.5 13.5C.5 14.7 1.4 16.5 3 16.5h14c1.6 0 2.5-1.8 1.5-3L16 11.9c-.6-.7-1-1.7-1-2.7V6c0-3.3-2.7-6-6-6z" fill="currentColor"/>
+            <path d="M7 17c0 1.7 1.3 3 3 3s3-1.3 3-3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          </svg>
+          <span class="notif-badge">٥</span>
+        </button>
+        <div class="topbar-avatar" id="topbarAvatar">م</div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{% static 'admin/js/api.js' %}"></script>
+<script src="{% static 'admin/js/auth.js' %}"></script>
+<script src="{% static 'admin/js/utils.js' %}"></script>
+<script src="{% static 'admin/js/charts.js' %}"></script>
+<script src="{% static 'admin/js/router.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

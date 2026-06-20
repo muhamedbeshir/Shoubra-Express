@@ -1,0 +1,159 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}الطلبات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة الطلبات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .orders-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .summary-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-16);
+    margin-bottom: var(--sp-20);
+  }
+  .summary-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-16) var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .summary-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 600; }
+  .summary-value { font-size: 20px; font-weight: 800; color: var(--color-text-primary); margin-top: 4px; }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-16); border-radius: var(--radius-lg);
+    margin-bottom: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .order-detail-modal .modal { max-width: 700px; }
+  .order-info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12);
+  }
+  .order-info-item { padding: var(--sp-8); border-bottom: 1px solid var(--color-border); }
+  .order-info-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+  .order-info-value { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  @media (max-width: 1200px) { .summary-row { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 768px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .summary-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="orders-header">
+  <div style="font-size:18px;font-weight:700;">الطلبات</div>
+</div>
+
+<!-- Summary Row -->
+<div class="summary-row" id="summaryRow">
+  <div class="summary-card"><div class="summary-label">إجمالي الطلبات</div><div class="summary-value" id="totalOrders">جاري...</div></div>
+  <div class="summary-card"><div class="summary-label">قيد التوصيل</div><div class="summary-value" id="deliveringOrders">جاري...</div></div>
+  <div class="summary-card"><div class="summary-label">تم التوصيل</div><div class="summary-value" id="deliveredOrders">جاري...</div></div>
+  <div class="summary-card"><div class="summary-label">معلقة</div><div class="summary-value" id="pendingOrders">جاري...</div></div>
+  <div class="summary-card"><div class="summary-label">ملغية</div><div class="summary-value" id="cancelledOrders">جاري...</div></div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>حالة الطلب</label>
+    <select id="statusFilter">
+      <option value="all">جميع الحالات</option>
+      <option value="pending">معلق</option>
+      <option value="confirmed">مؤكد</option>
+      <option value="preparing">قيد التحضير</option>
+      <option value="delivering">قيد التوصيل</option>
+      <option value="delivered">تم التوصيل</option>
+      <option value="cancelled">ملغي</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>المتجر</label>
+    <select id="storeFilter">
+      <option value="all">جميع المتاجر</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>طريقة الدفع</label>
+    <select id="paymentFilter">
+      <option value="all">الكل</option>
+      <option value="cash">نقدي</option>
+      <option value="card">بطاقة</option>
+      <option value="wallet">محفظة</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>من تاريخ</label>
+    <input type="date" id="startDate">
+  </div>
+  <div class="filter-group">
+    <label>إلى تاريخ</label>
+    <input type="date" id="endDate">
+  </div>
+  <div style="display:flex;gap:var(--sp-8);align-items:flex-end;padding-bottom:2px;">
+    <button class="btn btn-primary" onclick="OrdersModule.applyFilters()">بحث</button>
+    <button class="btn btn-secondary" onclick="OrdersModule.resetFilters()">إعادة</button>
+  </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="ordersTable">
+      <thead>
+        <tr>
+          <th># الطلب</th>
+          <th>العميل</th>
+          <th>المتجر</th>
+          <th>العدد</th>
+          <th>الإجمالي</th>
+          <th>طريقة الدفع</th>
+          <th>الحالة</th>
+          <th>التاريخ</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="9" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="ordersPagination">
+    <span class="pagination-info" id="paginationInfo">عرض ١-١٠ من ١٢٤</span>
+    <div class="pagination-controls" id="paginationControls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">٥</button>
+      <button class="page-btn">٦</button>
+      <button class="page-btn">٧</button>
+      <button class="page-btn">٨</button>
+      <button class="page-btn">٩</button>
+      <button class="page-btn">١٠</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/orders.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    OrdersModule.init();
+  });
+</script>
+{% endblock %}

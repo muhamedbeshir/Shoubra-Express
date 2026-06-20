@@ -1,0 +1,152 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}العمولات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة العمولات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-16);
+    margin-bottom: var(--sp-20);
+  }
+  .kpi-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-16) var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .kpi-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 600; }
+  .kpi-value { font-size: 22px; font-weight: 800; color: var(--color-text-primary); margin-top: 4px; }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-16); border-radius: var(--radius-lg);
+    margin-bottom: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .commission-rate-section {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-20); box-shadow: var(--elevation-1); margin-bottom: var(--sp-20);
+  }
+  .rate-title { font-size: 15px; font-weight: 700; margin-bottom: var(--sp-12); }
+  @media (max-width: 992px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="kpi-row" id="kpiRow">
+  <div class="kpi-card"><div class="kpi-label">إجمالي العمولات</div><div class="kpi-value" id="totalCommissions">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">المدفوع</div><div class="kpi-value" id="paidCommissions">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">المستحق</div><div class="kpi-value" id="pendingCommissions">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">عدد المتاجر</div><div class="kpi-value" id="storeCount">جاري...</div></div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>المتجر</label>
+    <select id="storeFilter">
+      <option value="all">جميع المتاجر</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>الحالة</label>
+    <select id="statusFilter">
+      <option value="all">الكل</option>
+      <option value="paid">مدفوع</option>
+      <option value="pending">غير مدفوع</option>
+      <option value="overdue">متأخر</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>من تاريخ</label>
+    <input type="date" id="startDate">
+  </div>
+  <div class="filter-group">
+    <label>إلى تاريخ</label>
+    <input type="date" id="endDate">
+  </div>
+  <div style="display:flex;gap:var(--sp-8);align-items:flex-end;padding-bottom:2px;">
+    <button class="btn btn-primary" onclick="CommissionsModule.applyFilters()">بحث</button>
+    <button class="btn btn-secondary" onclick="CommissionsModule.resetFilters()">إعادة</button>
+  </div>
+</div>
+
+<!-- Commission Rates -->
+<div class="commission-rate-section">
+  <div class="rate-title">نسب العمولات</div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الفئة</th>
+          <th>النسبة الافتراضية</th>
+          <th>نسبة المنصة</th>
+          <th>نسبة التوصيل</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>بقالة</td><td>١٠٪</td><td>٥٪</td><td>٥٪</td></tr>
+        <tr><td>مخبوزات</td><td>١٢٪</td><td>٦٪</td><td>٦٪</td></tr>
+        <tr><td>خضروات</td><td>٨٪</td><td>٤٪</td><td>٤٪</td></tr>
+        <tr><td>ألبان</td><td>١٠٪</td><td>٥٪</td><td>٥٪</td></tr>
+        <tr><td>عطارة</td><td>١٥٪</td><td>٨٪</td><td>٧٪</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Commissions Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="commissionsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>المتجر</th>
+          <th>المالك</th>
+          <th>نسبة العمولة</th>
+          <th>مبلغ العمولة</th>
+          <th>إيرادات المتجر</th>
+          <th>الحالة</th>
+          <th>تاريخ الاستحقاق</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="9" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="commissionsPagination">
+    <span class="pagination-info" id="paginationInfo">عرض ١-١٠ من ٣٤</span>
+    <div class="pagination-controls" id="paginationControls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/commissions.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    CommissionsModule.init();
+  });
+</script>
+{% endblock %}

@@ -36,7 +36,7 @@ class _IncomingOrdersScreenState extends ConsumerState<IncomingOrdersScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: DriverAppBar(title: 'الطلبات الواردة'),
+      appBar: const DriverAppBar(title: 'الطلبات الواردة'),
       body: Column(
         children: [
           // Online status indicator
@@ -126,7 +126,7 @@ class _IncomingOrdersScreenState extends ConsumerState<IncomingOrdersScreen> {
               color: AppColors.background,
               borderRadius: BorderRadius.circular(36),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.inventory_2_outlined,
               size: 36,
               color: AppColors.textMuted,
@@ -141,7 +141,7 @@ class _IncomingOrdersScreenState extends ConsumerState<IncomingOrdersScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'عند وصول طلب جديد، سيظهر هنا',
             style: TextStyle(
               fontSize: 14,

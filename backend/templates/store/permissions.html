@@ -1,0 +1,87 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}الصلاحيات — شبرا إكسبرس{% endblock %}
+{% block page_title %}الصلاحيات{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const PermissionsModule = {
+  async init() {
+    await this.loadRoles();
+    this.bindEvents();
+  },
+
+  bindEvents() {
+    const saveBtn = document.getElementById('save-permissions');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => this.savePermissions());
+    }
+  },
+
+  async loadRoles() {
+    const container = document.getElementById('permissions-roles');
+    if (!container) return;
+
+    try {
+      const data = await API.getRoles();
+      const roles = data.results || data.data || data.roles || data || [];
+
+      if (!Array.isArray(roles) || roles.length === 0) {
+        Utils.showEmpty(container, 'لا توجد أدوار صلاحيات');
+        return;
+      }
+
+      const permissions = ['إدارة الطلبات', 'إدارة المنتجات', 'إدارة المخزون', 'إدارة العملاء', 'إدارة الكوبونات', 'التقارير', 'الإعدادات', 'إدارة الموظفين'];
+
+      container.innerHTML = roles.map(role => `
+        <div style="margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:12px">${Utils.escapeHtml(role.name || role.role_name)}</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">${Utils.escapeHtml(role.description || '')}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+            ${permissions.map(p => {
+              const checked = role.permissions?.includes(p);
+              return `
+                <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+                  <label class="toggle-switch">
+                    <input type="checkbox" ${checked ? 'checked' : ''} data-role="${role.id}" data-perm="${p}">
+                    <span class="toggle-slider"></span>
+                  </label>
+                  ${p}
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    } catch (error) {
+      Utils.showError(container, error.message);
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  PermissionsModule.init();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>الصلاحيات</h1>
+    <p class="page-subtitle">إدارة صلاحيات وأدوار المستخدمين</p>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="form-card-title">الأدوار والصلاحيات</div>
+  <div id="permissions-content">
+    <div class="skeleton skeleton-text"></div>
+    <div class="skeleton skeleton-text"></div>
+    <div class="skeleton skeleton-text"></div>
+  </div>
+  <div id="permissions-roles"></div>
+</div>
+{% endblock %}

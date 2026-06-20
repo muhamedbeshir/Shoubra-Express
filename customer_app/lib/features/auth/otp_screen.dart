@@ -109,11 +109,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     setState(() {});
   }
 
+  // ignore: unused_element
   void _onOtpBackspace(int index) {
     if (index > 0 && _otpControllers[index].text.isEmpty) {
       _otpFocusNodes[index - 1].requestFocus();
     }
   }
+
+  // ignore: unused_element
 
   Future<void> _onVerify() async {
     if (!_isOtpComplete) {

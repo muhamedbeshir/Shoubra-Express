@@ -3,6 +3,7 @@ Notification services - Business logic
 """
 from django.db import transaction
 from .models import Notification, Device
+from .fcm import send_push_message
 
 
 @transaction.atomic
@@ -18,7 +19,6 @@ def send_notification(user, title, body, type=Notification.NotificationType.SYST
         type=type,
         data=data or {},
     )
-    # TODO: Send push notification via Firebase
     return notification
 
 
@@ -38,6 +38,18 @@ def send_bulk_notification(users, title, body, type=Notification.NotificationTyp
             data=data or {},
         ))
     Notification.objects.bulk_create(notifications)
+
+    # Send push notifications to all users' devices
+    for user in users:
+        devices = Device.objects.filter(user=user, is_active=True)
+        for device in devices:
+            send_push_message(
+                fcm_token=device.fcm_token,
+                title=title_ar or title,
+                body=body_ar or body,
+                data=data,
+            )
+
     return notifications
 
 
@@ -91,9 +103,21 @@ def unregister_device(user, fcm_token) -> bool:
 
 
 @transaction.atomic
-def send_push_notification(user, title, body, data=None):
-    """Send push notification via Firebase (placeholder)"""
+def send_push_notification(user, title, body, type=Notification.NotificationType.SYSTEM,
+                           title_ar='', body_ar='', data=None) -> Notification:
+    """Send push notification via Firebase"""
+    # Create in-app notification
+    notification = send_notification(user, title, body, type=type,
+                                      title_ar=title_ar, body_ar=body_ar, data=data)
+
+    # Send FCM push
     devices = Device.objects.filter(user=user, is_active=True)
-    # TODO: Implement Firebase push notification sending
-    # For now, just create the in-app notification
-    return send_notification(user, title, body, data=data or {})
+    for device in devices:
+        send_push_message(
+            fcm_token=device.fcm_token,
+            title=title_ar or title,
+            body=body_ar or body,
+            data=data,
+        )
+
+    return notification

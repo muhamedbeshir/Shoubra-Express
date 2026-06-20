@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
-import 'package:shoubra_customer/core/constants/api_constants.dart';
 import 'package:shoubra_customer/core/network/api_client.dart';
 import 'package:shoubra_customer/data/repositories/auth_repository.dart';
 import 'package:shoubra_customer/features/auth/login_screen.dart';
-import 'package:shoubra_customer/providers/auth_provider.dart';
 
 /// Mock HTTP client adapter.
 class MockLoginAdapter implements HttpClientAdapter {

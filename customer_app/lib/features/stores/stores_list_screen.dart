@@ -6,31 +6,10 @@ import 'package:shimmer/shimmer.dart';
 import '../../core/constants/color_constants.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_text_theme.dart';
+import '../../data/models/store_model.dart';
+import '../../providers/store_provider.dart';
 
-// --- Data Models ---
-class Store {
-  final String name;
-  final double rating;
-  final int reviewCount;
-  final String deliveryTime;
-  final String? deliveryFee;
-  final bool isFreeDelivery;
-  final String category;
-  final Color brandColor;
-
-  const Store({
-    required this.name,
-    required this.rating,
-    required this.reviewCount,
-    required this.deliveryTime,
-    this.deliveryFee,
-    this.isFreeDelivery = false,
-    required this.category,
-    required this.brandColor,
-  });
-}
-
-// --- Mock Data ---
+// --- Filter Chips (keep as constants for UI filters) ---
 const List<String> filterChips = [
   'الكل',
   'البقالة',
@@ -40,98 +19,22 @@ const List<String> filterChips = [
   'المشروبات',
 ];
 
-const List<Store> allStores = [
-  Store(
-    name: 'سوبر ماركت العز',
-    rating: 4.8,
-    reviewCount: 1250,
-    deliveryTime: '٢٠-٣٠ دقيقة',
-    deliveryFee: '١٥ ج.م',
-    category: 'البقالة',
-    brandColor: Color(0xFF0F766E),
-  ),
-  Store(
-    name: 'محل الفواكه الطازج',
-    rating: 4.6,
-    reviewCount: 890,
-    deliveryTime: '١٥-٢٥ دقيقة',
-    isFreeDelivery: true,
-    category: 'الفواكه',
-    brandColor: Color(0xFFF97316),
-  ),
-  Store(
-    name: 'جزارة أبو سيف',
-    rating: 4.7,
-    reviewCount: 2100,
-    deliveryTime: '٢٥-٣٥ دقيقة',
-    deliveryFee: '١٠ ج.م',
-    category: 'اللحوم',
-    brandColor: Color(0xFFEF4444),
-  ),
-  Store(
-    name: 'الألبان و الزبادي',
-    rating: 4.5,
-    reviewCount: 670,
-    deliveryTime: '٢٠-٣٠ دقيقة',
-    isFreeDelivery: true,
-    category: 'الألبان',
-    brandColor: Color(0xFF3B82F6),
-  ),
-  Store(
-    name: 'المشروبات العالمية',
-    rating: 4.4,
-    reviewCount: 430,
-    deliveryTime: '٣٠-٤٠ دقيقة',
-    deliveryFee: '٢٠ ج.م',
-    category: 'المشروبات',
-    brandColor: Color(0xFF8B5CF6),
-  ),
-  Store(
-    name: 'خضار وفاكهة البستان',
-    rating: 4.9,
-    reviewCount: 3200,
-    deliveryTime: '١٥-٢٠ دقيقة',
-    isFreeDelivery: true,
-    category: 'الفواكه',
-    brandColor: Color(0xFF10B981),
-  ),
-  Store(
-    name: 'مخبوزات الحاج علي',
-    rating: 4.3,
-    reviewCount: 540,
-    deliveryTime: '٢٠-٣٠ دقيقة',
-    deliveryFee: '١٠ ج.م',
-    category: 'البقالة',
-    brandColor: Color(0xFFEAB308),
-  ),
-  Store(
-    name: 'سوبر ماركت الشرق',
-    rating: 4.2,
-    reviewCount: 890,
-    deliveryTime: '٢٥-٣٥ دقيقة',
-    isFreeDelivery: true,
-    category: 'البقالة',
-    brandColor: Color(0xFF0F766E),
-  ),
-  Store(
-    name: 'لحوم ودواجن الفيروز',
-    rating: 4.6,
-    reviewCount: 1500,
-    deliveryTime: '٢٠-٣٠ دقيقة',
-    deliveryFee: '١٥ ج.م',
-    category: 'اللحوم',
-    brandColor: Color(0xFFDC2626),
-  ),
-  Store(
-    name: 'عطارة وبهارات أم علي',
-    rating: 4.7,
-    reviewCount: 780,
-    deliveryTime: '٢٠-٢٥ دقيقة',
-    isFreeDelivery: true,
-    category: 'البقالة',
-    brandColor: Color(0xFFD97706),
-  ),
-];
+// Generate a consistent color from the store name
+Color _colorFromName(String name) {
+  final hash = name.hashCode;
+  final colors = [
+    const Color(0xFF0F766E),
+    const Color(0xFFF97316),
+    const Color(0xFFEF4444),
+    const Color(0xFF3B82F6),
+    const Color(0xFF8B5CF6),
+    const Color(0xFF10B981),
+    const Color(0xFFEAB308),
+    const Color(0xFFDC2626),
+    const Color(0xFFD97706),
+  ];
+  return colors[hash.abs() % colors.length];
+}
 
 // --- Main Screen ---
 class StoresListScreen extends ConsumerStatefulWidget {
@@ -144,28 +47,21 @@ class StoresListScreen extends ConsumerStatefulWidget {
 class _StoresListScreenState extends ConsumerState<StoresListScreen> {
   String _selectedFilter = 'الكل';
   final TextEditingController _searchController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _simulateLoading();
-  }
-
-  Future<void> _simulateLoading() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(storeProvider.notifier).getStores();
     });
-    await Future.delayed(const Duration(milliseconds: 1200));
-    if (mounted) setState(() => _isLoading = false);
   }
 
-  List<Store> get _filteredStores {
+  List<StoreModel> get _filteredStores {
+    final storeState = ref.watch(storeProvider);
     final query = _searchController.text.trim().toLowerCase();
-    return allStores.where((store) {
-      final matchesFilter = _selectedFilter == 'الكل' || store.category == _selectedFilter;
+    return storeState.stores.where((store) {
+      final matchesFilter = _selectedFilter == 'الكل' ||
+          store.categories.any((c) => c == _selectedFilter);
       final matchesSearch = query.isEmpty || store.name.contains(query);
       return matchesFilter && matchesSearch;
     }).toList();
@@ -267,7 +163,7 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 8),
         itemCount: filterChips.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final chip = filterChips[index];
           final isSelected = _selectedFilter == chip;
@@ -301,31 +197,35 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
 
   // ============ BODY ============
   Widget _buildBody() {
-    if (_isLoading) return _buildShimmerLoading();
-    if (_error != null) return _buildErrorState();
+    final storeState = ref.watch(storeProvider);
+
+    if (storeState.isLoading) return _buildShimmerLoading();
+    if (storeState.error != null) return _buildErrorState();
     final stores = _filteredStores;
     if (stores.isEmpty) return _buildEmptyState();
     return RefreshIndicator(
-      onRefresh: _simulateLoading,
+      onRefresh: () => ref.read(storeProvider.notifier).getStores(refresh: true),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: stores.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) => _buildStoreCard(stores[index]),
       ),
     );
   }
 
   // ============ STORE CARD ============
-  Widget _buildStoreCard(Store store) {
+  Widget _buildStoreCard(StoreModel store) {
     // Get initial letters for logo
     final words = store.name.split(' ');
     final initials = words.length >= 2
         ? '${words[0][0]}${words[1][0]}'
         : store.name.substring(0, store.name.length >= 2 ? 2 : 1);
+    final brandColor = _colorFromName(store.name);
+    final isFreeDelivery = store.deliveryFee == 0;
 
     return GestureDetector(
-      onTap: () => context.push('/store-details/${Uri.encodeComponent(store.name)}'),
+      onTap: () => context.push('/store-details/${store.id}'),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: AppDecoration.cardShadow,
@@ -336,7 +236,7 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: store.brandColor,
+                color: brandColor,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Center(
@@ -369,10 +269,6 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
                         style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        '(${_formatNumber(store.reviewCount)})',
-                        style: AppTextStyles.caption,
-                      ),
                       const SizedBox(width: AppSpacing.md),
                       const Icon(Icons.access_time_rounded, color: AppColors.textMuted, size: 16),
                       const SizedBox(width: 2),
@@ -383,11 +279,11 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
                   // Delivery fee row
                   Row(
                     children: [
-                      if (store.isFreeDelivery)
+                      if (isFreeDelivery)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.secondary.withOpacity(0.1),
+                            color: AppColors.secondary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
@@ -406,7 +302,7 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
                             const Icon(Icons.motorcycle_rounded, color: AppColors.textMuted, size: 16),
                             const SizedBox(width: 2),
                             Text(
-                              'توصيل ${store.deliveryFee ?? ''}',
+                              'توصيل ${store.deliveryFee.toStringAsFixed(0)} ج.م',
                               style: AppTextStyles.caption,
                             ),
                           ],
@@ -424,13 +320,6 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
     );
   }
 
-  String _formatNumber(int number) {
-    if (number >= 1000) {
-      return '${(number / 1000).toStringAsFixed(1)}k';
-    }
-    return number.toString();
-  }
-
   // ============ SHIMMER LOADING ============
   Widget _buildShimmerLoading() {
     return Shimmer.fromColors(
@@ -439,7 +328,7 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
       child: ListView.builder(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: 5,
-        itemBuilder: (_, __) => Padding(
+        itemBuilder: (_, _) => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Container(
             height: 88,
@@ -476,7 +365,7 @@ class _StoresListScreenState extends ConsumerState<StoresListScreen> {
             ),
             const SizedBox(height: AppSpacing.xxl),
             ElevatedButton.icon(
-              onPressed: _simulateLoading,
+              onPressed: () => ref.read(storeProvider.notifier).getStores(refresh: true),
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('إعادة المحاولة'),
               style: ElevatedButton.styleFrom(

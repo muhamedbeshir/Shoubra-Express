@@ -1,0 +1,119 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}التحليلات — شبرا إكسبرس{% endblock %}
+{% block page_title %}التحليلات{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'store/js/modules/reports.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.checkAuth();
+  ReportsModule.init();
+
+  // Customer growth chart
+  if (document.getElementById('customerGrowthChart')) {
+    Charts.createLineChart('customerGrowthChart', {
+      labels: ['يناير', 'فبراير', 'مارس', 'إبريل', 'مايو', 'يونيو'],
+      datasets: [{
+        label: 'العملاء الجدد',
+        data: [45, 52, 60, 58, 75, 82],
+        color: '#8B5CF6',
+        fill: true,
+      }],
+    });
+  }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>التحليلات</h1>
+    <p class="page-subtitle">تحليلات أداء المتجر</p>
+  </div>
+  <div class="phr-actions">
+    <button class="btn btn-secondary" onclick="Utils.showToast('جاري تصدير البيانات', 'info')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      تصدير البيانات
+    </button>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="kpi-row">
+  <div class="kpi-card">
+    <div class="kpi-icon teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+    <div class="kpi-label">إجمالي الإيرادات</div>
+    <div class="kpi-value" id="analytics-total-revenue">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></div>
+    <div class="kpi-label">إجمالي الطلبات</div>
+    <div class="kpi-value" id="analytics-total-orders">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    <div class="kpi-label">متوسط قيمة الطلب</div>
+    <div class="kpi-value" id="analytics-avg-order">—</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div class="kpi-label">معدل النمو</div>
+    <div class="kpi-value" id="analytics-growth">—</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">الإيرادات الشهرية</div>
+        <div class="chart-subtitle">آخر 12 شهر</div>
+      </div>
+    </div>
+    <div class="chart-body">
+      <canvas id="revenueChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">أفضل المنتجات</div>
+        <div class="chart-subtitle">الأكثر مبيعاً</div>
+      </div>
+    </div>
+    <div class="chart-body">
+      <canvas id="topProductsChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">اتجاه الطلبات</div>
+        <div class="chart-subtitle">عدد الطلبات شهرياً</div>
+      </div>
+    </div>
+    <div class="chart-body">
+      <canvas id="ordersTrendChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">نمو العملاء</div>
+        <div class="chart-subtitle">العملاء الجدد شهرياً</div>
+      </div>
+    </div>
+    <div class="chart-body">
+      <canvas id="customerGrowthChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}

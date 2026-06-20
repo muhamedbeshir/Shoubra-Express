@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/order_model.dart';
+import '../../providers/order_provider.dart';
 
 // ────────────────────────────────────────────────────────────────
 // Design System Tokens
 // ────────────────────────────────────────────────────────────────
 const Color _primary = Color(0xFF0F766E);
-const Color _secondary = Color(0xFF10B981);
-const Color _accent = Color(0xFFF97316);
 const Color _background = Color(0xFFF8FAFC);
 const Color _surface = Color(0xFFFFFFFF);
 const Color _textPrimary = Color(0xFF111827);
@@ -18,113 +18,60 @@ const Color _deliveredColor = Color(0xFF10B981);
 const Color _cancelledColor = Color(0xFFEF4444);
 
 // ────────────────────────────────────────────────────────────────
-// Models
+// Helpers
 // ────────────────────────────────────────────────────────────────
-enum OrderStatus { delivering, delivered, cancelled }
-
-extension OrderStatusX on OrderStatus {
-  String get label {
-    switch (this) {
-      case OrderStatus.delivering:
-        return 'جاري التوصيل';
-      case OrderStatus.delivered:
-        return 'تم التوصيل';
-      case OrderStatus.cancelled:
-        return 'ملغية';
-    }
-  }
-
-  Color get color {
-    switch (this) {
-      case OrderStatus.delivering:
-        return _deliveringColor;
-      case OrderStatus.delivered:
-        return _deliveredColor;
-      case OrderStatus.cancelled:
-        return _cancelledColor;
-    }
-  }
-
-  Color get bgColor {
-    switch (this) {
-      case OrderStatus.delivering:
-        return _deliveringColor.withValues(alpha: 0.1);
-      case OrderStatus.delivered:
-        return _deliveredColor.withValues(alpha: 0.1);
-      case OrderStatus.cancelled:
-        return _cancelledColor.withValues(alpha: 0.1);
-    }
+String _statusLabel(OrderStatus status) {
+  switch (status) {
+    case OrderStatus.pending:
+      return 'قيد الانتظار';
+    case OrderStatus.confirmed:
+      return 'تم التأكيد';
+    case OrderStatus.preparing:
+      return 'جاري التحضير';
+    case OrderStatus.outForDelivery:
+      return 'جاري التوصيل';
+    case OrderStatus.delivered:
+      return 'تم التوصيل';
+    case OrderStatus.cancelled:
+      return 'ملغية';
+    case OrderStatus.refunded:
+      return 'مسترجع';
   }
 }
 
-class _Order {
-  final String id;
-  final OrderStatus status;
-  final List<String> items;
-  final double total;
-  final String date;
-  final String store;
-
-  const _Order({
-    required this.id,
-    required this.status,
-    required this.items,
-    required this.total,
-    required this.date,
-    required this.store,
-  });
+Color _statusColor(OrderStatus status) {
+  switch (status) {
+    case OrderStatus.pending:
+      return const Color(0xFFF59E0B);
+    case OrderStatus.confirmed:
+    case OrderStatus.preparing:
+    case OrderStatus.outForDelivery:
+      return _deliveringColor;
+    case OrderStatus.delivered:
+      return _deliveredColor;
+    case OrderStatus.cancelled:
+    case OrderStatus.refunded:
+      return _cancelledColor;
+  }
 }
 
-const _allOrders = [
-  _Order(
-    id: '28594',
-    status: OrderStatus.delivering,
-    items: ['طماطم', 'خيار', 'بصل أحمر'],
-    total: 63.50,
-    date: '١٩ يونيو ٢٠٢٦',
-    store: 'سوبر ماركت شبرا',
-  ),
-  _Order(
-    id: '28580',
-    status: OrderStatus.delivered,
-    items: ['فراولة', 'عنب', 'موز'],
-    total: 45.00,
-    date: '١٨ يونيو ٢٠٢٦',
-    store: 'سوبر ماركت شبرا',
-  ),
-  _Order(
-    id: '28572',
-    status: OrderStatus.delivered,
-    items: ['عيش فينو', 'جبن رومي', 'زيتون'],
-    total: 38.25,
-    date: '١٧ يونيو ٢٠٢٦',
-    store: 'مخبز شبرا',
-  ),
-  _Order(
-    id: '28565',
-    status: OrderStatus.cancelled,
-    items: ['بيض', 'لبن', 'زبدة'],
-    total: 52.00,
-    date: '١٥ يونيو ٢٠٢٦',
-    store: 'سوبر ماركت شبرا',
-  ),
-  _Order(
-    id: '28551',
-    status: OrderStatus.delivered,
-    items: ['دجاج مجمد', 'أرز', 'زيت طعام'],
-    total: 187.00,
-    date: '١٤ يونيو ٢٠٢٦',
-    store: 'سوبر ماركت شبرا',
-  ),
-  _Order(
-    id: '28542',
-    status: OrderStatus.delivering,
-    items: ['مياه معدنية', 'عصير برتقال', 'شاي'],
-    total: 34.50,
-    date: '١٣ يونيو ٢٠٢٦',
-    store: 'متجر شبرا',
-  ),
-];
+Color _statusBgColor(OrderStatus status) {
+  return _statusColor(status).withValues(alpha: 0.1);
+}
+
+bool _isActiveStatus(OrderStatus status) {
+  return status == OrderStatus.confirmed ||
+      status == OrderStatus.preparing ||
+      status == OrderStatus.outForDelivery;
+}
+
+String _formatDate(DateTime date) {
+  final months = [
+    '', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+  ];
+  return '${date.day} ${months[date.month]} ${date.year}';
+}
 
 // ────────────────────────────────────────────────────────────────
 // Providers
@@ -144,25 +91,34 @@ class OrderHistoryScreen extends ConsumerStatefulWidget {
 class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
   static const _filters = ['الكل', 'جارية', 'تم التوصيل', 'ملغية'];
 
-  List<_Order> _getFilteredOrders(int filterIndex) {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(orderProvider.notifier).getOrders();
+    });
+  }
+
+  List<OrderModel> _getFilteredOrders(List<OrderModel> orders, int filterIndex) {
     switch (filterIndex) {
       case 0:
-        return List.from(_allOrders);
+        return List.from(orders);
       case 1:
-        return _allOrders.where((o) => o.status == OrderStatus.delivering).toList();
+        return orders.where((o) => _isActiveStatus(o.status)).toList();
       case 2:
-        return _allOrders.where((o) => o.status == OrderStatus.delivered).toList();
+        return orders.where((o) => o.status == OrderStatus.delivered).toList();
       case 3:
-        return _allOrders.where((o) => o.status == OrderStatus.cancelled).toList();
+        return orders.where((o) => o.status == OrderStatus.cancelled).toList();
       default:
-        return List.from(_allOrders);
+        return List.from(orders);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final orderState = ref.watch(orderProvider);
     final filterIndex = ref.watch(filterIndexProvider);
-    final filteredOrders = _getFilteredOrders(filterIndex);
+    final filteredOrders = _getFilteredOrders(orderState.orders, filterIndex);
 
     return Scaffold(
       backgroundColor: _background,
@@ -172,9 +128,13 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           _buildFilterTabs(),
           const SizedBox(height: 4),
           Expanded(
-            child: filteredOrders.isEmpty
-                ? _buildEmptyState(_filters[filterIndex])
-                : _buildOrdersList(filteredOrders),
+            child: orderState.isLoading && orderState.orders.isEmpty
+                ? const Center(child: CircularProgressIndicator(color: _primary))
+                : orderState.error != null && orderState.orders.isEmpty
+                    ? _buildErrorState(orderState.error!)
+                    : filteredOrders.isEmpty
+                        ? _buildEmptyState(_filters[filterIndex])
+                        : _buildOrdersList(filteredOrders),
           ),
         ],
       ),
@@ -202,6 +162,42 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(0.5),
         child: Container(color: _borderColor, height: 0.5),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: _cancelledColor),
+            const SizedBox(height: 16),
+            const Text(
+              'حدث خطأ في تحميل الطلبات',
+              style: TextStyle(fontSize: 16, color: _textPrimary, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error,
+              style: const TextStyle(fontSize: 13, color: _textMuted),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () => ref.read(orderProvider.notifier).getOrders(refresh: true),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('إعادة المحاولة'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primary,
+                foregroundColor: _surface,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -324,7 +320,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     );
   }
 
-  Widget _buildOrdersList(List<_Order> orders) {
+  Widget _buildOrdersList(List<OrderModel> orders) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       itemCount: orders.length,
@@ -332,7 +328,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         final order = orders[index];
         return _OrderCard(
           order: order,
-          onTap: () => context.push('/orders/${order.id}'),
+            onTap: () => context.push('/order-details/${order.id}'),
         );
       },
     );
@@ -343,10 +339,14 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
 // Order Card
 // ────────────────────────────────────────────────────────────────
 class _OrderCard extends StatelessWidget {
-  final _Order order;
+  final OrderModel order;
   final VoidCallback onTap;
 
   const _OrderCard({required this.order, required this.onTap});
+
+  String _itemsPreview() {
+    return order.items.map((item) => item.product.name).take(3).join(' - ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -371,7 +371,7 @@ class _OrderCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'طلب #${order.id}',
+                        'طلب #${order.orderNumber.isNotEmpty ? order.orderNumber : order.id.toString()}',
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -382,15 +382,15 @@ class _OrderCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: order.status.bgColor,
+                        color: _statusBgColor(order.status),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        order.status.label,
+                        _statusLabel(order.status),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: order.status.color,
+                          color: _statusColor(order.status),
                         ),
                       ),
                     ),
@@ -399,21 +399,23 @@ class _OrderCard extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 // Store name
-                Row(
-                  children: [
-                    const Icon(Icons.store_outlined, size: 14, color: _textMuted),
-                    const SizedBox(width: 6),
-                    Text(
-                      order.store,
-                      style: const TextStyle(fontSize: 13, color: _textMuted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                if (order.storeName != null)
+                  Row(
+                    children: [
+                      const Icon(Icons.store_outlined, size: 14, color: _textMuted),
+                      const SizedBox(width: 6),
+                      Text(
+                        order.storeName!,
+                        style: const TextStyle(fontSize: 13, color: _textMuted),
+                      ),
+                    ],
+                  ),
+                if (order.storeName != null)
+                  const SizedBox(height: 10),
 
                 // Items preview
                 Text(
-                  order.items.join(' - '),
+                  _itemsPreview(),
                   style: const TextStyle(
                     fontSize: 13,
                     color: _textPrimary,
@@ -441,7 +443,7 @@ class _OrderCard extends StatelessWidget {
                         const Icon(Icons.calendar_today_outlined, size: 12, color: _textMuted),
                         const SizedBox(width: 4),
                         Text(
-                          order.date,
+                          _formatDate(order.createdAt),
                           style: const TextStyle(fontSize: 12, color: _textMuted),
                         ),
                       ],

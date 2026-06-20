@@ -1,0 +1,222 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}المنتجات — شبرا إكسبرس{% endblock %}
+
+{% block page_title %}إدارة المنتجات{% endblock %}
+
+{% block extra_head %}
+<style>
+  .products-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: var(--sp-12); margin-bottom: var(--sp-20);
+  }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-16);
+    margin-bottom: var(--sp-20);
+  }
+  .kpi-card {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    padding: var(--sp-16) var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .kpi-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 600; }
+  .kpi-value { font-size: 22px; font-weight: 800; color: var(--color-text-primary); margin-top: 4px; }
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: var(--sp-12); align-items: flex-end;
+    background: var(--color-surface); padding: var(--sp-16); border-radius: var(--radius-lg);
+    margin-bottom: var(--sp-20); box-shadow: var(--elevation-1);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-group label { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+  .filter-group select, .filter-group input {
+    padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    font-family: 'Tajawal', system-ui, sans-serif; font-size: 13px; color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  .filter-group select:focus, .filter-group input:focus {
+    outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light);
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+    padding: var(--sp-24); box-shadow: var(--elevation-4);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--sp-20);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-secondary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
+  .form-group { margin-bottom: var(--sp-16); }
+  .form-group label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); font-family: 'Tajawal', system-ui, sans-serif;
+    font-size: 13px; color: var(--color-text-primary);
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-8); margin-top: var(--sp-20); }
+  @media (max-width: 992px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products-header">
+  <div style="font-size:18px;font-weight:700;">المنتجات</div>
+  <div style="display:flex;gap:var(--sp-8);">
+    <button class="btn btn-primary" onclick="ProductsModule.openAddModal()">+ إضافة منتج</button>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="kpi-row" id="kpiRow">
+  <div class="kpi-card"><div class="kpi-label">إجمالي المنتجات</div><div class="kpi-value" id="totalProducts">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">المنتجات النشطة</div><div class="kpi-value" id="activeProducts">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">نفد من المخزون</div><div class="kpi-value" id="outOfStock">جاري...</div></div>
+  <div class="kpi-card"><div class="kpi-label">المنتجات المميزة</div><div class="kpi-value" id="featuredProducts">جاري...</div></div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>البحث</label>
+    <input type="text" id="searchInput" placeholder="اسم المنتج..." style="min-width:200px;">
+  </div>
+  <div class="filter-group">
+    <label>الفئة</label>
+    <select id="categoryFilter">
+      <option value="all">جميع الفئات</option>
+      <option value="grocery">بقالة</option>
+      <option value="bakery">مخبوزات</option>
+      <option value="vegetables">خضروات</option>
+      <option value="dairy">ألبان</option>
+      <option value="herbs">عطارة</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>المتجر</label>
+    <select id="storeFilter">
+      <option value="all">جميع المتاجر</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>الحالة</label>
+    <select id="statusFilter">
+      <option value="all">الكل</option>
+      <option value="active">نشط</option>
+      <option value="inactive">غير نشط</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:var(--sp-8);align-items:flex-end;padding-bottom:2px;">
+    <button class="btn btn-primary" onclick="ProductsModule.applyFilters()">بحث</button>
+    <button class="btn btn-secondary" onclick="ProductsModule.resetFilters()">إعادة</button>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table" id="productsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>المنتج</th>
+          <th>المتجر</th>
+          <th>الفئة</th>
+          <th>السعر</th>
+          <th>المخزون</th>
+          <th>المبيعات</th>
+          <th>مميز</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="10" style="text-align:center;color:var(--color-text-disabled);padding:24px;">جاري التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="productsPagination">
+    <span class="pagination-info" id="paginationInfo">عرض ١-١٠ من ١٢٠</span>
+    <div class="pagination-controls" id="paginationControls">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">١</button>
+      <button class="page-btn">٢</button>
+      <button class="page-btn">٣</button>
+      <button class="page-btn">٤</button>
+      <button class="page-btn">٥</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">إضافة منتج</span>
+      <button class="modal-close" onclick="ProductsModule.closeModal()">✕</button>
+    </div>
+    <form id="productForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>اسم المنتج</label>
+        <input type="text" id="productName" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>السعر</label>
+          <input type="number" id="productPrice" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>المخزون</label>
+          <input type="number" id="productStock" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="productCategory" required>
+            <option value="">اختر الفئة</option>
+            <option value="grocery">بقالة</option>
+            <option value="bakery">مخبوزات</option>
+            <option value="vegetables">خضروات</option>
+            <option value="dairy">ألبان</option>
+            <option value="herbs">عطارة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المتجر</label>
+          <select id="productStore" required>
+            <option value="">اختر المتجر</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="productDescription"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="ProductsModule.closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveProductBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'admin/js/modules/products.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.protect();
+    ProductsModule.init();
+  });
+</script>
+{% endblock %}

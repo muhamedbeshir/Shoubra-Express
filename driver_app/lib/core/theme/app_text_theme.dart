@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../constants/color_constants.dart';
 
 class AppTextTheme {
   AppTextTheme._();
 
-  static const String _displayFont = 'Tajawal';
-  static const String _bodyFont = 'NotoSansArabic';
+  static final String _displayFont = GoogleFonts.tajawal().fontFamily!;
+  static final String _bodyFont = GoogleFonts.notoSansArabic().fontFamily!;
 
-  static TextTheme get rtlTextTheme => const TextTheme(
+  static TextTheme get rtlTextTheme => TextTheme(
         displayLarge: TextStyle(
           fontFamily: _displayFont,
           fontSize: 36,
